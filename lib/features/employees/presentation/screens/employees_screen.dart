@@ -36,9 +36,9 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
 
   Future<void> _openAdd() async {
     HapticFeedback.selectionClick();
-    final created = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => const AddEmployeeScreen()),
-    );
+    final created = await Navigator.of(
+      context,
+    ).push<bool>(MaterialPageRoute(builder: (_) => const AddEmployeeScreen()));
     if (created == true && mounted) {
       ref.read(employeesProvider.notifier).refresh();
     }
@@ -50,16 +50,15 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
     final state = ref.watch(employeesProvider);
 
     final appBar = AppBar(
-      title: Text(s.employeesTitle,
-          style: const TextStyle(fontWeight: FontWeight.w700)),
+      title: Text(
+        s.employeesTitle,
+        style: const TextStyle(fontWeight: FontWeight.w700),
+      ),
       centerTitle: true,
     );
 
     if (!ref.watch(hasFeatureProvider(ShopFeatures.employees))) {
-      return Scaffold(
-        appBar: appBar,
-        body: FeatureGuard.lockedBody(s),
-      );
+      return Scaffold(appBar: appBar, body: FeatureGuard.lockedBody(s));
     }
 
     return Scaffold(
@@ -96,7 +95,11 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
                   )
                 : ListView(
                     padding: const EdgeInsets.fromLTRB(
-                        AppSpacing.md, AppSpacing.md, AppSpacing.md, 96),
+                      AppSpacing.md,
+                      AppSpacing.md,
+                      AppSpacing.md,
+                      96,
+                    ),
                     children: [
                       for (final e in employees)
                         Padding(
@@ -155,9 +158,14 @@ class _EmployeeTile extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
             ),
             alignment: Alignment.center,
-            child: Text(initial,
-                style: const TextStyle(
-                    color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
+            child: Text(
+              initial,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
           ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
@@ -168,7 +176,10 @@ class _EmployeeTile extends StatelessWidget {
                   employee.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                  ),
                 ),
                 const SizedBox(height: 3),
                 Text(
@@ -179,13 +190,17 @@ class _EmployeeTile extends StatelessWidget {
                 Text(
                   '${s.employeePermsTitle}: ${employee.permissions.length}',
                   style: TextStyle(
-                      fontSize: 11.5, color: cs.onSurface.withValues(alpha: 0.45)),
+                    fontSize: 11.5,
+                    color: cs.onSurface.withValues(alpha: 0.45),
+                  ),
                 ),
               ],
             ),
           ),
-          Icon(Icons.chevron_right_rounded,
-              color: cs.onSurface.withValues(alpha: 0.25)),
+          Icon(
+            Icons.chevron_right_rounded,
+            color: cs.onSurface.withValues(alpha: 0.25),
+          ),
         ],
       ),
     );

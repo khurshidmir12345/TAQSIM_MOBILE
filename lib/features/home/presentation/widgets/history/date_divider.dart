@@ -5,10 +5,7 @@ import '../../../../../core/constants/app_spacing.dart';
 
 /// Kartalar orasida sana ajratgich.
 class HistoryDateDivider extends StatelessWidget {
-  const HistoryDateDivider({
-    super.key,
-    required this.dateIso,
-  });
+  const HistoryDateDivider({super.key, required this.dateIso});
 
   final String dateIso;
 
@@ -26,10 +23,7 @@ class HistoryDateDivider extends StatelessWidget {
     final text = DateFormat.yMMMEd(tag).format(dt);
 
     return Padding(
-      padding: const EdgeInsets.only(
-        top: AppSpacing.md,
-        bottom: AppSpacing.sm,
-      ),
+      padding: const EdgeInsets.only(top: AppSpacing.md, bottom: AppSpacing.sm),
       child: Row(
         children: [
           Expanded(
@@ -43,10 +37,10 @@ class HistoryDateDivider extends StatelessWidget {
             child: Text(
               text,
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: cs.onSurface.withValues(alpha: 0.55),
-                    letterSpacing: 0.2,
-                  ),
+                fontWeight: FontWeight.w800,
+                color: cs.onSurface.withValues(alpha: 0.55),
+                letterSpacing: 0.2,
+              ),
             ),
           ),
           Expanded(

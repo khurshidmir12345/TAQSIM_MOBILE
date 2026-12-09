@@ -54,10 +54,12 @@ class RecipeCard extends StatelessWidget {
             children: [
               _HeaderRow(
                 title: recipe.productDisplayName,
-                subtitle: s.recipeRecipeBatchLine(
-                  unitName.isNotEmpty ? unitName : '·',
-                  '${recipe.outputQuantity}',
-                ),
+                subtitle: recipe.isMulti
+                    ? '1 ${unitName.isNotEmpty ? unitName : '·'} → ${recipe.outputsLine}'
+                    : s.recipeRecipeBatchLine(
+                        unitName.isNotEmpty ? unitName : '·',
+                        '${recipe.outputQuantity}',
+                      ),
                 onDelete: onDelete,
                 onEdit: onEdit,
               ),

@@ -71,7 +71,9 @@ class _TelegramConnectScreenState extends ConsumerState<TelegramConnectScreen>
       _botUsername = result.botUsername;
 
       await launchUrl(
-        Uri.parse('https://t.me/${result.botUsername}?start=${result.sessionToken}'),
+        Uri.parse(
+          'https://t.me/${result.botUsername}?start=${result.sessionToken}',
+        ),
         mode: LaunchMode.externalApplication,
       );
 
@@ -175,21 +177,21 @@ class _TelegramConnectScreenState extends ConsumerState<TelegramConnectScreen>
           duration: const Duration(milliseconds: 250),
           child: switch (_step) {
             _Step.intro => _IntroView(
-                key: const ValueKey('intro'),
-                isLaunching: _isLaunching,
-                onConnect: _startConnect,
-              ),
+              key: const ValueKey('intro'),
+              isLaunching: _isLaunching,
+              onConnect: _startConnect,
+            ),
             _Step.waiting => _WaitingView(
-                key: const ValueKey('waiting'),
-                onReopen: _reopenTelegram,
-                onCancel: () => context.pop(),
-              ),
+              key: const ValueKey('waiting'),
+              onReopen: _reopenTelegram,
+              onCancel: () => context.pop(),
+            ),
             _Step.success => const _SuccessView(key: ValueKey('success')),
             _Step.error => _ErrorView(
-                key: const ValueKey('error'),
-                onRetry: _retry,
-                onCancel: () => context.pop(),
-              ),
+              key: const ValueKey('error'),
+              onRetry: _retry,
+              onCancel: () => context.pop(),
+            ),
           },
         ),
       ),
@@ -224,7 +226,11 @@ class _TelegramBadge extends StatelessWidget {
           ),
         ],
       ),
-      child: const Icon(Icons.send_rounded, color: Colors.white, size: size * 0.46),
+      child: const Icon(
+        Icons.send_rounded,
+        color: Colors.white,
+        size: size * 0.46,
+      ),
     );
   }
 }
@@ -232,7 +238,11 @@ class _TelegramBadge extends StatelessWidget {
 // ─── Intro (steps + CTA) ─────────────────────────────────────────────────────
 
 class _IntroView extends StatelessWidget {
-  const _IntroView({super.key, required this.isLaunching, required this.onConnect});
+  const _IntroView({
+    super.key,
+    required this.isLaunching,
+    required this.onConnect,
+  });
 
   final bool isLaunching;
   final VoidCallback onConnect;
@@ -282,11 +292,14 @@ class _IntroView extends StatelessWidget {
               style: ElevatedButton.styleFrom(
                 backgroundColor: _TelegramConnectScreenState._telegramBlue,
                 foregroundColor: Colors.white,
-                disabledBackgroundColor:
-                    _TelegramConnectScreenState._telegramBlue.withValues(alpha: 0.5),
+                disabledBackgroundColor: _TelegramConnectScreenState
+                    ._telegramBlue
+                    .withValues(alpha: 0.5),
                 elevation: 0,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppSpacing.borderRadiusLg),
+                  borderRadius: BorderRadius.circular(
+                    AppSpacing.borderRadiusLg,
+                  ),
                 ),
               ),
               icon: isLaunching
@@ -301,7 +314,10 @@ class _IntroView extends StatelessWidget {
                   : const Icon(Icons.send_rounded, size: 20),
               label: Text(
                 s.tgConnectOpen,
-                style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700),
+                style: const TextStyle(
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ),
@@ -312,7 +328,11 @@ class _IntroView extends StatelessWidget {
 }
 
 class _StepTile extends StatelessWidget {
-  const _StepTile({required this.number, required this.text, this.isLast = false});
+  const _StepTile({
+    required this.number,
+    required this.text,
+    this.isLast = false,
+  });
 
   final int number;
   final String text;
@@ -329,7 +349,9 @@ class _StepTile extends StatelessWidget {
             width: 34,
             height: 34,
             decoration: BoxDecoration(
-              color: _TelegramConnectScreenState._telegramBlue.withValues(alpha: 0.12),
+              color: _TelegramConnectScreenState._telegramBlue.withValues(
+                alpha: 0.12,
+              ),
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
@@ -363,7 +385,11 @@ class _StepTile extends StatelessWidget {
 // ─── Waiting ─────────────────────────────────────────────────────────────────
 
 class _WaitingView extends StatelessWidget {
-  const _WaitingView({super.key, required this.onReopen, required this.onCancel});
+  const _WaitingView({
+    super.key,
+    required this.onReopen,
+    required this.onCancel,
+  });
 
   final VoidCallback onReopen;
   final VoidCallback onCancel;
@@ -455,8 +481,11 @@ class _SuccessView extends StatelessWidget {
               color: AppColors.success.withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.check_circle_rounded,
-                color: AppColors.success, size: 56),
+            child: const Icon(
+              Icons.check_circle_rounded,
+              color: AppColors.success,
+              size: 56,
+            ),
           ),
           const SizedBox(height: 28),
           Text(
@@ -509,8 +538,11 @@ class _ErrorView extends StatelessWidget {
               color: AppColors.error.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.error_outline_rounded,
-                color: AppColors.error, size: 52),
+            child: const Icon(
+              Icons.error_outline_rounded,
+              color: AppColors.error,
+              size: 52,
+            ),
           ),
           const SizedBox(height: 28),
           Text(
@@ -543,12 +575,17 @@ class _ErrorView extends StatelessWidget {
                 foregroundColor: Colors.white,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppSpacing.borderRadiusLg),
+                  borderRadius: BorderRadius.circular(
+                    AppSpacing.borderRadiusLg,
+                  ),
                 ),
               ),
               child: Text(
                 s.telegramRetry,
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ),

@@ -46,10 +46,6 @@ class CustomerModel {
     String? phone,
     String? note,
   }) {
-    return {
-      'name': name,
-      'phone': phone,
-      if (note != null) 'note': note,
-    };
+    return {'name': name, 'phone': phone, if (note != null) 'note': note};
   }
 }

@@ -43,7 +43,8 @@ class _DeliverOrderSheetState extends ConsumerState<_DeliverOrderSheet> {
     super.dispose();
   }
 
-  double get _remaining => roundMoney(parseAmount(widget.order.remainingAmount));
+  double get _remaining =>
+      roundMoney(parseAmount(widget.order.remainingAmount));
 
   /// Butun son bo'lsa ".0"siz yoziladi (masalan, 500000).
   String _editable(double v) =>
@@ -69,7 +70,9 @@ class _DeliverOrderSheetState extends ConsumerState<_DeliverOrderSheet> {
     }
 
     try {
-      final updated = await ref.read(orderMutationsProvider.notifier).deliverOrder(
+      final updated = await ref
+          .read(orderMutationsProvider.notifier)
+          .deliverOrder(
             widget.order.id,
             paymentAmount: payLater ? null : (parsed > 0 ? parsed : null),
           );

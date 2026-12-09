@@ -10,14 +10,14 @@ class ThemeModeNotifier extends AsyncNotifier<ThemeMode> {
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getString(_kThemeKey);
     return switch (saved) {
-      'dark'  => ThemeMode.dark,
+      'dark' => ThemeMode.dark,
       'light' => ThemeMode.light,
-      _       => ThemeMode.system,
+      _ => ThemeMode.system,
     };
   }
 
   Future<void> setLight() => _save(ThemeMode.light);
-  Future<void> setDark()  => _save(ThemeMode.dark);
+  Future<void> setDark() => _save(ThemeMode.dark);
   Future<void> setSystem() => _save(ThemeMode.system);
 
   Future<void> toggle() async {
@@ -32,5 +32,6 @@ class ThemeModeNotifier extends AsyncNotifier<ThemeMode> {
   }
 }
 
-final themeModeProvider =
-    AsyncNotifierProvider<ThemeModeNotifier, ThemeMode>(ThemeModeNotifier.new);
+final themeModeProvider = AsyncNotifierProvider<ThemeModeNotifier, ThemeMode>(
+  ThemeModeNotifier.new,
+);

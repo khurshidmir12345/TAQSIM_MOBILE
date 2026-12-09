@@ -44,8 +44,8 @@ class NotificationsState {
 
 final notificationsProvider =
     AsyncNotifierProvider<NotificationsNotifier, NotificationsState>(
-  NotificationsNotifier.new,
-);
+      NotificationsNotifier.new,
+    );
 
 class NotificationsNotifier extends AsyncNotifier<NotificationsState> {
   NotificationRepository get _repo => ref.read(notificationRepositoryProvider);
@@ -86,13 +86,15 @@ class NotificationsNotifier extends AsyncNotifier<NotificationsState> {
     try {
       final page = await _repo.fetch(page: current.currentPage + 1);
 
-      state = AsyncData(current.copyWith(
-        items: [...current.items, ...page.items],
-        unreadCount: page.unreadCount,
-        currentPage: page.currentPage,
-        lastPage: page.lastPage,
-        isLoadingMore: false,
-      ));
+      state = AsyncData(
+        current.copyWith(
+          items: [...current.items, ...page.items],
+          unreadCount: page.unreadCount,
+          currentPage: page.currentPage,
+          lastPage: page.lastPage,
+          isLoadingMore: false,
+        ),
+      );
     } catch (_) {
       state = AsyncData(current.copyWith(isLoadingMore: false));
     }
@@ -108,12 +110,14 @@ class NotificationsNotifier extends AsyncNotifier<NotificationsState> {
 
     if (target == null || target.isRead) return;
 
-    state = AsyncData(current.copyWith(
-      items: current.items
-          .map((n) => n.id == id ? n.copyWith(isRead: true) : n)
-          .toList(),
-      unreadCount: (current.unreadCount - 1).clamp(0, 1 << 30),
-    ));
+    state = AsyncData(
+      current.copyWith(
+        items: current.items
+            .map((n) => n.id == id ? n.copyWith(isRead: true) : n)
+            .toList(),
+        unreadCount: (current.unreadCount - 1).clamp(0, 1 << 30),
+      ),
+    );
 
     try {
       final unread = await _repo.markRead(id);
@@ -133,10 +137,12 @@ class NotificationsNotifier extends AsyncNotifier<NotificationsState> {
 
     if (current == null) return;
 
-    state = AsyncData(current.copyWith(
-      items: current.items.map((n) => n.copyWith(isRead: true)).toList(),
-      unreadCount: 0,
-    ));
+    state = AsyncData(
+      current.copyWith(
+        items: current.items.map((n) => n.copyWith(isRead: true)).toList(),
+        unreadCount: 0,
+      ),
+    );
 
     try {
       await _repo.markAllRead();
@@ -152,12 +158,14 @@ class NotificationsNotifier extends AsyncNotifier<NotificationsState> {
 
     final removed = current.items.where((n) => n.id == id).firstOrNull;
 
-    state = AsyncData(current.copyWith(
-      items: current.items.where((n) => n.id != id).toList(),
-      unreadCount: removed != null && !removed.isRead
-          ? (current.unreadCount - 1).clamp(0, 1 << 30)
-          : current.unreadCount,
-    ));
+    state = AsyncData(
+      current.copyWith(
+        items: current.items.where((n) => n.id != id).toList(),
+        unreadCount: removed != null && !removed.isRead
+            ? (current.unreadCount - 1).clamp(0, 1 << 30)
+            : current.unreadCount,
+      ),
+    );
 
     try {
       await _repo.delete(id);
@@ -168,7 +176,9 @@ class NotificationsNotifier extends AsyncNotifier<NotificationsState> {
 }
 
 /// Profil menyusidagi belgi uchun — ro'yxatni yuklamasdan faqat son.
-final unreadNotificationsProvider = FutureProvider.autoDispose<int>((ref) async {
+final unreadNotificationsProvider = FutureProvider.autoDispose<int>((
+  ref,
+) async {
   // Ro'yxat ochilgan bo'lsa undagi son ishlatiladi — ortiqcha so'rov bo'lmaydi.
   final listed = ref.watch(notificationsProvider).asData?.value;
 
@@ -177,10 +187,11 @@ final unreadNotificationsProvider = FutureProvider.autoDispose<int>((ref) async 
   return ref.read(notificationRepositoryProvider).unreadCount();
 });
 
-final notificationPreferencesProvider = AsyncNotifierProvider<
-    NotificationPreferencesNotifier, NotificationPreferences>(
-  NotificationPreferencesNotifier.new,
-);
+final notificationPreferencesProvider =
+    AsyncNotifierProvider<
+      NotificationPreferencesNotifier,
+      NotificationPreferences
+    >(NotificationPreferencesNotifier.new);
 
 class NotificationPreferencesNotifier
     extends AsyncNotifier<NotificationPreferences> {

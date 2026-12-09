@@ -1,3 +1,4 @@
+import '../../../rating/presentation/widgets/rating_award_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -276,6 +277,8 @@ class _ShellScreenState extends ConsumerState<ShellScreen> with RouteAware {
           _buildScaffold(context, s, tabs, currentIndex),
           // Taklif oynasi eng ustida — pastki menyu ham berkiladi.
           const StartupPromptOverlay(),
+          // Yangi reyting ballari — ekranda animatsiya.
+          const RatingAwardHost(),
         ],
       ),
     );

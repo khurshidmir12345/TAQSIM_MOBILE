@@ -32,7 +32,10 @@ class AppButton extends StatelessWidget {
         ? const SizedBox(
             width: 20,
             height: 20,
-            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: Colors.white,
+            ),
           )
         : Row(
             mainAxisSize: MainAxisSize.min,
@@ -54,7 +57,10 @@ class AppButton extends StatelessWidget {
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primary,
             foregroundColor: Colors.white,
-            minimumSize: Size(isExpanded ? double.infinity : 0, effectiveHeight),
+            minimumSize: Size(
+              isExpanded ? double.infinity : 0,
+              effectiveHeight,
+            ),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppSpacing.borderRadius),
             ),
@@ -69,7 +75,10 @@ class AppButton extends StatelessWidget {
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.goldMuted,
             foregroundColor: AppColors.primaryDark,
-            minimumSize: Size(isExpanded ? double.infinity : 0, effectiveHeight),
+            minimumSize: Size(
+              isExpanded ? double.infinity : 0,
+              effectiveHeight,
+            ),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppSpacing.borderRadius),
             ),
@@ -83,7 +92,10 @@ class AppButton extends StatelessWidget {
           onPressed: isLoading ? null : onPressed,
           style: OutlinedButton.styleFrom(
             foregroundColor: AppColors.primary,
-            minimumSize: Size(isExpanded ? double.infinity : 0, effectiveHeight),
+            minimumSize: Size(
+              isExpanded ? double.infinity : 0,
+              effectiveHeight,
+            ),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppSpacing.borderRadius),
             ),
@@ -97,7 +109,10 @@ class AppButton extends StatelessWidget {
           onPressed: isLoading ? null : onPressed,
           style: TextButton.styleFrom(
             foregroundColor: AppColors.primary,
-            minimumSize: Size(isExpanded ? double.infinity : 0, effectiveHeight),
+            minimumSize: Size(
+              isExpanded ? double.infinity : 0,
+              effectiveHeight,
+            ),
           ),
           child: child,
         );

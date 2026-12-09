@@ -8,7 +8,8 @@ void main() {
         'enabled': true,
         'update_available': true,
         'latest_version': '1.2.8',
-        'store_url': 'https://play.google.com/store/apps/details?id=uz.taqseem.mobile',
+        'store_url':
+            'https://play.google.com/store/apps/details?id=uz.taqseem.mobile',
         'platform': 'android',
         'current_version': '1.2.7',
       });

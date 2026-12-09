@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -15,9 +14,11 @@ import '../../../auth/domain/providers/shop_provider.dart';
 import '../../domain/models/bread_category_model.dart';
 import '../../domain/models/ingredient_model.dart';
 import '../../domain/providers/setup_provider.dart';
+import '../widgets/batch_unit_carousel.dart';
 import '../widgets/custom_batch_unit_sheet.dart';
 import '../widgets/ingredient_form_sheet.dart';
 import '../widgets/recipe_ingredient_widgets.dart';
+import '../widgets/recipe_outputs_editor.dart';
 
 /// Hisob turi: bir dona mahsulot uchun yoki to'plam (qop, blok, qozon...) uchun.
 enum _RecipeMode { single, set }
@@ -41,8 +42,8 @@ class _RecipeCreateScreenState extends ConsumerState<RecipeCreateScreen> {
   _RecipeMode? _mode;
   String? _measurementUnitId;
 
-  final _outputCtl = TextEditingController();
-  final _outputFocusNode = FocusNode();
+  /// 1 partiyadan chiqadigan mahsulotlar; birinchisi — 1-qadamda tanlangan.
+  final List<RecipeOutputEntry> _outputs = [];
   final List<RecipeIngredientEntry> _ingredientEntries = [];
 
   bool _isSaving = false;
@@ -59,8 +60,9 @@ class _RecipeCreateScreenState extends ConsumerState<RecipeCreateScreen> {
   @override
   void dispose() {
     _pageController.dispose();
-    _outputCtl.dispose();
-    _outputFocusNode.dispose();
+    for (final o in _outputs) {
+      o.dispose();
+    }
     for (final e in _ingredientEntries) {
       e.quantityController.dispose();
       e.focusNode.dispose();
@@ -169,11 +171,12 @@ class _RecipeCreateScreenState extends ConsumerState<RecipeCreateScreen> {
         _showError(s.recipeValidationBatch);
         return;
       }
-      final output = int.tryParse(_outputCtl.text.trim()) ?? 0;
-      if (output <= 0) {
-        _showError(s.recipeValidationOutput);
-        _outputFocusNode.requestFocus();
-        return;
+      for (final o in _outputs) {
+        if (o.quantity <= 0) {
+          _showError(s.recipeValidationOutput);
+          o.focusNode.requestFocus();
+          return;
+        }
       }
     }
     if (_currentStep < _totalSteps - 1) {
@@ -191,7 +194,17 @@ class _RecipeCreateScreenState extends ConsumerState<RecipeCreateScreen> {
 
   /// 1-qadam: kartaga bosilganda qisqa pauza, so'ng avtomatik 2-qadam.
   void _onCategoryTap(String categoryId) {
-    setState(() => _selectedCategoryId = categoryId);
+    setState(() {
+      _selectedCategoryId = categoryId;
+      if (_outputs.isEmpty || _outputs.first.categoryId != categoryId) {
+        for (final o in _outputs) {
+          o.dispose();
+        }
+        _outputs
+          ..clear()
+          ..add(RecipeOutputEntry(categoryId: categoryId));
+      }
+    });
     Future.delayed(const Duration(milliseconds: 180), () {
       if (!mounted || _currentStep != 0) return;
       _nextStep();
@@ -213,7 +226,12 @@ class _RecipeCreateScreenState extends ConsumerState<RecipeCreateScreen> {
       setState(() {
         _mode = mode;
         _measurementUnitId = piece.id;
-        _outputCtl.text = '1';
+        // «Bir dona» — faqat bitta mahsulot, 1 ta.
+        for (final o in _outputs.skip(1)) {
+          o.dispose();
+        }
+        if (_outputs.length > 1) _outputs.removeRange(1, _outputs.length);
+        _outputs.first.controller.text = '1';
       });
       FocusScope.of(context).unfocus();
       Future.delayed(const Duration(milliseconds: 180), () {
@@ -226,7 +244,7 @@ class _RecipeCreateScreenState extends ConsumerState<RecipeCreateScreen> {
     setState(() {
       final wasSingle = _mode == _RecipeMode.single;
       _mode = mode;
-      if (wasSingle) _outputCtl.clear();
+      if (wasSingle) _outputs.first.controller.clear();
       // «Dona» to'plam uchun mantiqsiz — birinchi boshqa birlikni taklif qilamiz.
       if (_measurementUnitId == null || _measurementUnitId == piece?.id) {
         MeasurementUnitModel? first;
@@ -243,7 +261,7 @@ class _RecipeCreateScreenState extends ConsumerState<RecipeCreateScreen> {
 
   void _onBatchUnitSelect(String id) {
     setState(() => _measurementUnitId = id);
-    _outputFocusNode.requestFocus();
+    _outputs.first.focusNode.requestFocus();
   }
 
   Future<void> _onAddCustomUnit() async {
@@ -253,7 +271,7 @@ class _RecipeCreateScreenState extends ConsumerState<RecipeCreateScreen> {
     if (unit == null || !mounted) return;
     setState(() => _measurementUnitId = unit.id);
     _showInfo(s.recipeCustomUnitSaved);
-    _outputFocusNode.requestFocus();
+    _outputs.first.focusNode.requestFocus();
   }
 
   Future<void> _onDeleteCustomUnit(MeasurementUnitModel unit) async {
@@ -347,13 +365,16 @@ class _RecipeCreateScreenState extends ConsumerState<RecipeCreateScreen> {
     setState(() => _isSaving = true);
 
     final categories = ref.read(breadCategoryProvider).items;
-    String name = '';
-    for (final c in categories) {
-      if (c.id == _selectedCategoryId) {
-        name = c.name;
-        break;
+    final names = <String>[];
+    for (final o in _outputs) {
+      for (final c in categories) {
+        if (c.id == o.categoryId) {
+          names.add(c.name);
+          break;
+        }
       }
     }
+    final name = names.join(' + ');
 
     final ingredients = _ingredientEntries
         .map(
@@ -364,10 +385,10 @@ class _RecipeCreateScreenState extends ConsumerState<RecipeCreateScreen> {
     final ok = await ref
         .read(recipeProvider.notifier)
         .create(
-          breadCategoryId: _selectedCategoryId!,
+          breadCategoryId: _outputs.first.categoryId,
           measurementUnitId: _measurementUnitId!,
           name: name,
-          outputQuantity: int.tryParse(_outputCtl.text.trim()) ?? 0,
+          outputQuantity: _outputs.fold(0, (a, o) => a + o.quantity),
           ingredients: ingredients,
         );
 
@@ -489,8 +510,11 @@ class _RecipeCreateScreenState extends ConsumerState<RecipeCreateScreen> {
   Widget _buildStep1Product(BuildContext context, S s, ColorScheme cs) {
     final categories = ref.watch(breadCategoryProvider).items;
     final recipes = ref.watch(recipeProvider).items;
-    final usedCategoryIds = {for (final r in recipes) r.breadCategory?.id}
-      ..remove(null);
+    // Faqat mahsulot retseptlari band qiladi — aralash partiyalar emas.
+    final usedCategoryIds = {
+      for (final r in recipes)
+        if (!r.isMix) ?r.breadCategory?.id,
+    };
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
@@ -590,7 +614,7 @@ class _RecipeCreateScreenState extends ConsumerState<RecipeCreateScreen> {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    _BatchUnitCarousel(
+                    BatchUnitCarousel(
                       async: batchAsync,
                       selectedId: _measurementUnitId,
                       hiddenCode: _kPieceUnitCode,
@@ -605,12 +629,16 @@ class _RecipeCreateScreenState extends ConsumerState<RecipeCreateScreen> {
                     const SizedBox(height: 14),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: _OutputQuantityField(
-                        controller: _outputCtl,
-                        focusNode: _outputFocusNode,
-                        suffix: s.pcs,
-                        hint: s.recipeOutputHint,
+                      child: RecipeOutputsEditor(
+                        entries: _outputs,
+                        categories: ref.watch(breadCategoryProvider).items,
+                        takenCategoryIds: const {},
                         label: _resolveOutputLabel(s, batchAsync),
+                        // Bir nechta mahsulot — «Aralash partiya» da.
+                        canAdd: false,
+                        onChanged: () => setState(() {}),
+                        onAdd: (_) {},
+                        onRemove: (_) {},
                         onSubmitted: _nextStep,
                       ),
                     ),
@@ -1037,318 +1065,6 @@ class _ModeCard extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// Partiya birliklari karuseli. Oxirida "+ O'zim" kartasi — foydalanuvchi
-/// o'z birligini (nom + stiker) qo'shadi. Maxsus birlikni uzoq bosib
-/// o'chirish mumkin.
-class _BatchUnitCarousel extends StatelessWidget {
-  const _BatchUnitCarousel({
-    required this.async,
-    required this.selectedId,
-    required this.hiddenCode,
-    required this.onSelect,
-    required this.onAddCustom,
-    required this.onDeleteCustom,
-    required this.localizedName,
-    required this.addLabel,
-    required this.emptyText,
-    required this.errorText,
-  });
-
-  final AsyncValue<List<MeasurementUnitModel>> async;
-  final String? selectedId;
-
-  /// Karuselda ko'rsatilmaydigan kod («Dona» — bir dona rejimi uchun).
-  final String hiddenCode;
-  final ValueChanged<String> onSelect;
-  final VoidCallback onAddCustom;
-  final ValueChanged<MeasurementUnitModel> onDeleteCustom;
-  final String Function(MeasurementUnitModel unit) localizedName;
-  final String addLabel;
-  final String emptyText;
-  final String errorText;
-
-  static const double _cardWidth = 92;
-  static const double _cardHeight = 94;
-
-  @override
-  Widget build(BuildContext context) {
-    return async.when(
-      loading: () => const SizedBox(
-        height: _cardHeight,
-        child: Center(child: CircularProgressIndicator()),
-      ),
-      error: (_, _) => Padding(
-        padding: const EdgeInsets.all(16),
-        child: Text(errorText, style: const TextStyle(color: AppColors.error)),
-      ),
-      data: (all) {
-        final units = all.where((u) => u.code != hiddenCode).toList();
-        if (units.isEmpty) {
-          final cs = Theme.of(context).colorScheme;
-          return Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text(
-              emptyText,
-              textAlign: TextAlign.center,
-              style: TextStyle(color: cs.onSurface.withValues(alpha: 0.5)),
-            ),
-          );
-        }
-        return SizedBox(
-          height: _cardHeight,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            itemCount: units.length + 1,
-            separatorBuilder: (_, _) => const SizedBox(width: 8),
-            itemBuilder: (context, i) {
-              if (i == units.length) {
-                return _AddUnitCard(
-                  label: addLabel,
-                  onTap: onAddCustom,
-                  width: _cardWidth,
-                );
-              }
-              final u = units[i];
-              return _BatchUnitCard(
-                icon: u.icon,
-                label: localizedName(u),
-                isActive: u.id == selectedId,
-                isCustom: u.isCustom,
-                onTap: () => onSelect(u.id),
-                onLongPress: u.isCustom ? () => onDeleteCustom(u) : null,
-                width: _cardWidth,
-              );
-            },
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _BatchUnitCard extends StatelessWidget {
-  const _BatchUnitCard({
-    required this.icon,
-    required this.label,
-    required this.isActive,
-    required this.isCustom,
-    required this.onTap,
-    required this.onLongPress,
-    required this.width,
-  });
-
-  final String icon;
-  final String label;
-  final bool isActive;
-  final bool isCustom;
-  final VoidCallback onTap;
-  final VoidCallback? onLongPress;
-  final double width;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        onLongPress: onLongPress,
-        borderRadius: BorderRadius.circular(14),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          width: width,
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-          decoration: BoxDecoration(
-            color: isActive
-                ? AppColors.primary.withValues(alpha: 0.1)
-                : cs.surfaceContainerHighest.withValues(alpha: 0.5),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: isActive
-                  ? AppColors.primary
-                  : cs.outline.withValues(alpha: 0.1),
-              width: isActive ? 1.8 : 1,
-            ),
-          ),
-          child: Stack(
-            children: [
-              Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      icon,
-                      style: const TextStyle(fontSize: 22, height: 1.2),
-                    ),
-                    const SizedBox(height: 4),
-                    Flexible(
-                      child: Text(
-                        label,
-                        textAlign: TextAlign.center,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: isActive ? AppColors.primary : cs.onSurface,
-                          fontSize: 11.5,
-                          fontWeight: isActive
-                              ? FontWeight.w700
-                              : FontWeight.w600,
-                          height: 1.2,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (isCustom)
-                Positioned(
-                  top: 0,
-                  right: 0,
-                  child: Icon(
-                    Icons.person_rounded,
-                    size: 12,
-                    color: (isActive ? AppColors.primary : cs.onSurface)
-                        .withValues(alpha: 0.45),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Karusel oxiridagi "+ O'zim" — chiziqli chegara, yaratish action'i.
-class _AddUnitCard extends StatelessWidget {
-  const _AddUnitCard({
-    required this.label,
-    required this.onTap,
-    required this.width,
-  });
-
-  final String label;
-  final VoidCallback onTap;
-  final double width;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          width: width,
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-          decoration: BoxDecoration(
-            color: AppColors.primary.withValues(alpha: 0.05),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: AppColors.primary.withValues(alpha: 0.4),
-              width: 1.2,
-            ),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 28,
-                height: 28,
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.12),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.add_rounded,
-                  size: 18,
-                  color: AppColors.primary,
-                ),
-              ),
-              const SizedBox(height: 5),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppColors.primary,
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Mahsulot chiqimini kiritadigan raqamli input.
-class _OutputQuantityField extends StatelessWidget {
-  const _OutputQuantityField({
-    required this.controller,
-    required this.focusNode,
-    required this.label,
-    required this.hint,
-    required this.suffix,
-    required this.onSubmitted,
-  });
-
-  final TextEditingController controller;
-  final FocusNode focusNode;
-  final String label;
-  final String hint;
-  final String suffix;
-  final VoidCallback onSubmitted;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return TextFormField(
-      controller: controller,
-      focusNode: focusNode,
-      decoration: InputDecoration(
-        filled: true,
-        fillColor: cs.surfaceContainerHighest.withValues(alpha: 0.4),
-        labelText: label,
-        hintText: hint,
-        suffixText: suffix,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 12,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: cs.outline.withValues(alpha: 0.2)),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: cs.outline.withValues(alpha: 0.2)),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.primary, width: 2),
-        ),
-      ),
-      keyboardType: TextInputType.number,
-      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-      textInputAction: TextInputAction.done,
-      onFieldSubmitted: (_) => onSubmitted(),
-      style: TextStyle(
-        fontSize: 20,
-        fontWeight: FontWeight.w800,
-        color: cs.onSurface,
-      ),
-      textAlign: TextAlign.center,
     );
   }
 }

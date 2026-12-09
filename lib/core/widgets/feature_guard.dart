@@ -42,9 +42,6 @@ class FeatureGuard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (ref.watch(hasFeatureProvider(feature))) return child;
 
-    return Scaffold(
-      appBar: appBar,
-      body: lockedBody(S.of(context)),
-    );
+    return Scaffold(appBar: appBar, body: lockedBody(S.of(context)));
   }
 }

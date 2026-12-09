@@ -13,7 +13,7 @@ class SystemLinkModel {
     return SystemLinkModel(
       type: json['type'] as String,
       name: json['name'] as String,
-      url:  json['url']  as String,
+      url: json['url'] as String,
     );
   }
 }

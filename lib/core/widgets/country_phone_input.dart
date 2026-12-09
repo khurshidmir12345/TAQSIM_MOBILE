@@ -25,9 +25,7 @@ class CountryPhoneInput extends StatelessWidget {
     return TextFormField(
       controller: phoneController,
       keyboardType: TextInputType.phone,
-      inputFormatters: [
-        _PhoneMaskFormatter(_uz.phoneMask),
-      ],
+      inputFormatters: [_PhoneMaskFormatter(_uz.phoneMask)],
       validator: validator,
       decoration: InputDecoration(
         hintText: _uz.phoneMask.replaceAll('X', '0'),
@@ -56,8 +54,7 @@ class CountryPhoneInput extends StatelessWidget {
             ],
           ),
         ),
-        prefixIconConstraints:
-            const BoxConstraints(),
+        prefixIconConstraints: const BoxConstraints(),
       ),
     );
   }

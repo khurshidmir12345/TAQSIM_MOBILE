@@ -61,8 +61,9 @@ void main() {
     expect(find.byType(TelegramLinkDialog), findsNothing);
   });
 
-  testWidgets('yangilanish taklifi asosiy sahifa ustida chiziladi',
-      (tester) async {
+  testWidgets('yangilanish taklifi asosiy sahifa ustida chiziladi', (
+    tester,
+  ) async {
     await pump(
       tester,
       const StartupPromptState(
@@ -130,11 +131,22 @@ void main() {
         .join(' ');
 
     for (final banned in [
-      'premium', 'obuna', 'subscri', 'pay', 'price', 'narx',
-      'sotib', 'tarif', 'upgrade', 'plan',
+      'premium',
+      'obuna',
+      'subscri',
+      'pay',
+      'price',
+      'narx',
+      'sotib',
+      'tarif',
+      'upgrade',
+      'plan',
     ]) {
-      expect(texts.contains(banned), isFalse,
-          reason: 'Taklif matnida "$banned" bo\'lmasligi kerak');
+      expect(
+        texts.contains(banned),
+        isFalse,
+        reason: 'Taklif matnida "$banned" bo\'lmasligi kerak',
+      );
     }
   });
 }

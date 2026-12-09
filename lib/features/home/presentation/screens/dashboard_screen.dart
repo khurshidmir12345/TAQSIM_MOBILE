@@ -1,3 +1,5 @@
+import '../../../inventory/presentation/widgets/low_stock_banner.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -164,6 +166,10 @@ class DashboardScreenState extends ConsumerState<DashboardScreen>
             setupBtnKey: _setupBtnKey,
             onShopTap: _openShopManager,
             onSetupTap: () => context.push('/setup'),
+            onRatingTap: () {
+              HapticFeedback.selectionClick();
+              context.push('/rating');
+            },
           ),
           Expanded(
             // Tugmalar ro'yxat ustida suzib turadi: foni shaffof, tagidagi
@@ -206,6 +212,7 @@ class DashboardScreenState extends ConsumerState<DashboardScreen>
                               ),
                             ),
                           ),
+                          LowStockBanner(pad: pad),
                           const SizedBox(height: 20),
                           RepaintBoundary(
                             child: _ProductCarousel(
@@ -273,6 +280,7 @@ class _DashboardHeader extends StatelessWidget {
   final GlobalKey setupBtnKey;
   final VoidCallback onShopTap;
   final VoidCallback onSetupTap;
+  final VoidCallback onRatingTap;
 
   const _DashboardHeader({
     required this.shop,
@@ -280,6 +288,7 @@ class _DashboardHeader extends StatelessWidget {
     required this.setupBtnKey,
     required this.onShopTap,
     required this.onSetupTap,
+    required this.onRatingTap,
   });
 
   @override
@@ -307,7 +316,10 @@ class _DashboardHeader extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 2),
                     child: Row(
                       children: [
-                        _ShopBadge(bizColor: bizColor),
+                        _ShopBadge(
+                          bizColor: bizColor,
+                          imageUrl: shop?.imageUrl,
+                        ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
@@ -364,6 +376,13 @@ class _DashboardHeader extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             _TealIconBtn(
+              icon: Icons.emoji_events_outlined,
+              tooltip: s.ratingTitle,
+              iconColor: const Color(0xFFD48806),
+              onTap: onRatingTap,
+            ),
+            const SizedBox(width: 8),
+            _TealIconBtn(
               key: setupBtnKey,
               icon: SolarIconsOutline.tuning_2,
               onTap: onSetupTap,
@@ -377,12 +396,26 @@ class _DashboardHeader extends StatelessWidget {
 
 /// Do'konni bildiruvchi belgi — biznes turining rangi bilan nozik tortilgan.
 class _ShopBadge extends StatelessWidget {
-  const _ShopBadge({required this.bizColor});
+  const _ShopBadge({required this.bizColor, this.imageUrl});
 
   final Color bizColor;
+  final String? imageUrl;
 
   @override
   Widget build(BuildContext context) {
+    final url = imageUrl;
+    if (url != null && url.isNotEmpty) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: CachedNetworkImage(
+          imageUrl: url,
+          width: 44,
+          height: 44,
+          fit: BoxFit.cover,
+          errorWidget: (_, _, _) => _ShopBadge(bizColor: bizColor),
+        ),
+      );
+    }
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bg = bizColor.withValues(alpha: isDark ? 0.22 : 0.12);
     final fg = isDark ? Color.lerp(bizColor, Colors.white, 0.25)! : bizColor;
@@ -403,12 +436,20 @@ class _ShopBadge extends StatelessWidget {
 class _TealIconBtn extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
-  const _TealIconBtn({super.key, required this.icon, required this.onTap});
+  final String? tooltip;
+  final Color? iconColor;
+  const _TealIconBtn({
+    super.key,
+    required this.icon,
+    required this.onTap,
+    this.tooltip,
+    this.iconColor,
+  });
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return Material(
+    final btn = Material(
       color: cs.surfaceContainerHighest,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
@@ -417,10 +458,11 @@ class _TealIconBtn extends StatelessWidget {
         child: SizedBox(
           width: 40,
           height: 40,
-          child: Icon(icon, color: cs.onSurface, size: 20),
+          child: Icon(icon, color: iconColor ?? cs.onSurface, size: 20),
         ),
       ),
     );
+    return tooltip == null ? btn : Tooltip(message: tooltip!, child: btn);
   }
 }
 
@@ -1604,11 +1646,11 @@ class _ProductionList extends StatelessWidget {
 
     return Column(
       children: [
-        for (final p in productions)
+        for (final b in ProductionBatch.group(productions))
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: ProductionSummaryCard(
-              production: p,
+              batch: b,
               fmt: fmt,
               productUnit: productUnit,
               batchCountSuffix: batchCountSuffix,

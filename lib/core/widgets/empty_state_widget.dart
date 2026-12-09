@@ -74,8 +74,9 @@ class EmptyStateWidget extends StatelessWidget {
                     vertical: AppSpacing.sm + 2,
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius:
-                        BorderRadius.circular(AppSpacing.borderRadius),
+                    borderRadius: BorderRadius.circular(
+                      AppSpacing.borderRadius,
+                    ),
                   ),
                 ),
               ),

@@ -27,11 +27,14 @@ void main() {
 
   group('batchShortLabel — partiya izohi olib tashlanadi', () {
     test('dona_batch xom kod emas, "Dona" ko‘rsatadi', () {
-      final u = unit('dona_batch', names: {
-        'uz': 'Dona (partiya)',
-        'uz_CYRL': 'Дона (партия)',
-        'ru': 'Шт. (партия)',
-      });
+      final u = unit(
+        'dona_batch',
+        names: {
+          'uz': 'Dona (partiya)',
+          'uz_CYRL': 'Дона (партия)',
+          'ru': 'Шт. (партия)',
+        },
+      );
 
       expect(u.batchShortLabel('uz'), 'Dona');
       expect(u.batchShortLabel('uz_CYRL'), 'Дона');
@@ -87,10 +90,10 @@ void main() {
 
   group('batchDisplayLabel joriy API tilini ishlatadi', () {
     test('locale o‘zgarsa yorliq ham o‘zgaradi', () {
-      final u = unit('dona_batch', names: {
-        'uz': 'Dona (partiya)',
-        'ru': 'Шт. (партия)',
-      });
+      final u = unit(
+        'dona_batch',
+        names: {'uz': 'Dona (partiya)', 'ru': 'Шт. (партия)'},
+      );
 
       ApiLocaleHolder.setCode('uz');
       expect(u.batchDisplayLabel, 'Dona');

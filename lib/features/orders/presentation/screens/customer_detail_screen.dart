@@ -76,9 +76,10 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
     if (mounted) {
       ref
           .read(
-            customerDetailProvider(
-              (shopId: shopId, customerId: widget.customerId),
-            ).notifier,
+            customerDetailProvider((
+              shopId: shopId,
+              customerId: widget.customerId,
+            )).notifier,
           )
           .refresh();
     }
@@ -140,16 +141,12 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
           actions: [
             if (detail.value != null) ...[
               IconButton(
-                onPressed: mutationsBusy
-                    ? null
-                    : () => _edit(detail.value!),
+                onPressed: mutationsBusy ? null : () => _edit(detail.value!),
                 tooltip: s.customersEditTitle,
                 icon: const Icon(Icons.edit_outlined, size: 22),
               ),
               IconButton(
-                onPressed: mutationsBusy
-                    ? null
-                    : () => _delete(detail.value!),
+                onPressed: mutationsBusy ? null : () => _delete(detail.value!),
                 tooltip: s.delete,
                 icon: Icon(Icons.delete_outline, size: 22, color: cs.error),
               ),
@@ -218,23 +215,17 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
                   96,
                 ),
                 children: [
-                  _CustomerHeaderCard(
-                    customer: customer,
-                    onCall: _callPhone,
-                  ),
+                  _CustomerHeaderCard(customer: customer, onCall: _callPhone),
                   const SizedBox(height: AppSpacing.lg),
                   Row(
                     children: [
-                      Icon(
-                        Icons.history_rounded,
-                        size: 18,
-                        color: cs.primary,
-                      ),
+                      Icon(Icons.history_rounded, size: 18, color: cs.primary),
                       const SizedBox(width: 8),
                       Text(
                         s.customersOrdersHistory,
-                        style: Theme.of(context).textTheme.titleSmall
-                            ?.copyWith(fontWeight: FontWeight.w700),
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ],
                   ),

@@ -193,9 +193,7 @@ class _CustomerTile extends StatelessWidget {
         },
         child: Ink(
           decoration: BoxDecoration(
-            border: Border.all(
-              color: cs.outlineVariant.withValues(alpha: 0.5),
-            ),
+            border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
             borderRadius: BorderRadius.circular(16),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),

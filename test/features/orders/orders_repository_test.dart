@@ -46,11 +46,7 @@ void main() {
         _mockDio(
           (_) => {
             'data': [
-              {
-                'id': 'c1',
-                'shop_id': 's1',
-                'name': 'Ali',
-              },
+              {'id': 'c1', 'shop_id': 's1', 'name': 'Ali'},
             ],
             'meta': {
               'current_page': 1,
@@ -75,11 +71,7 @@ void main() {
           (_) => {
             'data': {
               'customers': [
-                {
-                  'id': 'c2',
-                  'shop_id': 's1',
-                  'name': 'Vali',
-                },
+                {'id': 'c2', 'shop_id': 's1', 'name': 'Vali'},
               ],
             },
           },
@@ -95,11 +87,7 @@ void main() {
         _mockDio(
           (_) => {
             'data': {
-              'customer': {
-                'id': 'c1',
-                'shop_id': 's1',
-                'name': 'Ali',
-              },
+              'customer': {'id': 'c1', 'shop_id': 's1', 'name': 'Ali'},
             },
           },
         ),
@@ -128,9 +116,7 @@ void main() {
       final repo = OrderRepository(
         _mockDio(
           (_) => {
-            'data': [
-              _orderJson(id: 'o1', status: 'active'),
-            ],
+            'data': [_orderJson(id: 'o1', status: 'active')],
             'meta': {
               'current_page': 1,
               'last_page': 3,
@@ -154,9 +140,7 @@ void main() {
         _mockDio((options) {
           captured = options.data as Map<String, dynamic>?;
           return {
-            'data': {
-              'customer_order': _orderJson(id: 'o1', status: 'active'),
-            },
+            'data': {'customer_order': _orderJson(id: 'o1', status: 'active')},
           };
         }),
       );
@@ -177,9 +161,7 @@ void main() {
         _mockDio((options) {
           captured = options.data as Map<String, dynamic>?;
           return {
-            'data': {
-              'customer_order': _orderJson(id: 'o1', status: 'active'),
-            },
+            'data': {'customer_order': _orderJson(id: 'o1', status: 'active')},
           };
         }),
       );

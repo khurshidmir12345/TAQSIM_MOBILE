@@ -81,7 +81,11 @@ class _ProfileInfoScreenState extends ConsumerState<ProfileInfoScreen> {
   }
 
   void _showDeleteConfirm(
-      BuildContext context, WidgetRef ref, ColorScheme cs, S s) {
+    BuildContext context,
+    WidgetRef ref,
+    ColorScheme cs,
+    S s,
+  ) {
     HapticFeedback.mediumImpact();
     showModalBottomSheet(
       context: context,
@@ -89,8 +93,7 @@ class _ProfileInfoScreenState extends ConsumerState<ProfileInfoScreen> {
       builder: (ctx) => Container(
         decoration: BoxDecoration(
           color: cs.surface,
-          borderRadius:
-              const BorderRadius.vertical(top: Radius.circular(24)),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         ),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
@@ -113,8 +116,11 @@ class _ProfileInfoScreenState extends ConsumerState<ProfileInfoScreen> {
                   color: AppColors.error.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: const Icon(Icons.warning_amber_rounded,
-                    color: AppColors.error, size: 28),
+                child: const Icon(
+                  Icons.warning_amber_rounded,
+                  color: AppColors.error,
+                  size: 28,
+                ),
               ),
               const SizedBox(height: 16),
               Text(
@@ -152,11 +158,14 @@ class _ProfileInfoScreenState extends ConsumerState<ProfileInfoScreen> {
                           borderRadius: BorderRadius.circular(14),
                         ),
                         alignment: Alignment.center,
-                        child: Text(s.cancel,
-                            style: TextStyle(
-                                color: cs.onSurface,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600)),
+                        child: Text(
+                          s.cancel,
+                          style: TextStyle(
+                            color: cs.onSurface,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -179,11 +188,14 @@ class _ProfileInfoScreenState extends ConsumerState<ProfileInfoScreen> {
                           borderRadius: BorderRadius.circular(14),
                         ),
                         alignment: Alignment.center,
-                        child: Text(s.delete,
-                            style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600)),
+                        child: Text(
+                          s.delete,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -233,8 +245,11 @@ class _DeleteAccountTile extends StatelessWidget {
                     color: AppColors.error.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(Icons.delete_forever_rounded,
-                      color: AppColors.error, size: 20),
+                  child: const Icon(
+                    Icons.delete_forever_rounded,
+                    color: AppColors.error,
+                    size: 20,
+                  ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -266,8 +281,11 @@ class _DeleteAccountTile extends StatelessWidget {
                     ],
                   ),
                 ),
-                Icon(Icons.chevron_right_rounded,
-                    color: AppColors.error.withValues(alpha: 0.6), size: 20),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: AppColors.error.withValues(alpha: 0.6),
+                  size: 20,
+                ),
               ],
             ),
           ),
@@ -347,8 +365,9 @@ class _PersonalInfoCard extends ConsumerWidget {
       validator: (v) => v.trim().isEmpty ? s.nameRequired : null,
     );
     if (result == null || !context.mounted) return;
-    final ok =
-        await ref.read(authProvider.notifier).updateProfile(name: result);
+    final ok = await ref
+        .read(authProvider.notifier)
+        .updateProfile(name: result);
     if (!context.mounted) return;
     _showResult(context, ref, ok, s);
   }
@@ -368,8 +387,9 @@ class _PersonalInfoCard extends ConsumerWidget {
       },
     );
     if (result == null || !context.mounted) return;
-    final ok =
-        await ref.read(authProvider.notifier).updateProfile(email: result);
+    final ok = await ref
+        .read(authProvider.notifier)
+        .updateProfile(email: result);
     if (!context.mounted) return;
     _showResult(context, ref, ok, s);
   }
@@ -405,14 +425,15 @@ class _LoginMethodsCard extends StatelessWidget {
 
     final hasPhone = user?.phone?.isNotEmpty == true;
     final hasEmail = user?.email?.isNotEmpty == true;
-    final hasTelegram = (user?.telegramUsername?.isNotEmpty == true) ||
+    final hasTelegram =
+        (user?.telegramUsername?.isNotEmpty == true) ||
         (user?.telegramChatId != null);
 
     final telegramValue = user?.telegramUsername?.isNotEmpty == true
         ? '@${user!.telegramUsername}'
         : (user?.telegramChatId != null
-            ? user!.telegramChatId!.toString()
-            : null);
+              ? user!.telegramChatId!.toString()
+              : null);
 
     return _Card(
       child: Column(
@@ -433,6 +454,14 @@ class _LoginMethodsCard extends StatelessWidget {
                     context.push('/change-phone');
                   }
                 : null,
+            // Email/Google/Apple bilan kirgan — raqam SMS kod bilan ulanadi.
+            connectLabel: s.linkPhoneAction,
+            onConnect: hasPhone || !isLoggedIn
+                ? null
+                : () {
+                    HapticFeedback.selectionClick();
+                    context.push('/change-phone');
+                  },
           ),
           _Divider(cs: cs),
           _MethodRow(
@@ -836,9 +865,7 @@ class _EditFieldSheet extends StatefulWidget {
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (ctx) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(ctx).viewInsets.bottom,
-        ),
+        padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
         child: _EditFieldSheet(
           title: title,
           label: label,
@@ -891,8 +918,7 @@ class _EditFieldSheetState extends State<_EditFieldSheet> {
     return Container(
       decoration: BoxDecoration(
         color: cs.surface,
-        borderRadius:
-            const BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: SafeArea(
         top: false,
@@ -940,9 +966,11 @@ class _EditFieldSheetState extends State<_EditFieldSheet> {
                   color: cs.onSurface,
                 ),
                 decoration: InputDecoration(
-                  prefixIcon: Icon(widget.icon,
-                      size: 20,
-                      color: cs.onSurface.withValues(alpha: 0.5)),
+                  prefixIcon: Icon(
+                    widget.icon,
+                    size: 20,
+                    color: cs.onSurface.withValues(alpha: 0.5),
+                  ),
                   labelText: widget.label,
                   errorText: _error,
                   filled: true,
@@ -952,7 +980,9 @@ class _EditFieldSheetState extends State<_EditFieldSheet> {
                     borderSide: BorderSide.none,
                   ),
                   contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 14, vertical: 14),
+                    horizontal: 14,
+                    vertical: 14,
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
@@ -962,8 +992,7 @@ class _EditFieldSheetState extends State<_EditFieldSheet> {
                     child: GestureDetector(
                       onTap: () => Navigator.pop(context),
                       child: Container(
-                        padding:
-                            const EdgeInsets.symmetric(vertical: 14),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
                         decoration: BoxDecoration(
                           color: cs.onSurface.withValues(alpha: 0.06),
                           borderRadius: BorderRadius.circular(14),
@@ -985,15 +1014,13 @@ class _EditFieldSheetState extends State<_EditFieldSheet> {
                     child: GestureDetector(
                       onTap: _submit,
                       child: Container(
-                        padding:
-                            const EdgeInsets.symmetric(vertical: 14),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
                         decoration: BoxDecoration(
                           color: AppColors.primary,
                           borderRadius: BorderRadius.circular(14),
                           boxShadow: [
                             BoxShadow(
-                              color: AppColors.primary
-                                  .withValues(alpha: 0.25),
+                              color: AppColors.primary.withValues(alpha: 0.25),
                               blurRadius: 8,
                               offset: const Offset(0, 3),
                             ),

@@ -171,11 +171,7 @@ abstract final class AppTheme {
         prefixIconColor: textHint,
         suffixIconColor: textHint,
       ),
-      dividerTheme: DividerThemeData(
-        color: divider,
-        thickness: 1,
-        space: 0,
-      ),
+      dividerTheme: DividerThemeData(color: divider, thickness: 1, space: 0),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: primary,
         foregroundColor: Colors.white,
@@ -210,9 +206,7 @@ abstract final class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
       dropdownMenuTheme: DropdownMenuThemeData(
         inputDecorationTheme: InputDecorationTheme(

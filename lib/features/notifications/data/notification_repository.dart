@@ -50,7 +50,9 @@ class NotificationRepository {
 
   Future<int> unreadCount() async {
     try {
-      final response = await _apiClient.dio.get('/v1/notifications/unread-count');
+      final response = await _apiClient.dio.get(
+        '/v1/notifications/unread-count',
+      );
       final data = response.data['data'] as Map<String, dynamic>;
       return (data['unread_count'] as num?)?.toInt() ?? 0;
     } on DioException catch (e) {
@@ -86,7 +88,9 @@ class NotificationRepository {
 
   Future<NotificationPreferences> getPreferences() async {
     try {
-      final response = await _apiClient.dio.get('/v1/notifications/preferences');
+      final response = await _apiClient.dio.get(
+        '/v1/notifications/preferences',
+      );
       final data = response.data['data'] as Map<String, dynamic>;
       return NotificationPreferences.fromJson(
         data['preferences'] as Map<String, dynamic>? ?? const {},

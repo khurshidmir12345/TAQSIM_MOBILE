@@ -67,8 +67,9 @@ class SkeletonBox extends StatelessWidget {
         height: height,
         decoration: BoxDecoration(
           color: cs.surface,
-          borderRadius:
-              BorderRadius.circular(borderRadius ?? AppSpacing.borderRadiusSm),
+          borderRadius: BorderRadius.circular(
+            borderRadius ?? AppSpacing.borderRadiusSm,
+          ),
         ),
       ),
     );

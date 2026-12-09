@@ -84,10 +84,7 @@ DateTime? parseApiDateOnly(String? raw) {
   return DateTime.tryParse(raw);
 }
 
-String formatDateOnlyLocale(
-  String? raw, {
-  required String localeTag,
-}) {
+String formatDateOnlyLocale(String? raw, {required String localeTag}) {
   final dt = parseApiDateOnly(raw);
   if (dt == null) return raw ?? '';
   try {
@@ -104,8 +101,7 @@ String formatDateTimeLocale(
 }) {
   final dt = parseApiDateTime(raw);
   if (dt == null) return raw ?? '';
-  final fmt = pattern ??
-      DateFormat.yMMMd(localeTag).add_Hm();
+  final fmt = pattern ?? DateFormat.yMMMd(localeTag).add_Hm();
   return fmt.format(dt.toLocal());
 }
 

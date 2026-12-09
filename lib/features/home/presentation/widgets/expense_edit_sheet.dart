@@ -81,7 +81,9 @@ class _ExpenseEditSheetState extends ConsumerState<_ExpenseEditSheet> {
     setState(() => _saving = true);
     try {
       final desc = _descCtl.text.trim();
-      final updated = await ref.read(dailyRepositoryProvider).updateExpense(
+      final updated = await ref
+          .read(dailyRepositoryProvider)
+          .updateExpense(
             shop.id,
             widget.expense.id,
             amount: amount,
@@ -128,30 +130,32 @@ class _ExpenseEditSheetState extends ConsumerState<_ExpenseEditSheet> {
           children: [
             Text(
               s.editExpense,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 4),
             Text(
               widget.expense.displayCategoryLabel,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: cs.onSurface.withValues(alpha: 0.55),
-                    fontWeight: FontWeight.w600,
-                  ),
+                color: cs.onSurface.withValues(alpha: 0.55),
+                fontWeight: FontWeight.w600,
+              ),
             ),
             const SizedBox(height: AppSpacing.lg),
             TextField(
               controller: _amountCtl,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               autofocus: true,
               decoration: InputDecoration(
                 labelText: s.expenseAmountLabel,
                 suffixText: s.currency,
                 border: OutlineInputBorder(
-                  borderRadius:
-                      BorderRadius.circular(AppSpacing.borderRadiusLg),
+                  borderRadius: BorderRadius.circular(
+                    AppSpacing.borderRadiusLg,
+                  ),
                 ),
               ),
             ),
@@ -162,8 +166,9 @@ class _ExpenseEditSheetState extends ConsumerState<_ExpenseEditSheet> {
               decoration: InputDecoration(
                 labelText: s.expenseDescriptionLabel,
                 border: OutlineInputBorder(
-                  borderRadius:
-                      BorderRadius.circular(AppSpacing.borderRadiusLg),
+                  borderRadius: BorderRadius.circular(
+                    AppSpacing.borderRadiusLg,
+                  ),
                 ),
               ),
             ),

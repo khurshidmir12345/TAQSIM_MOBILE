@@ -62,15 +62,17 @@ void main() {
     expect(state.update?.updateAvailable, isTrue);
   });
 
-  test('yangilanish bor, Telegram ham ulanmagan — baribir faqat yangilanish',
-      () async {
-    final c = make(update: withUpdate, currentUser: user());
+  test(
+    'yangilanish bor, Telegram ham ulanmagan — baribir faqat yangilanish',
+    () async {
+      final c = make(update: withUpdate, currentUser: user());
 
-    final state = await resolve(c);
+      final state = await resolve(c);
 
-    expect(state.prompt, StartupPrompt.appUpdate);
-    expect(state.prompt, isNot(StartupPrompt.telegramLink));
-  });
+      expect(state.prompt, StartupPrompt.appUpdate);
+      expect(state.prompt, isNot(StartupPrompt.telegramLink));
+    },
+  );
 
   test('yangilanish yo\'q, Telegram ulanmagan — Telegram taklifi', () async {
     final c = make(update: noUpdate, currentUser: user());
@@ -86,7 +88,10 @@ void main() {
 
   /// Xodim biznes hisobini boshqarmaydi — unga bu taklif ma'nosiz.
   test('xodimga Telegram taklifi ko\'rsatilmaydi', () async {
-    final c = make(update: noUpdate, currentUser: user(userType: 'seller'));
+    final c = make(
+      update: noUpdate,
+      currentUser: user(userType: 'seller'),
+    );
 
     expect((await resolve(c)).prompt, StartupPrompt.none);
   });

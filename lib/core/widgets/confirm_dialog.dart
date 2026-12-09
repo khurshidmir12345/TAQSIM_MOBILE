@@ -55,7 +55,9 @@ class ConfirmDialog extends StatelessWidget {
         TextButton(
           onPressed: () => Navigator.of(context).pop(true),
           style: TextButton.styleFrom(
-            foregroundColor: isDestructive ? AppColors.error : AppColors.primary,
+            foregroundColor: isDestructive
+                ? AppColors.error
+                : AppColors.primary,
           ),
           child: Text(confirmLabel),
         ),

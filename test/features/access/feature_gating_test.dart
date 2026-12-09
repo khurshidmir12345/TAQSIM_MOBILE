@@ -29,7 +29,9 @@ void main() {
       ProviderScope(
         overrides: [
           shopProvider.overrideWith(
-            () => _StubShopNotifier(ShopState(shops: [selected], selected: selected)),
+            () => _StubShopNotifier(
+              ShopState(shops: [selected], selected: selected),
+            ),
           ),
         ],
         child: const MaterialApp(
@@ -57,8 +59,9 @@ void main() {
     expect(find.byIcon(Icons.lock_outline), findsOneWidget);
   });
 
-  testWidgets('yopiq holat xabarida narx yoki to\'lov haqida gap yo\'q',
-      (tester) async {
+  testWidgets('yopiq holat xabarida narx yoki to\'lov haqida gap yo\'q', (
+    tester,
+  ) async {
     await pump(tester, shop());
     await tester.pumpAndSettle();
 
@@ -69,16 +72,32 @@ void main() {
 
     expect(texts, isNotEmpty);
     for (final banned in [
-      'narx', 'to\'lov', 'tolov', 'obuna', 'tarif', 'premium', 'pullik',
-      'sotib', 'price', 'pay', 'subscri', 'upgrade', 'plan', 'trial',
+      'narx',
+      'to\'lov',
+      'tolov',
+      'obuna',
+      'tarif',
+      'premium',
+      'pullik',
+      'sotib',
+      'price',
+      'pay',
+      'subscri',
+      'upgrade',
+      'plan',
+      'trial',
     ]) {
-      expect(texts.contains(banned), isFalse,
-          reason: 'Yopiq holat xabarida "$banned" so\'zi bo\'lmasligi kerak');
+      expect(
+        texts.contains(banned),
+        isFalse,
+        reason: 'Yopiq holat xabarida "$banned" so\'zi bo\'lmasligi kerak',
+      );
     }
   });
 
-  testWidgets('boshqa bo\'lim ochiq bo\'lsa ham bu bo\'lim yopiq qoladi',
-      (tester) async {
+  testWidgets('boshqa bo\'lim ochiq bo\'lsa ham bu bo\'lim yopiq qoladi', (
+    tester,
+  ) async {
     await pump(tester, shop(features: [ShopFeatures.orders]));
     await tester.pumpAndSettle();
 
@@ -98,17 +117,19 @@ void main() {
       expect(parsed.features, ['reports', 'orders']);
     });
 
-    test('features yo\'q bo\'lsa bo\'sh ro\'yxat — eski server bilan ham ishlaydi',
-        () {
-      final parsed = ShopModel.fromJson(const {
-        'id': 'a',
-        'name': 'Shop',
-        'slug': 'shop',
-      });
+    test(
+      'features yo\'q bo\'lsa bo\'sh ro\'yxat — eski server bilan ham ishlaydi',
+      () {
+        final parsed = ShopModel.fromJson(const {
+          'id': 'a',
+          'name': 'Shop',
+          'slug': 'shop',
+        });
 
-      expect(parsed.features, isEmpty);
-      expect(parsed.permissions, isEmpty);
-    });
+        expect(parsed.features, isEmpty);
+        expect(parsed.permissions, isEmpty);
+      },
+    );
   });
 }
 

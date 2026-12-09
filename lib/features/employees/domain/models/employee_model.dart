@@ -19,7 +19,9 @@ class EmployeeModel {
       id: json['id'] as String,
       name: (json['name'] as String?) ?? '',
       phone: json['phone'] as String?,
-      permissions: (json['permissions'] as List?)?.map((e) => e.toString()).toList() ?? const [],
+      permissions:
+          (json['permissions'] as List?)?.map((e) => e.toString()).toList() ??
+          const [],
       joinedAt: json['joined_at'] as String?,
     );
   }

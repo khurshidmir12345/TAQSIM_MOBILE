@@ -27,8 +27,8 @@ class OrderFormItemRow {
     this.breadCategoryId,
     int quantity = 1,
     String unitPrice = '',
-  })  : qtyCtl = TextEditingController(text: '$quantity'),
-        priceCtl = TextEditingController(text: unitPrice);
+  }) : qtyCtl = TextEditingController(text: '$quantity'),
+       priceCtl = TextEditingController(text: unitPrice);
 
   String? breadCategoryId;
   final TextEditingController qtyCtl;
@@ -224,9 +224,9 @@ class _OrderFormState extends ConsumerState<OrderForm> {
     final total = _total;
     final advance = _advance;
     if (!widget.isEdit && advance > 0 && advance > total) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(s.ordersAdvanceExceeds)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(s.ordersAdvanceExceeds)));
       return;
     }
 
@@ -236,7 +236,10 @@ class _OrderFormState extends ConsumerState<OrderForm> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              s.ordersTotalBelowPaid.replaceAll('{paid}', _fmtMoney(context, paid)),
+              s.ordersTotalBelowPaid.replaceAll(
+                '{paid}',
+                _fmtMoney(context, paid),
+              ),
             ),
           ),
         );
@@ -309,7 +312,10 @@ class _OrderFormState extends ConsumerState<OrderForm> {
         children: [
           // ─── Mijoz ───
           if (!widget.isEdit) ...[
-            _SectionTitle(icon: Icons.person_outline, label: s.ordersCustomerTitle),
+            _SectionTitle(
+              icon: Icons.person_outline,
+              label: s.ordersCustomerTitle,
+            ),
             const SizedBox(height: AppSpacing.sm),
             if (_selectedCustomer != null &&
                 _customerMode == _CustomerMode.existing)
@@ -416,7 +422,10 @@ class _OrderFormState extends ConsumerState<OrderForm> {
             ],
             const SizedBox(height: AppSpacing.lg),
           ] else if (_selectedCustomer != null) ...[
-            _SectionTitle(icon: Icons.person_outline, label: s.ordersCustomerTitle),
+            _SectionTitle(
+              icon: Icons.person_outline,
+              label: s.ordersCustomerTitle,
+            ),
             const SizedBox(height: AppSpacing.sm),
             _SelectedCustomerTile(customer: _selectedCustomer!),
             const SizedBox(height: AppSpacing.lg),
@@ -457,8 +466,7 @@ class _OrderFormState extends ConsumerState<OrderForm> {
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
-                onPressed: () =>
-                    setState(() => _items.add(OrderFormItemRow())),
+                onPressed: () => setState(() => _items.add(OrderFormItemRow())),
                 icon: const Icon(Icons.add_rounded, size: 20),
                 label: Text(s.ordersAddItem),
               ),
@@ -522,7 +530,9 @@ class _OrderFormState extends ConsumerState<OrderForm> {
               hint: s.ordersAdvanceLabel,
               controller: _advanceCtl,
               prefixIcon: const Icon(Icons.payments_outlined, size: 20),
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               inputFormatters: [
                 FilteringTextInputFormatter.allow(RegExp(r'[\d.]')),
               ],
@@ -571,9 +581,9 @@ class _SectionTitle extends StatelessWidget {
         const SizedBox(width: 7),
         Text(
           label,
-          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
+          style: Theme.of(
+            context,
+          ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
         ),
       ],
     );
@@ -826,7 +836,10 @@ class _ItemCard extends StatelessWidget {
           const SizedBox(height: 8),
           Row(
             children: [
-              _StepperButton(icon: Icons.remove_rounded, onTap: () => _step(-1)),
+              _StepperButton(
+                icon: Icons.remove_rounded,
+                onTap: () => _step(-1),
+              ),
               SizedBox(
                 width: 52,
                 child: TextFormField(

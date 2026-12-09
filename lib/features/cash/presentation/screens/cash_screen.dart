@@ -10,6 +10,7 @@ import '../../../../core/utils/responsive.dart';
 import '../../../../core/widgets/app_loading.dart';
 import '../../../../core/widgets/empty_state_widget.dart';
 import '../../../../core/widgets/error_retry_widget.dart';
+import '../../../../core/widgets/segmented_tabs.dart';
 import '../../domain/models/cash_model.dart';
 import '../../domain/providers/cash_provider.dart';
 import '../widgets/cash_entry_sheet.dart';
@@ -20,8 +21,8 @@ import 'cash_entry_create_screen.dart';
 
 /// Kassa — barcha pul harakati va davr sof natijasi.
 ///
-/// Davr ikki yo'l bilan tanlanadi: tez tugmalar (kunlik / haftalik / oylik,
-/// bugundan orqaga sanaladi) yoki appbardagi filtr orqali aniq oraliq.
+/// Davr ikki yo'l bilan tanlanadi: tez tablar (yillik / oylik / kunlik,
+/// bugundan orqaga sanaladi) yoki yonidagi kalendar orqali aniq oraliq.
 class CashScreen extends ConsumerStatefulWidget {
   const CashScreen({super.key});
 
@@ -83,7 +84,7 @@ class CashScreenState extends ConsumerState<CashScreen> {
   void _selectPeriod(_QuickPeriod period) {
     if (period == _period) return;
 
-    HapticFeedback.selectionClick();
+    // Teginish tebranishini SegmentedTabs o'zi beradi.
     _applyPeriod(period);
   }
 
@@ -162,15 +163,6 @@ class CashScreenState extends ConsumerState<CashScreen> {
         centerTitle: true,
         actions: [
           IconButton(
-            tooltip: s.cashFilterTitle,
-            icon: Badge(
-              isLabelVisible: _period == _QuickPeriod.custom,
-              smallSize: 7,
-              child: const Icon(Icons.filter_alt_outlined),
-            ),
-            onPressed: _openFilter,
-          ),
-          IconButton(
             tooltip: s.cashSettingsTitle,
             icon: const Icon(Icons.tune_rounded),
             onPressed: () {
@@ -192,6 +184,7 @@ class CashScreenState extends ConsumerState<CashScreen> {
                 ? _rangeLabel(range)
                 : null,
             onClearFilter: _clearFilter,
+            onOpenFilter: _openFilter,
           ),
           Expanded(
             // Tugmalar ro'yxat ustida suzib turadi — ekran aylantirilganda
@@ -306,6 +299,10 @@ class CashScreenState extends ConsumerState<CashScreen> {
         ),
       );
 
+      // `group` keyinroq bo'sh ro'yxatga almashtiriladi — bosish handleri
+      // o'zgaruvchini emas, shu guruhning nusxasini ushlab qolsin.
+      final entries = List<CashEntry>.of(group);
+
       widgets.add(
         ClipRRect(
           borderRadius: BorderRadius.circular(AppSpacing.borderRadiusLg),
@@ -313,7 +310,7 @@ class CashScreenState extends ConsumerState<CashScreen> {
             color: cs.surface,
             child: Column(
               children: [
-                for (var i = 0; i < group.length; i++) ...[
+                for (var i = 0; i < entries.length; i++) ...[
                   if (i > 0)
                     Divider(
                       height: 1,
@@ -322,9 +319,9 @@ class CashScreenState extends ConsumerState<CashScreen> {
                       color: cs.outline.withValues(alpha: 0.08),
                     ),
                   CashEntryTile(
-                    entry: group[i],
+                    entry: entries[i],
                     money: _money,
-                    onTap: () => _onEntryTap(group[i]),
+                    onTap: () => _onEntryTap(entries[i]),
                   ),
                 ],
               ],
@@ -353,19 +350,21 @@ class CashScreenState extends ConsumerState<CashScreen> {
 
 /// Yillik / oylik / kunlik — bugundan orqaga sanaladi.
 ///
-/// Ko'rinishi statistika bo'limidagi tanlagich bilan bir xil: foydalanuvchi
-/// ikkala ekranda bitta odatni ishlatadi.
+/// Davr tanlovi: statistika bilan bir xil tablar + yonida aniq oraliq
+/// (kalendar). Hammasi bitta ixcham qatorda — AppBar'da faqat sozlama qoladi.
 class _PeriodTabs extends StatelessWidget {
   const _PeriodTabs({
     required this.selected,
     required this.onSelected,
     required this.onClearFilter,
+    required this.onOpenFilter,
     this.rangeLabel,
   });
 
   final _QuickPeriod selected;
   final ValueChanged<_QuickPeriod> onSelected;
   final VoidCallback onClearFilter;
+  final VoidCallback onOpenFilter;
 
   /// Filtr orqali tanlangan oraliq — faqat "custom" holatda ko'rinadi.
   final String? rangeLabel;
@@ -374,48 +373,74 @@ class _PeriodTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = S.of(context);
     final cs = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final pad = Responsive.horizontalPadding(context);
+    final custom = selected == _QuickPeriod.custom;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(pad, 4, pad, 10),
+      padding: EdgeInsets.fromLTRB(pad, 0, pad, 8),
       child: Column(
         children: [
-          SizedBox(
-            width: double.infinity,
-            child: SegmentedButton<_QuickPeriod>(
-              segments: [
-                ButtonSegment(value: _QuickPeriod.year, label: Text(s.yearly)),
-                ButtonSegment(
-                  value: _QuickPeriod.month,
-                  label: Text(s.monthly),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: SegmentedTabs<_QuickPeriod>(
+                    tabs: const [
+                      _QuickPeriod.year,
+                      _QuickPeriod.month,
+                      _QuickPeriod.day,
+                    ],
+                    labelOf: (p) => switch (p) {
+                      _QuickPeriod.year => s.yearly,
+                      _QuickPeriod.month => s.monthly,
+                      _QuickPeriod.day || _QuickPeriod.custom => s.daily,
+                    },
+                    // Filtr ishlatilganda hech biri tanlangan ko'rinmaydi.
+                    selected: selected,
+                    onChanged: onSelected,
+                  ),
                 ),
-                ButtonSegment(value: _QuickPeriod.day, label: Text(s.daily)),
+                const SizedBox(width: 8),
+                Tooltip(
+                  message: s.cashFilterTitle,
+                  child: Material(
+                    color: custom
+                        ? cs.primary
+                        : cs.surfaceContainerHighest.withValues(
+                            alpha: isDark ? 0.3 : 0.6,
+                          ),
+                    borderRadius: BorderRadius.circular(
+                      AppSpacing.borderRadiusLg,
+                    ),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(
+                        AppSpacing.borderRadiusLg,
+                      ),
+                      onTap: onOpenFilter,
+                      child: SizedBox(
+                        width: 46,
+                        child: Icon(
+                          Icons.calendar_month_rounded,
+                          size: 20,
+                          color: custom
+                              ? cs.onPrimary
+                              : cs.onSurface.withValues(alpha: 0.65),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ],
-              // Filtr ishlatilganda hech biri tanlangan ko'rinmaydi.
-              selected: {
-                selected == _QuickPeriod.custom ? _QuickPeriod.year : selected,
-              },
-              onSelectionChanged: (set) => onSelected(set.first),
-              showSelectedIcon: false,
-              style: ButtonStyle(
-                visualDensity: VisualDensity.compact,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                textStyle: WidgetStatePropertyAll(
-                  Theme.of(
-                    context,
-                  ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
-                ),
-              ),
             ),
           ),
           if (rangeLabel != null)
             Padding(
-              padding: const EdgeInsets.only(top: 8),
+              padding: const EdgeInsets.only(top: 6),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.event_rounded, size: 14, color: cs.primary),
-                  const SizedBox(width: 6),
                   Text(
                     rangeLabel!,
                     style: TextStyle(
@@ -431,8 +456,8 @@ class _PeriodTabs extends StatelessWidget {
                     visualDensity: VisualDensity.compact,
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(
-                      minWidth: 30,
-                      minHeight: 30,
+                      minWidth: 28,
+                      minHeight: 28,
                     ),
                     icon: Icon(
                       Icons.close_rounded,

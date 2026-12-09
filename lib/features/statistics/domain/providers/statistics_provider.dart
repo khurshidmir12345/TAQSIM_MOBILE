@@ -9,8 +9,9 @@ enum StatsPeriod { all, month, day }
 
 /// Tanlangan davr. Sahifadan alohida saqlanadi, chunki ma'lumot provideri
 /// unga qarab qayta yuklanadi.
-final statsPeriodProvider =
-    NotifierProvider<StatsPeriodNotifier, StatsPeriod>(StatsPeriodNotifier.new);
+final statsPeriodProvider = NotifierProvider<StatsPeriodNotifier, StatsPeriod>(
+  StatsPeriodNotifier.new,
+);
 
 class StatsPeriodNotifier extends Notifier<StatsPeriod> {
   @override
@@ -21,8 +22,8 @@ class StatsPeriodNotifier extends Notifier<StatsPeriod> {
 
 final statisticsProvider =
     AsyncNotifierProvider<StatisticsNotifier, StatisticsModel>(
-  StatisticsNotifier.new,
-);
+      StatisticsNotifier.new,
+    );
 
 class StatisticsNotifier extends AsyncNotifier<StatisticsModel> {
   Future<StatisticsModel> _fetch() {
@@ -44,7 +45,9 @@ class StatisticsNotifier extends AsyncNotifier<StatisticsModel> {
       StatsPeriod.day => (today, today),
     };
 
-    return ref.read(dailyRepositoryProvider).getStatistics(
+    return ref
+        .read(dailyRepositoryProvider)
+        .getStatistics(
           shopId,
           from: from == null ? null : _ymd(from),
           to: to == null ? null : _ymd(to),

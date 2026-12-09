@@ -6,11 +6,7 @@ class ErrorRetryWidget extends StatelessWidget {
   final String message;
   final VoidCallback? onRetry;
 
-  const ErrorRetryWidget({
-    super.key,
-    required this.message,
-    this.onRetry,
-  });
+  const ErrorRetryWidget({super.key, required this.message, this.onRetry});
 
   @override
   Widget build(BuildContext context) {
@@ -61,8 +57,9 @@ class ErrorRetryWidget extends StatelessWidget {
                     vertical: AppSpacing.sm + 2,
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius:
-                        BorderRadius.circular(AppSpacing.borderRadius),
+                    borderRadius: BorderRadius.circular(
+                      AppSpacing.borderRadius,
+                    ),
                   ),
                 ),
               ),

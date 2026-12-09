@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/constants/app_constants.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/widgets/taqsim_logo_asset.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/l10n/app_locale.dart';
 import '../../../../core/l10n/translations.dart';
+import '../../../../core/widgets/taqsim_logo_asset.dart';
 
+/// Birinchi ochilishda til tanlash — yuqoridan pastga oddiy ro'yxat.
 class LanguageSelectionScreen extends ConsumerStatefulWidget {
   const LanguageSelectionScreen({super.key});
 
@@ -18,12 +19,8 @@ class LanguageSelectionScreen extends ConsumerStatefulWidget {
 }
 
 class _LanguageSelectionScreenState
-    extends ConsumerState<LanguageSelectionScreen>
-    with SingleTickerProviderStateMixin {
+    extends ConsumerState<LanguageSelectionScreen> {
   AppLocale _selected = AppLocale.uz;
-
-  late final AnimationController _animCtl;
-  late final Animation<double> _fadeAnim;
 
   static const _flags = <AppLocale, String>{
     AppLocale.uz: '🇺🇿',
@@ -35,24 +32,13 @@ class _LanguageSelectionScreenState
     AppLocale.en: '🇬🇧',
   };
 
-  String _label(AppLocale locale, String key) =>
-      S.apiClientString(locale.code, key);
+  /// Sarlavha tanlangan tilda ko'rinsin — odam o'z tilini darhol taniydi.
+  String _label(String key) => S.apiClientString(_selected.code, key);
 
-  @override
-  void initState() {
-    super.initState();
-    _animCtl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 800),
-    );
-    _fadeAnim = CurvedAnimation(parent: _animCtl, curve: Curves.easeOut);
-    _animCtl.forward();
-  }
-
-  @override
-  void dispose() {
-    _animCtl.dispose();
-    super.dispose();
+  void _select(AppLocale locale) {
+    if (locale == _selected) return;
+    HapticFeedback.selectionClick();
+    setState(() => _selected = locale);
   }
 
   void _onContinue() {
@@ -63,132 +49,154 @@ class _LanguageSelectionScreenState
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
       body: SafeArea(
-        child: FadeTransition(
-          opacity: _fadeAnim,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Column(
-              children: [
-                const SizedBox(height: 40),
-                _buildLogo(),
-                const SizedBox(height: 14),
-                Text(
-                  AppConstants.appName,
-                  style: theme.textTheme.displayLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.5,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 32, 24, 20),
+              child: Row(
+                children: [
+                  const SizedBox(
+                    width: 52,
+                    height: 52,
+                    child: TaqsimLogoAsset(clipRadius: 14),
                   ),
-                ),
-                const SizedBox(height: 36),
-                Text(
-                  _label(_selected, 'languageSelectTitle'),
-                  style: theme.textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  _label(_selected, 'languageSelectSubtitle'),
-                  style: theme.textTheme.bodyMedium,
-                ),
-                const Spacer(),
-                GridView.count(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  crossAxisCount: 2,
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
-                  childAspectRatio: 1.9,
-                  children: AppLocale.values.map((locale) {
-                    return _LanguageCard(
-                      locale: locale,
-                      flag: _flags[locale] ?? '',
-                      isSelected: _selected == locale,
-                      onTap: () => setState(() => _selected = locale),
-                    );
-                  }).toList(),
-                ),
-                const Spacer(),
-                SizedBox(
-                  width: double.infinity,
-                  height: 56,
-                  child: ElevatedButton(
-                    onPressed: _onContinue,
+                  const SizedBox(width: 14),
+                  Expanded(
                     child: AnimatedSwitcher(
                       duration: const Duration(milliseconds: 200),
-                      child: Text(
-                        _label(_selected, 'onboardingContinue'),
+                      child: Column(
                         key: ValueKey(_selected),
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _label('languageSelectTitle'),
+                            style: theme.textTheme.headlineSmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.translate_rounded,
+                                size: 14,
+                                color: isDark
+                                    ? AppColors.darkTextSecondary
+                                    : AppColors.textSecondary,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                'Language · Язык · Til',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: isDark
+                                      ? AppColors.darkTextSecondary
+                                      : AppColors.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 32),
-              ],
+                ],
+              ),
             ),
-          ),
+            Expanded(
+              child: ListView.separated(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 4,
+                ),
+                itemCount: AppLocale.values.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 8),
+                itemBuilder: (context, i) {
+                  final locale = AppLocale.values[i];
+                  return _LanguageTile(
+                    flag: _flags[locale] ?? '🌐',
+                    title: locale.label,
+                    subtitle: locale.script,
+                    selected: locale == _selected,
+                    onTap: () => _select(locale),
+                  );
+                },
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+              child: SizedBox(
+                height: 56,
+                child: ElevatedButton(
+                  onPressed: _onContinue,
+                  style: ElevatedButton.styleFrom(
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(
+                        AppSpacing.borderRadiusLg,
+                      ),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        _label('onboardingContinue'),
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      const Icon(Icons.arrow_forward_rounded, size: 20),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
-
-  Widget _buildLogo() {
-    return Container(
-      width: 86,
-      height: 86,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.2),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
-          ),
-          BoxShadow(
-            color: AppColors.gold.withValues(alpha: 0.15),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: const TaqsimLogoAsset(clipRadius: 22),
-    );
-  }
 }
 
-class _LanguageCard extends StatelessWidget {
-  final AppLocale locale;
-  final String flag;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const _LanguageCard({
-    required this.locale,
+class _LanguageTile extends StatelessWidget {
+  const _LanguageTile({
     required this.flag,
-    required this.isSelected,
+    required this.title,
+    required this.subtitle,
+    required this.selected,
     required this.onTap,
   });
+
+  final String flag;
+  final String title;
+  final String subtitle;
+  final bool selected;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
 
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      curve: Curves.easeOut,
+      duration: const Duration(milliseconds: 180),
       decoration: BoxDecoration(
-        color: isSelected
-            ? AppColors.primary.withValues(alpha: 0.06)
+        color: selected
+            ? AppColors.primary.withValues(alpha: isDark ? 0.18 : 0.07)
             : theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(AppSpacing.borderRadiusLg),
         border: Border.all(
-          color: isSelected
+          color: selected
               ? AppColors.primary
-              : theme.colorScheme.outline.withValues(alpha: 0.5),
-          width: isSelected ? 2 : 1,
+              : (isDark ? AppColors.darkBorder : AppColors.border),
+          width: selected ? 1.6 : 1,
         ),
       ),
       child: Material(
@@ -197,52 +205,67 @@ class _LanguageCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppSpacing.borderRadiusLg),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             child: Row(
               children: [
-                Text(flag, style: const TextStyle(fontSize: 28)),
-                const SizedBox(width: 10),
+                Container(
+                  width: 40,
+                  height: 40,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? AppColors.darkSurfaceVariant
+                        : AppColors.surfaceVariant,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Text(flag, style: const TextStyle(fontSize: 22)),
+                ),
+                const SizedBox(width: 14),
                 Expanded(
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        locale.label,
+                        title,
                         style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: isSelected
+                          fontWeight: selected
                               ? FontWeight.w700
-                              : FontWeight.w500,
-                          color: isSelected ? AppColors.primary : null,
-                          fontSize: 15,
+                              : FontWeight.w600,
+                          color: selected ? AppColors.primary : null,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
-                      if (locale.script.isNotEmpty)
+                      if (subtitle.isNotEmpty)
                         Text(
-                          locale.script,
+                          subtitle,
                           style: theme.textTheme.bodySmall?.copyWith(
-                            fontSize: 12,
+                            color: isDark
+                                ? AppColors.darkTextSecondary
+                                : AppColors.textSecondary,
                           ),
                         ),
                     ],
                   ),
                 ),
-                if (isSelected)
-                  Container(
-                    width: 22,
-                    height: 22,
-                    decoration: const BoxDecoration(
-                      color: AppColors.primary,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.check_rounded,
-                      color: Colors.white,
-                      size: 14,
-                    ),
-                  ),
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 180),
+                  transitionBuilder: (child, anim) =>
+                      ScaleTransition(scale: anim, child: child),
+                  child: selected
+                      ? const Icon(
+                          Icons.check_circle_rounded,
+                          key: ValueKey('on'),
+                          color: AppColors.primary,
+                          size: 24,
+                        )
+                      : Icon(
+                          Icons.radio_button_unchecked_rounded,
+                          key: const ValueKey('off'),
+                          color: isDark
+                              ? AppColors.darkTextHint
+                              : AppColors.textHint,
+                          size: 24,
+                        ),
+                ),
               ],
             ),
           ),

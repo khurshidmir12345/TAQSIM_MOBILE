@@ -21,10 +21,10 @@ class AppUpdateInfo {
 
   /// Tekshiruv o'chirilgan yoki javob tushunarsiz — modalka chiqmaydi.
   const AppUpdateInfo.none()
-      : enabled = false,
-        updateAvailable = false,
-        latestVersion = null,
-        storeUrl = null;
+    : enabled = false,
+      updateAvailable = false,
+      latestVersion = null,
+      storeUrl = null;
 
   factory AppUpdateInfo.fromJson(Map<String, dynamic> json) {
     final storeUrl = json['store_url'] as String?;

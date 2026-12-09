@@ -34,6 +34,10 @@ class _ChangePhoneScreenState extends ConsumerState<ChangePhoneScreen> {
   final _otpKey = GlobalKey<OtpInputState>();
 
   _Step _step = _Step.phone;
+
+  /// Raqam hali yo'q (email/Google/Apple bilan kirgan) — "ulash" rejimi.
+  late final bool _linking =
+      ref.read(authProvider).user?.phone?.isNotEmpty != true;
   String _fullPhone = '';
   String _code = '';
   String? _error;
@@ -128,7 +132,9 @@ class _ChangePhoneScreenState extends ConsumerState<ChangePhoneScreen> {
     HapticFeedback.mediumImpact();
 
     final messenger = ScaffoldMessenger.of(context);
-    final message = S.of(context).changePhoneSuccess;
+    final message = _linking
+        ? S.of(context).linkPhoneSuccess
+        : S.of(context).changePhoneSuccess;
 
     context.pop();
     messenger.showSnackBar(SnackBar(content: Text(message)));
@@ -163,7 +169,7 @@ class _ChangePhoneScreenState extends ConsumerState<ChangePhoneScreen> {
           onPressed: _back,
         ),
         title: Text(
-          s.changePhoneTitle,
+          _linking ? s.linkPhoneTitle : s.changePhoneTitle,
           style: const TextStyle(fontWeight: FontWeight.w700),
         ),
         centerTitle: true,
@@ -190,7 +196,9 @@ class _ChangePhoneScreenState extends ConsumerState<ChangePhoneScreen> {
                     const SizedBox(height: 24),
                     Text(
                       _step == _Step.phone
-                          ? s.changePhoneNewTitle
+                          ? (_linking
+                                ? s.linkPhoneNewTitle
+                                : s.changePhoneNewTitle)
                           : s.changePhoneCodeTitle,
                       style: theme.textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.w800,
@@ -199,7 +207,9 @@ class _ChangePhoneScreenState extends ConsumerState<ChangePhoneScreen> {
                     const SizedBox(height: 6),
                     Text(
                       _step == _Step.phone
-                          ? s.changePhoneNewSubtitle
+                          ? (_linking
+                                ? s.linkPhoneSubtitle
+                                : s.changePhoneNewSubtitle)
                           : s.otpSentTo(_fullPhone),
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: AppColors.textSecondary,
@@ -222,8 +232,10 @@ class _ChangePhoneScreenState extends ConsumerState<ChangePhoneScreen> {
                           _confirm();
                         },
                       ),
-                    const SizedBox(height: 16),
-                    _NoticeBanner(message: s.changePhoneNotice),
+                    if (!_linking) ...[
+                      const SizedBox(height: 16),
+                      _NoticeBanner(message: s.changePhoneNotice),
+                    ],
                     if (_error != null) ...[
                       const SizedBox(height: 16),
                       _ErrorBanner(message: _error!),

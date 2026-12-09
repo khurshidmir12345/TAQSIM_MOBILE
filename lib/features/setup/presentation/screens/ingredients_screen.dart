@@ -7,7 +7,9 @@ import '../../../../core/constants/app_icons.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/l10n/translations.dart';
 import '../../../../core/widgets/app_loading.dart';
+import '../../../../core/widgets/image_pick_box.dart';
 import '../../../auth/domain/providers/auth_provider.dart';
+import '../../../inventory/presentation/widgets/inventory_format.dart';
 import '../../domain/providers/setup_provider.dart';
 import '../widgets/ingredient_form_sheet.dart';
 
@@ -45,6 +47,9 @@ class _IngredientsScreenState extends ConsumerState<IngredientsScreen> {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final fallbackCur = _currencySuffix(s);
+    final tracksStock = ref.watch(
+      shopProvider.select((st) => st.selected?.tracksInventory ?? false),
+    );
 
     return Scaffold(
       appBar: widget.embedded
@@ -132,26 +137,35 @@ class _IngredientsScreenState extends ConsumerState<IngredientsScreen> {
                             ),
                             child: Row(
                               children: [
-                                Container(
-                                  width: 48,
-                                  height: 48,
-                                  decoration: BoxDecoration(
-                                    color: cs.primaryContainer.withValues(
-                                      alpha: theme.brightness == Brightness.dark
-                                          ? 0.5
-                                          : 0.85,
+                                if (item.imageUrl != null)
+                                  NetThumb(
+                                    imageUrl: item.imageUrl,
+                                    icon: Icons.inventory_2_outlined,
+                                    size: 48,
+                                    radius: 16,
+                                  )
+                                else
+                                  Container(
+                                    width: 48,
+                                    height: 48,
+                                    decoration: BoxDecoration(
+                                      color: cs.primaryContainer.withValues(
+                                        alpha:
+                                            theme.brightness == Brightness.dark
+                                            ? 0.5
+                                            : 0.85,
+                                      ),
+                                      borderRadius: BorderRadius.circular(16),
                                     ),
-                                    borderRadius: BorderRadius.circular(16),
-                                  ),
-                                  padding: const EdgeInsets.all(10),
-                                  child: SvgPicture.asset(
-                                    AppIcons.ingredient,
-                                    colorFilter: ColorFilter.mode(
-                                      cs.onPrimaryContainer,
-                                      BlendMode.srcIn,
+                                    padding: const EdgeInsets.all(10),
+                                    child: SvgPicture.asset(
+                                      AppIcons.ingredient,
+                                      colorFilter: ColorFilter.mode(
+                                        cs.onPrimaryContainer,
+                                        BlendMode.srcIn,
+                                      ),
                                     ),
                                   ),
-                                ),
                                 const SizedBox(width: 14),
                                 Expanded(
                                   child: Column(
@@ -178,6 +192,18 @@ class _IngredientsScreenState extends ConsumerState<IngredientsScreen> {
                                     ],
                                   ),
                                 ),
+                                if (tracksStock) ...[
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    '${invQty(context, item.stockQuantity)} $unitLine',
+                                    style: theme.textTheme.titleSmall?.copyWith(
+                                      fontWeight: FontWeight.w800,
+                                      color: item.stockQuantity <= 0
+                                          ? AppColors.error
+                                          : cs.onSurface,
+                                    ),
+                                  ),
+                                ],
                               ],
                             ),
                           ),

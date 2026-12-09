@@ -48,13 +48,10 @@ class DeepLinkHandler {
       debugPrint('[deep-link] getInitialLink failed: $e');
     }
 
-    _sub = _appLinks.uriLinkStream.listen(
-      (uri) {
-        debugPrint('[deep-link] stream uri: $uri');
-        _handle(uri);
-      },
-      onError: (Object e) => debugPrint('[deep-link] stream error: $e'),
-    );
+    _sub = _appLinks.uriLinkStream.listen((uri) {
+      debugPrint('[deep-link] stream uri: $uri');
+      _handle(uri);
+    }, onError: (Object e) => debugPrint('[deep-link] stream error: $e'));
   }
 
   Future<void> _handle(Uri uri) async {
@@ -117,7 +114,7 @@ class DeepLinkHandler {
     }
 
     final shops = _ref.read(shopProvider).shops;
-    final target = shops.isEmpty ? '/shop-select' : '/shell';
+    final target = shops.isEmpty ? '/shop-create' : '/shell';
     debugPrint('[deep-link] navigating to $target (shops=${shops.length})');
 
     // Explicit navigation — GoRouter `refreshListenable` orqali auto-redirect

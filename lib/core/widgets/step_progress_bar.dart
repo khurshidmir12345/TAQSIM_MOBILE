@@ -56,8 +56,8 @@ class StepProgressBar extends StatelessWidget {
                   color: isCompleted
                       ? AppColors.primary
                       : isCurrent
-                          ? AppColors.primary.withValues(alpha: 0.12)
-                          : cs.surfaceContainerHighest,
+                      ? AppColors.primary.withValues(alpha: 0.12)
+                      : cs.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(10),
                   border: isCurrent
                       ? Border.all(color: AppColors.primary, width: 2)
@@ -99,8 +99,7 @@ class StepProgressBar extends StatelessWidget {
                           ? cs.onSurface
                           : cs.onSurface.withValues(alpha: 0.35),
                       fontSize: 11,
-                      fontWeight:
-                          isCurrent ? FontWeight.w700 : FontWeight.w500,
+                      fontWeight: isCurrent ? FontWeight.w700 : FontWeight.w500,
                       height: 1.2,
                     ),
                   ),

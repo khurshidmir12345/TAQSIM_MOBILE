@@ -95,8 +95,10 @@ class ProductionHistoryTabState extends ConsumerState<ProductionHistoryTab> {
     setState(() => _loadingMore = true);
     try {
       final repo = ref.read(dailyRepositoryProvider);
-      final res =
-          await repo.fetchProductionsPaginated(shop.id, page: _page + 1);
+      final res = await repo.fetchProductionsPaginated(
+        shop.id,
+        page: _page + 1,
+      );
       if (!mounted) return;
       setState(() {
         _items.addAll(res.items);
@@ -150,7 +152,7 @@ class ProductionHistoryTabState extends ConsumerState<ProductionHistoryTab> {
             style: TextStyle(
               color: cs.onSurface.withValues(alpha: 0.45),
               height: 1.4,
-                  fontSize: 15,
+              fontSize: 15,
             ),
           ),
         ),
@@ -160,17 +162,17 @@ class ProductionHistoryTabState extends ConsumerState<ProductionHistoryTab> {
     String? lastDate;
     final children = <Widget>[];
 
-    for (final p in _items) {
-      final d = _normDate(p.date);
+    for (final b in ProductionBatch.group(_items)) {
+      final d = _normDate(b.date);
       if (d != lastDate) {
-        children.add(HistoryDateDivider(dateIso: p.date));
+        children.add(HistoryDateDivider(dateIso: b.date));
         lastDate = d;
       }
       children.add(
         Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.sm),
           child: ProductionSummaryCard(
-            production: p,
+            batch: b,
             fmt: (v) => _fmt(context, v),
             productUnit: term.productUnit,
             batchCountSuffix: s.dashboardBatchUnitGeneric,
@@ -203,9 +205,7 @@ class ProductionHistoryTabState extends ConsumerState<ProductionHistoryTab> {
         slivers: [
           SliverPadding(
             padding: EdgeInsets.fromLTRB(pad, AppSpacing.sm, pad, 120),
-            sliver: SliverList(
-              delegate: SliverChildListDelegate(children),
-            ),
+            sliver: SliverList(delegate: SliverChildListDelegate(children)),
           ),
         ],
       ),

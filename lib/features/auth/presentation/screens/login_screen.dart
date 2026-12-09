@@ -1,14 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/constants/app_constants.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_raster_assets.dart';
+import '../../../../core/constants/app_constants.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/l10n/translations.dart';
 import '../../../../core/models/country_phone.dart';
 import '../../../../core/widgets/country_phone_input.dart';
+import '../../../../core/widgets/otp_input.dart';
 import '../../../../core/widgets/policy_links_hint.dart';
 import '../../../../core/widgets/social_auth_section.dart';
 import '../../../../core/widgets/taqsim_logo_asset.dart';
@@ -16,7 +19,13 @@ import '../../domain/providers/auth_provider.dart';
 
 const _uz = AppCountries.uz;
 const _minPasswordLength = 8;
+const _resendSeconds = 60;
 
+/// Kirish qadamlari. Alohida "ro'yxatdan o'tish" yo'q: raqam bazada
+/// bo'lmasa SMS kod tasdiqlangach server foydalanuvchini o'zi yaratadi.
+enum _Step { phone, password, code, setPassword }
+
+/// Yagona kirish ekrani: telefon → (parol yoki SMS kod) → ixtiyoriy parol.
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -25,194 +34,623 @@ class LoginScreen extends ConsumerStatefulWidget {
 }
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
-  final _formKey = GlobalKey<FormState>();
   final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _newPasswordController = TextEditingController();
+  final _repeatPasswordController = TextEditingController();
+  final _otpKey = GlobalKey<OtpInputState>();
 
-  bool _obscurePassword = true;
-  int _passwordLength = 0;
-  bool _phoneHasContent = false;
+  _Step _step = _Step.phone;
+  bool _busy = false;
+  bool _obscure = true;
+  String? _error;
 
-  bool get _canSubmit =>
-      _phoneHasContent && _passwordLength >= _minPasswordLength;
+  // Bir raqamga qayta-qayta SMS ketmasin: kod yaqinda yuborilgan bo'lsa,
+  // "Davom etish" darhol kod qadamiga o'tadi.
+  String? _codePhone;
+  DateTime? _codeSentAt;
+  int _resendLeft = 0;
+  Timer? _timer;
 
-  String get _fullPhone =>
-      _uz.dialCode + _phoneController.text.replaceAll(' ', '');
+  static final _maskDigits = _uz.phoneMask
+      .split('')
+      .where((c) => c == 'X')
+      .length;
+
+  String get _digits => _phoneController.text.replaceAll(RegExp(r'\D'), '');
+  bool get _phoneComplete => _digits.length == _maskDigits;
+  String get _fullPhone => _uz.dialCode + _digits;
+  String get _displayPhone => '${_uz.dialCode} ${_phoneController.text}';
 
   @override
   void initState() {
     super.initState();
-    _passwordController.addListener(() {
-      final len = _passwordController.text.length;
-      if (len != _passwordLength) {
-        setState(() => _passwordLength = len);
-      }
-    });
-    _phoneController.addListener(() {
-      final has = _phoneController.text.trim().isNotEmpty;
-      if (has != _phoneHasContent) {
-        setState(() => _phoneHasContent = has);
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _phoneController.dispose();
-    _passwordController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _login() async {
-    if (!_canSubmit) return;
-    FocusScope.of(context).unfocus();
-    if (!_formKey.currentState!.validate()) return;
-
-    final success = await ref
-        .read(authProvider.notifier)
-        .login(phone: _fullPhone, password: _passwordController.text);
-
-    if (success && mounted) {
-      await ref.read(shopProvider.notifier).loadShops();
-      if (!mounted) return;
-      final shops = ref.read(shopProvider).shops;
-      context.go(shops.isEmpty ? '/shop-select' : '/shell');
+    for (final c in [
+      _phoneController,
+      _passwordController,
+      _newPasswordController,
+      _repeatPasswordController,
+    ]) {
+      c.addListener(() => setState(() {}));
     }
   }
 
   @override
+  void dispose() {
+    _timer?.cancel();
+    _phoneController.dispose();
+    _passwordController.dispose();
+    _newPasswordController.dispose();
+    _repeatPasswordController.dispose();
+    super.dispose();
+  }
+
+  // ─── Qadamlar ──────────────────────────────────────────────────────────
+
+  void _go(_Step step) {
+    HapticFeedback.selectionClick();
+    setState(() {
+      _step = step;
+      _error = null;
+      _obscure = true;
+    });
+  }
+
+  void _fail() {
+    setState(() => _error = ref.read(authProvider).error);
+  }
+
+  Future<void> _run(Future<void> Function() action) async {
+    if (_busy) return;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await action();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// 1-qadam: paroli bor odamdan parol, qolganlarga SMS kod.
+  Future<void> _continueWithPhone() => _run(() async {
+    final result = await ref.read(authProvider.notifier).checkPhone(_fullPhone);
+    if (!mounted) return;
+    if (result == null) return _fail();
+
+    if (result.exists && result.hasPassword) {
+      _go(_Step.password);
+    } else {
+      await _sendCode();
+    }
+  });
+
+  Future<void> _sendCode({bool force = false}) async {
+    final recentlySent =
+        _codePhone == _fullPhone &&
+        _codeSentAt != null &&
+        DateTime.now().difference(_codeSentAt!).inSeconds < _resendSeconds;
+
+    if (!recentlySent || force) {
+      final ok = await ref.read(authProvider.notifier).sendCode(_fullPhone);
+      if (!mounted) return;
+      if (!ok) return _fail();
+
+      _codePhone = _fullPhone;
+      _codeSentAt = DateTime.now();
+      _startCountdown();
+    }
+
+    _go(_Step.code);
+  }
+
+  void _startCountdown() {
+    _timer?.cancel();
+    setState(() => _resendLeft = _resendSeconds);
+    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) return t.cancel();
+      setState(() => _resendLeft--);
+      if (_resendLeft <= 0) t.cancel();
+    });
+  }
+
+  Future<void> _loginWithPassword() => _run(() async {
+    final ok = await ref
+        .read(authProvider.notifier)
+        .login(phone: _fullPhone, password: _passwordController.text);
+    if (!mounted) return;
+    if (!ok) return _fail();
+    await _openApp();
+  });
+
+  Future<void> _verifyCode(String code) => _run(() async {
+    final result = await ref
+        .read(authProvider.notifier)
+        .verifyCode(phone: _fullPhone, code: code);
+    if (!mounted) return;
+    if (result == null) {
+      _fail();
+      _otpKey.currentState?.clear();
+      return;
+    }
+    // Tizimga kirdi (token saqlandi). Parol — ixtiyoriy oxirgi qadam.
+    _go(_Step.setPassword);
+  });
+
+  Future<void> _savePassword() => _run(() async {
+    final ok = await ref
+        .read(authProvider.notifier)
+        .changePassword(newPassword: _newPasswordController.text);
+    if (!mounted) return;
+    if (!ok) return _fail();
+    await _finishCodeSignIn();
+  });
+
+  Future<void> _skipPassword() => _run(_finishCodeSignIn);
+
+  Future<void> _finishCodeSignIn() async {
+    ref.read(authProvider.notifier).completeSignIn();
+    await _openApp();
+  }
+
+  Future<void> _openApp() async {
+    await ref.read(shopProvider.notifier).loadShops();
+    if (!mounted) return;
+    final shops = ref.read(shopProvider).shops;
+    context.go(shops.isEmpty ? '/shop-create' : '/shell');
+  }
+
+  /// Orqaga: parol/kod → telefon. Parol qo'yish qadamida orqaga yo'q —
+  /// foydalanuvchi allaqachon tizimda, "Keyinroq" bilan chiqadi.
+  void _back() {
+    if (_step == _Step.password || _step == _Step.code) {
+      _passwordController.clear();
+      _go(_Step.phone);
+    }
+  }
+
+  // ─── UI ────────────────────────────────────────────────────────────────
+
+  @override
   Widget build(BuildContext context) {
-    final authState = ref.watch(authProvider);
+    final canGoBack = _step == _Step.password || _step == _Step.code;
+
+    return PopScope(
+      canPop: _step == _Step.phone,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _back();
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: Column(
+            children: [
+              SizedBox(
+                height: 56,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: canGoBack
+                      ? IconButton(
+                          icon: const Icon(Icons.arrow_back_rounded),
+                          onPressed: _back,
+                        )
+                      : null,
+                ),
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 250),
+                    transitionBuilder: (child, anim) => FadeTransition(
+                      opacity: anim,
+                      child: SlideTransition(
+                        position: Tween(
+                          begin: const Offset(0.06, 0),
+                          end: Offset.zero,
+                        ).animate(anim),
+                        child: child,
+                      ),
+                    ),
+                    child: KeyedSubtree(
+                      key: ValueKey(_step),
+                      child: switch (_step) {
+                        _Step.phone => _buildPhone(),
+                        _Step.password => _buildPassword(),
+                        _Step.code => _buildCode(),
+                        _Step.setPassword => _buildSetPassword(),
+                      },
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPhone() {
+    final s = S.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const _Brand(),
+        const SizedBox(height: 36),
+        _Heading(title: s.authPhoneTitle),
+        const SizedBox(height: 24),
+        CountryPhoneInput(phoneController: _phoneController),
+        _ErrorText(_error),
+        const SizedBox(height: 20),
+        const PolicyLinksHint(),
+        const SizedBox(height: 12),
+        _PrimaryButton(
+          label: s.onboardingContinue,
+          enabled: _phoneComplete,
+          busy: _busy,
+          onTap: _continueWithPhone,
+        ),
+        const SizedBox(height: 8),
+        // Google / Apple / Telegram — o'zgarishsiz.
+        SocialAuthSection(onAuthenticated: _openApp),
+      ],
+    );
+  }
+
+  Widget _buildPassword() {
+    final s = S.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Heading(title: s.authPasswordTitle),
+        const SizedBox(height: 12),
+        _PhoneChip(phone: _displayPhone, onEdit: _back),
+        const SizedBox(height: 24),
+        _PasswordField(
+          controller: _passwordController,
+          hint: s.password,
+          obscure: _obscure,
+          autofocus: true,
+          onToggle: () => setState(() => _obscure = !_obscure),
+          onSubmitted: _passwordController.text.isNotEmpty
+              ? _loginWithPassword
+              : null,
+        ),
+        _ErrorText(_error),
+        const SizedBox(height: 20),
+        _PrimaryButton(
+          label: s.loginButton,
+          enabled: _passwordController.text.isNotEmpty,
+          busy: _busy,
+          onTap: _loginWithPassword,
+        ),
+        const SizedBox(height: 12),
+        TextButton(
+          onPressed: _busy ? null : () => _run(_sendCode),
+          child: Text(
+            s.authLoginWithCode,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCode() {
     final s = S.of(context);
     final theme = Theme.of(context);
 
-    return Scaffold(
-      body: Column(
-        children: [
-          _buildHeader(context),
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(24, 28, 24, 32),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // ── Sarlavha ─────────────────────────────────────
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            s.welcomeBack,
-                            style: theme.textTheme.headlineLarge?.copyWith(
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        _RegisterChip(onTap: () => context.go('/register')),
-                      ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Heading(
+          title: s.authCodeTitle,
+          subtitle: s.authCodeSentTo(_displayPhone),
+        ),
+        const SizedBox(height: 32),
+        OtpInput(key: _otpKey, onCompleted: _verifyCode),
+        _ErrorText(_error, center: true),
+        const SizedBox(height: 24),
+        if (_busy)
+          const Center(
+            child: SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(strokeWidth: 2.5),
+            ),
+          )
+        else
+          Center(
+            child: _resendLeft > 0
+                ? Text(
+                    s.resendIn('0:${_resendLeft.toString().padLeft(2, '0')}'),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: AppColors.textSecondary,
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      s.loginSubtitle,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: 28),
+                  )
+                : TextButton.icon(
+                    onPressed: () => _run(() => _sendCode(force: true)),
+                    icon: const Icon(Icons.refresh_rounded, size: 18),
+                    label: Text(s.resendCode),
+                  ),
+          ),
+        const SizedBox(height: 4),
+        Center(
+          child: TextButton(
+            onPressed: _busy ? null : _back,
+            child: Text(
+              s.authChangeNumber,
+              style: const TextStyle(color: AppColors.textSecondary),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 
-                    // ── Telefon ──────────────────────────────────────
-                    CountryPhoneInput(
-                      phoneController: _phoneController,
-                      validator: (v) =>
-                          (v == null || v.isEmpty) ? s.enterPhone : null,
-                    ),
-                    const SizedBox(height: AppSpacing.md),
+  Widget _buildSetPassword() {
+    final s = S.of(context);
+    final pass = _newPasswordController.text;
+    final repeat = _repeatPasswordController.text;
+    final tooShort = pass.isNotEmpty && pass.length < _minPasswordLength;
+    final mismatch = repeat.isNotEmpty && repeat != pass;
+    final valid = pass.length >= _minPasswordLength && repeat == pass;
 
-                    // ── Parol ────────────────────────────────────────
-                    TextFormField(
-                      controller: _passwordController,
-                      obscureText: _obscurePassword,
-                      textInputAction: TextInputAction.done,
-                      onFieldSubmitted: (_) => _canSubmit ? _login() : null,
-                      decoration: InputDecoration(
-                        hintText: s.password,
-                        prefixIcon: const Icon(Icons.lock_outline_rounded),
-                        suffixIcon: _PasswordSuffix(
-                          length: _passwordLength,
-                          minLength: _minPasswordLength,
-                          obscure: _obscurePassword,
-                          onToggle: () => setState(
-                            () => _obscurePassword = !_obscurePassword,
-                          ),
-                        ),
-                      ),
-                      validator: (v) =>
-                          (v == null || v.isEmpty) ? s.enterPassword : null,
-                    ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Center(child: _SuccessBadge()),
+        const SizedBox(height: 20),
+        _Heading(
+          title: s.setPasswordTitle,
+          subtitle: s.authSetPasswordSubtitle,
+        ),
+        const SizedBox(height: 24),
+        _PasswordField(
+          controller: _newPasswordController,
+          hint: s.password,
+          obscure: _obscure,
+          onToggle: () => setState(() => _obscure = !_obscure),
+          helper: tooShort ? s.passwordMinHint : null,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        _PasswordField(
+          controller: _repeatPasswordController,
+          hint: s.authRepeatPassword,
+          obscure: _obscure,
+          onSubmitted: valid ? _savePassword : null,
+          helper: mismatch ? s.authPasswordsMismatch : null,
+        ),
+        _ErrorText(_error),
+        const SizedBox(height: 20),
+        _PrimaryButton(
+          label: s.authSave,
+          enabled: valid,
+          busy: _busy,
+          onTap: _savePassword,
+        ),
+        const SizedBox(height: 8),
+        TextButton(
+          onPressed: _busy ? null : _skipPassword,
+          child: Text(
+            s.authLater,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
 
-                    // ── Parolni unutdingizmi? ────────────────────────
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton(
-                        onPressed: () => context.push('/forgot-password'),
-                        style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
-                          ),
-                          minimumSize: Size.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        ),
-                        child: Text(
-                          s.forgotPassword,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
+// ─── Kichik qismlar ──────────────────────────────────────────────────────────
 
-                    // ── Xato banner ──────────────────────────────────
-                    if (authState.error != null) ...[
-                      const SizedBox(height: AppSpacing.md),
-                      _SmartErrorBanner(
-                        message: authState.error!,
-                        onRegisterTap: () => context.go('/register'),
-                      ),
-                    ],
+class _Brand extends StatelessWidget {
+  const _Brand();
 
-                    const SizedBox(height: 16),
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Container(
+          width: 72,
+          height: 72,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primary.withValues(alpha: 0.18),
+                blurRadius: 24,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: const TaqsimLogoAsset(),
+        ),
+        const SizedBox(height: 12),
+        Text(
+          AppConstants.appName,
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1,
+          ),
+        ),
+      ],
+    );
+  }
+}
 
-                    // ── Siyosat havolasi (button tepasida) ───────────
-                    const PolicyLinksHint(),
+class _Heading extends StatelessWidget {
+  const _Heading({required this.title, this.subtitle});
 
-                    const SizedBox(height: 12),
+  final String title;
+  final String? subtitle;
 
-                    // ── Kirish tugmasi ───────────────────────────────
-                    _LoginButton(
-                      canSubmit: _canSubmit,
-                      isLoading: authState.isLoading,
-                      label: s.loginButton,
-                      onTap: _login,
-                    ),
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
 
-                    const SizedBox(height: 8),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: theme.textTheme.headlineMedium?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        if (subtitle != null) ...[
+          const SizedBox(height: 8),
+          Text(
+            subtitle!,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.brightness == Brightness.dark
+                  ? AppColors.darkTextSecondary
+                  : AppColors.textSecondary,
+              height: 1.45,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
 
-                    // ── Ijtimoiy kirish ──────────────────────────────
-                    SocialAuthSection(
-                      onAuthenticated: () async {
-                        await ref.read(shopProvider.notifier).loadShops();
-                        if (!mounted) return;
-                        final shops = ref.read(shopProvider).shops;
-                        if (!context.mounted) return;
-                        context.go(shops.isEmpty ? '/shop-select' : '/shell');
-                      },
-                    ),
-                  ],
+class _PhoneChip extends StatelessWidget {
+  const _PhoneChip({required this.phone, required this.onEdit});
+
+  final String phone;
+  final VoidCallback onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Material(
+        color: AppColors.primary.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(50),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(50),
+          onTap: onEdit,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.phone_iphone_rounded,
+                  size: 16,
+                  color: AppColors.primary,
                 ),
+                const SizedBox(width: 6),
+                Text(
+                  phone,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primary,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                const Icon(
+                  Icons.edit_rounded,
+                  size: 15,
+                  color: AppColors.primary,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PasswordField extends StatelessWidget {
+  const _PasswordField({
+    required this.controller,
+    required this.hint,
+    required this.obscure,
+    this.onToggle,
+    this.onSubmitted,
+    this.helper,
+    this.autofocus = false,
+  });
+
+  final TextEditingController controller;
+  final String hint;
+  final bool obscure;
+  final VoidCallback? onToggle;
+  final VoidCallback? onSubmitted;
+  final String? helper;
+  final bool autofocus;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      controller: controller,
+      obscureText: obscure,
+      autofocus: autofocus,
+      textInputAction: onSubmitted != null
+          ? TextInputAction.done
+          : TextInputAction.next,
+      onSubmitted: (_) => onSubmitted?.call(),
+      decoration: InputDecoration(
+        hintText: hint,
+        prefixIcon: const Icon(Icons.lock_outline_rounded),
+        errorText: helper,
+        suffixIcon: onToggle == null
+            ? null
+            : IconButton(
+                icon: Icon(
+                  obscure
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined,
+                  size: 20,
+                ),
+                onPressed: onToggle,
+              ),
+      ),
+    );
+  }
+}
+
+class _ErrorText extends StatelessWidget {
+  const _ErrorText(this.message, {this.center = false});
+
+  final String? message;
+  final bool center;
+
+  @override
+  Widget build(BuildContext context) {
+    if (message == null) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Row(
+        mainAxisAlignment: center
+            ? MainAxisAlignment.center
+            : MainAxisAlignment.start,
+        children: [
+          const Icon(
+            Icons.error_outline_rounded,
+            size: 16,
+            color: AppColors.error,
+          ),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              message!,
+              style: const TextStyle(
+                color: AppColors.error,
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
               ),
             ),
           ),
@@ -220,413 +658,74 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       ),
     );
   }
+}
 
-  Widget _buildHeader(BuildContext context) {
-    final top = MediaQuery.paddingOf(context).top;
-    final s = S.of(context);
-    return ClipRRect(
-      borderRadius: const BorderRadius.only(
-        bottomLeft: Radius.circular(32),
-        bottomRight: Radius.circular(32),
+class _SuccessBadge extends StatelessWidget {
+  const _SuccessBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 64,
+      height: 64,
+      decoration: BoxDecoration(
+        color: AppColors.success.withValues(alpha: 0.12),
+        shape: BoxShape.circle,
       ),
-      child: SizedBox(
-        width: double.infinity,
-        height: top + 230,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            ColoredBox(
-              color: AppColors.primary,
-              child: Image.asset(
-                AppRasterAssets.appBanner,
-                fit: BoxFit.cover,
-                gaplessPlayback: true,
-                errorBuilder: (context, error, stack) =>
-                    const SizedBox.shrink(),
-              ),
-            ),
-            // Gradient overlay — pastdan matn o'qilsin
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              height: 140,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.transparent,
-                      Colors.black.withValues(alpha: 0.45),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            // Logo + Nom
-            Padding(
-              padding: EdgeInsets.only(
-                top: top + 20,
-                bottom: 20,
-                left: 24,
-                right: 24,
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    width: 80,
-                    height: 80,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.22),
-                          blurRadius: 20,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
-                    ),
-                    child: const TaqsimLogoAsset(),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    AppConstants.appName,
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.0,
-                      shadows: [
-                        Shadow(
-                          color: Colors.black.withValues(alpha: 0.40),
-                          blurRadius: 10,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    s.appTagline,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Colors.white.withValues(alpha: 0.90),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+      child: const Icon(
+        Icons.check_rounded,
+        size: 34,
+        color: AppColors.success,
       ),
     );
   }
 }
 
-// ─── Password Suffix ──────────────────────────────────────────────────────────
-
-class _PasswordSuffix extends StatelessWidget {
-  const _PasswordSuffix({
-    required this.length,
-    required this.minLength,
-    required this.obscure,
-    required this.onToggle,
-  });
-
-  final int length;
-  final int minLength;
-  final bool obscure;
-  final VoidCallback onToggle;
-
-  @override
-  Widget build(BuildContext context) {
-    final isReady = length >= minLength;
-
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // Belgisayar: 5/8 yoki check
-        AnimatedSwitcher(
-          duration: const Duration(milliseconds: 250),
-          child: isReady
-              ? Padding(
-                  key: const ValueKey('check'),
-                  padding: const EdgeInsets.only(right: 4),
-                  child: Icon(
-                    Icons.check_circle_rounded,
-                    size: 18,
-                    color: AppColors.success.withValues(alpha: 0.85),
-                  ),
-                )
-              : Padding(
-                  key: const ValueKey('counter'),
-                  padding: const EdgeInsets.only(right: 6),
-                  child: Text(
-                    '$length/$minLength',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: length == 0
-                          ? AppColors.textHint
-                          : AppColors.textSecondary,
-                    ),
-                  ),
-                ),
-        ),
-        IconButton(
-          icon: Icon(
-            obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-            size: 20,
-          ),
-          onPressed: onToggle,
-          splashRadius: 18,
-        ),
-      ],
-    );
-  }
-}
-
-// ─── Smart Error Banner ───────────────────────────────────────────────────────
-/// Ikkita kichik kard:
-///  1) Qizil — xato xabari
-///  2) Ko'k  — birinchi marta kiruvchiga yo'naltiruvchi hint
-class _SmartErrorBanner extends StatelessWidget {
-  const _SmartErrorBanner({required this.message, required this.onRegisterTap});
-
-  final String message;
-  final VoidCallback onRegisterTap;
-
-  static const _infoBlue = Color(0xFF1976D2);
-  static const _infoBg = Color(0xFFE8F4FD);
-  static const _infoBgDark = Color(0xFF0D2D45);
-
-  static String _resolveMessage(S s, String message) {
-    switch (message) {
-      case 'google_no_token':
-        return s.authErrorGoogleNoToken;
-      case 'apple_no_token':
-        return s.authErrorAppleNoToken;
-      case 'google_unsupported_platform':
-        return s.authErrorGoogleUnsupported;
-      default:
-        return message;
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final s = S.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final displayMessage = _resolveMessage(s, message);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // ── 1. Qizil xato ──────────────────────────────────────
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
-          decoration: BoxDecoration(
-            color: AppColors.error.withValues(alpha: 0.05),
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: AppColors.error.withValues(alpha: 0.15)),
-          ),
-          child: Row(
-            children: [
-              const Icon(
-                Icons.error_outline_rounded,
-                color: AppColors.error,
-                size: 14,
-              ),
-              const SizedBox(width: 7),
-              Expanded(
-                child: Text(
-                  displayMessage,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: AppColors.error,
-                    fontWeight: FontWeight.w500,
-                    fontSize: 12,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
-        ),
-
-        const SizedBox(height: 6),
-
-        // ── 2. Ko'k info ────────────────────────────────────────
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
-          decoration: BoxDecoration(
-            color: isDark ? _infoBgDark : _infoBg,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: _infoBlue.withValues(alpha: isDark ? 0.20 : 0.18),
-            ),
-          ),
-          child: Row(
-            children: [
-              Icon(
-                Icons.info_outline_rounded,
-                color: _infoBlue.withValues(alpha: 0.85),
-                size: 13,
-              ),
-              const SizedBox(width: 7),
-              Expanded(
-                child: RichText(
-                  text: TextSpan(
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: _infoBlue.withValues(alpha: isDark ? 0.85 : 0.9),
-                      fontSize: 11,
-                      height: 1.4,
-                    ),
-                    children: [
-                      TextSpan(text: s.loginInfoPrefix),
-                      WidgetSpan(
-                        alignment: PlaceholderAlignment.baseline,
-                        baseline: TextBaseline.alphabetic,
-                        child: GestureDetector(
-                          onTap: onRegisterTap,
-                          child: Text(
-                            s.loginInfoAction,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: _infoBlue,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              decoration: TextDecoration.underline,
-                              decorationColor: _infoBlue,
-                            ),
-                          ),
-                        ),
-                      ),
-                      TextSpan(text: s.loginInfoSuffix),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-// ─── Login Button ─────────────────────────────────────────────────────────────
-
-class _LoginButton extends StatelessWidget {
-  const _LoginButton({
-    required this.canSubmit,
-    required this.isLoading,
+class _PrimaryButton extends StatelessWidget {
+  const _PrimaryButton({
     required this.label,
+    required this.enabled,
+    required this.busy,
     required this.onTap,
   });
 
-  final bool canSubmit;
-  final bool isLoading;
   final String label;
+  final bool enabled;
+  final bool busy;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedOpacity(
-      duration: const Duration(milliseconds: 200),
-      opacity: canSubmit ? 1.0 : 0.45,
-      child: SizedBox(
-        height: 56,
-        child: ElevatedButton(
-          onPressed: (canSubmit && !isLoading) ? onTap : null,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primary,
-            foregroundColor: Colors.white,
-            disabledBackgroundColor: AppColors.primary,
-            disabledForegroundColor: Colors.white,
-            elevation: canSubmit ? 2 : 0,
-            shadowColor: AppColors.primary.withValues(alpha: 0.4),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppSpacing.borderRadiusLg),
-            ),
-          ),
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 200),
-            child: isLoading
-                ? const SizedBox(
-                    key: ValueKey('loading'),
-                    width: 22,
-                    height: 22,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.5,
-                      color: Colors.white,
-                    ),
-                  )
-                : Text(
-                    key: const ValueKey('label'),
-                    label,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.3,
-                    ),
-                  ),
+    return SizedBox(
+      height: 56,
+      child: ElevatedButton(
+        onPressed: enabled && !busy ? onTap : null,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.primary,
+          foregroundColor: Colors.white,
+          disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.35),
+          disabledForegroundColor: Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppSpacing.borderRadiusLg),
           ),
         ),
-      ),
-    );
-  }
-}
-
-// ─── Register Chip ────────────────────────────────────────────────────────────
-
-class _RegisterChip extends StatelessWidget {
-  const _RegisterChip({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(50),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(50),
-            border: Border.all(
-              color: AppColors.primary.withValues(alpha: 0.55),
-              width: 1.5,
-            ),
-            color: isDark
-                ? AppColors.primary.withValues(alpha: 0.12)
-                : AppColors.primary.withValues(alpha: 0.06),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                S.of(context).registerLink,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: AppColors.primary,
+        child: busy
+            ? const SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  color: Colors.white,
+                ),
+              )
+            : Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: 0.1,
                 ),
               ),
-              const SizedBox(width: 4),
-              const Icon(
-                Icons.arrow_forward_rounded,
-                size: 13,
-                color: AppColors.primary,
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

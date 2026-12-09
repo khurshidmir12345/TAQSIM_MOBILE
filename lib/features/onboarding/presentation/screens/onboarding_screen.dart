@@ -94,24 +94,41 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       ),
     ];
 
+    final isDark = theme.brightness == Brightness.dark;
+    final secondary = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.textSecondary;
+    final isLast = _currentPage == _pageCount - 1;
+
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: [
-            Align(
-              alignment: Alignment.centerRight,
-              child: Padding(
-                padding: const EdgeInsets.only(top: 8, right: 8),
-                child: TextButton(
-                  onPressed: _finish,
-                  child: Text(
-                    s.skip,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: AppColors.textSecondary,
-                      fontWeight: FontWeight.w500,
+            // Progress + "O'tkazib yuborish" — doim ko'rinib turadi.
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 12, 12, 0),
+              child: Row(
+                children: [
+                  Expanded(child: _buildProgress()),
+                  const SizedBox(width: 12),
+                  TextButton(
+                    onPressed: _finish,
+                    style: TextButton.styleFrom(
+                      backgroundColor: AppColors.primary.withValues(
+                        alpha: 0.08,
+                      ),
+                      shape: const StadiumBorder(),
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                    ),
+                    child: Text(
+                      s.skip,
+                      style: const TextStyle(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
-                ),
+                ],
               ),
             ),
             Expanded(
@@ -121,80 +138,135 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 itemCount: _pageCount,
                 itemBuilder: (context, index) {
                   final page = pages[index];
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 32),
+                  return SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(28, 24, 28, 12),
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Spacer(flex: 2),
-                        page.illustration,
-                        const Spacer(flex: 2),
+                        Center(
+                          child: SizedBox(
+                            width: 220,
+                            height: 220,
+                            child: FittedBox(child: page.illustration),
+                          ),
+                        ),
+                        const SizedBox(height: 32),
                         Text(
                           page.title,
-                          style: theme.textTheme.headlineLarge?.copyWith(
+                          style: theme.textTheme.headlineMedium?.copyWith(
                             fontWeight: FontWeight.w800,
+                            height: 1.2,
                           ),
-                          textAlign: TextAlign.center,
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 10),
                         Text(
                           page.description,
                           style: theme.textTheme.bodyLarge?.copyWith(
-                            color: AppColors.textSecondary,
+                            color: secondary,
                             height: 1.5,
                           ),
-                          textAlign: TextAlign.center,
                         ),
-                        const Spacer(),
+                        const SizedBox(height: 20),
+                        for (final point in ['a', 'b', 'c'])
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 26,
+                                  height: 26,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primary.withValues(
+                                      alpha: 0.1,
+                                    ),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(
+                                    Icons.check_rounded,
+                                    size: 16,
+                                    color: AppColors.primary,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    s.onboardingPoint(index + 1, point),
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                       ],
                     ),
                   );
                 },
               ),
             ),
-            _buildDotIndicators(),
-            const SizedBox(height: 32),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
               child: SizedBox(
                 width: double.infinity,
                 height: 56,
                 child: ElevatedButton(
                   onPressed: _nextPage,
+                  style: ElevatedButton.styleFrom(
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 200),
-                    child: Text(
-                      _currentPage < _pageCount - 1
-                          ? s.next
-                          : s.getStarted,
-                      key: ValueKey(_currentPage == _pageCount - 1),
+                    child: Row(
+                      key: ValueKey(isLast),
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          isLast ? s.getStarted : s.next,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Icon(
+                          isLast
+                              ? Icons.rocket_launch_rounded
+                              : Icons.arrow_forward_rounded,
+                          size: 20,
+                        ),
+                      ],
                     ),
                   ),
                 ),
               ),
             ),
-            const SizedBox(height: 32),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildDotIndicators() {
+  /// Hikoyalar (stories) uslubidagi 3 bo'lakli progress.
+  Widget _buildProgress() {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
       children: List.generate(_pageCount, (index) {
-        final isActive = _currentPage == index;
-        return AnimatedContainer(
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOut,
-          margin: const EdgeInsets.symmetric(horizontal: 4),
-          width: isActive ? 28 : 8,
-          height: 8,
-          decoration: BoxDecoration(
-            color: isActive
-                ? AppColors.primary
-                : AppColors.primary.withValues(alpha: 0.2),
-            borderRadius: BorderRadius.circular(4),
+        final done = index <= _currentPage;
+        return Expanded(
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeOut,
+            margin: EdgeInsets.only(right: index < _pageCount - 1 ? 6 : 0),
+            height: 5,
+            decoration: BoxDecoration(
+              color: done
+                  ? AppColors.primary
+                  : AppColors.primary.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(3),
+            ),
           ),
         );
       }),
@@ -276,10 +348,7 @@ class _OnboardingIllustration extends StatelessWidget {
           Positioned(
             top: 18,
             right: 22,
-            child: _FloatingBubble(
-              icon: topRightIcon,
-              color: topRightColor,
-            ),
+            child: _FloatingBubble(icon: topRightIcon, color: topRightColor),
           ),
           Positioned(
             bottom: 22,

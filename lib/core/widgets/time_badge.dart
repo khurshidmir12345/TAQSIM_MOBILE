@@ -4,11 +4,7 @@ import 'package:flutter/material.dart';
 /// belgi sifatida ko'rsatadi. Card sarlavhalari ichida va ro'yxat
 /// elementlarida ishlatish uchun mo'ljallangan.
 class TimeBadge extends StatelessWidget {
-  const TimeBadge({
-    super.key,
-    required this.time,
-    this.compact = false,
-  });
+  const TimeBadge({super.key, required this.time, this.compact = false});
 
   /// Ko'rsatiladigan vaqt matni (odatda `HH:mm`).
   final String time;
@@ -34,11 +30,7 @@ class TimeBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.schedule_rounded,
-            size: compact ? 10 : 11,
-            color: fg,
-          ),
+          Icon(Icons.schedule_rounded, size: compact ? 10 : 11, color: fg),
           SizedBox(width: compact ? 3 : 4),
           Text(
             time,

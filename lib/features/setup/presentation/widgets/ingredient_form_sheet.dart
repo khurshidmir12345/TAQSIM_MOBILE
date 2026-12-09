@@ -5,6 +5,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/l10n/app_locale.dart';
 import '../../../../core/l10n/translations.dart';
+import '../../../../core/widgets/image_pick_box.dart';
 import '../../../auth/domain/models/currency_model.dart';
 import '../../../auth/domain/models/measurement_unit_model.dart';
 import '../../../auth/domain/providers/auth_provider.dart';
@@ -245,6 +246,8 @@ class _IngredientFormBody extends ConsumerStatefulWidget {
 class _IngredientFormBodyState extends ConsumerState<_IngredientFormBody> {
   late String _selectedCurrencyId;
   late String _selectedMeasurementUnitId;
+  String? _pickedImage;
+  bool _removeImage = false;
 
   @override
   void initState() {
@@ -319,6 +322,7 @@ class _IngredientFormBodyState extends ConsumerState<_IngredientFormBody> {
                 measurementUnitId: _selectedMeasurementUnitId,
                 pricePerUnit: price,
                 currencyId: _selectedCurrencyId,
+                imagePath: _pickedImage,
               )
         : await ref
               .read(ingredientProvider.notifier)
@@ -328,6 +332,8 @@ class _IngredientFormBodyState extends ConsumerState<_IngredientFormBody> {
                 measurementUnitId: _selectedMeasurementUnitId,
                 pricePerUnit: price,
                 currencyId: _selectedCurrencyId,
+                imagePath: _pickedImage,
+                removeImage: _removeImage,
               );
 
     messenger.showSnackBar(
@@ -427,15 +433,37 @@ class _IngredientFormBodyState extends ConsumerState<_IngredientFormBody> {
               sheetHorizontal,
               0,
             ),
-            child: TextField(
-              controller: widget.nameCtl,
-              decoration: _fieldDeco(
-                cs,
-                s.ingredientNameLabel,
-                s.ingredientNameHint,
-              ),
-              textCapitalization: TextCapitalization.sentences,
-              autofocus: editing == null,
+            child: Row(
+              children: [
+                ImagePickBox(
+                  imageUrl: editing?.imageUrl,
+                  pickedPath: _pickedImage,
+                  removed: _removeImage,
+                  icon: Icons.inventory_2_outlined,
+                  size: 56,
+                  onPicked: (p) => setState(() {
+                    _pickedImage = p;
+                    _removeImage = false;
+                  }),
+                  onRemove: () => setState(() {
+                    _pickedImage = null;
+                    _removeImage = true;
+                  }),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: TextField(
+                    controller: widget.nameCtl,
+                    decoration: _fieldDeco(
+                      cs,
+                      s.ingredientNameLabel,
+                      s.ingredientNameHint,
+                    ),
+                    textCapitalization: TextCapitalization.sentences,
+                    autofocus: editing == null,
+                  ),
+                ),
+              ],
             ),
           ),
           Padding(

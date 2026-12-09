@@ -185,11 +185,15 @@ class _SpotlightLayerState extends State<_SpotlightLayer>
     duration: const Duration(milliseconds: 380),
   )..forward();
 
-  late final Animation<double> _fade =
-      CurvedAnimation(parent: _enterCtl, curve: Curves.easeOut);
+  late final Animation<double> _fade = CurvedAnimation(
+    parent: _enterCtl,
+    curve: Curves.easeOut,
+  );
 
-  late final Animation<double> _scale = Tween<double>(begin: 0.94, end: 1.0)
-      .animate(CurvedAnimation(parent: _enterCtl, curve: Curves.easeOutBack));
+  late final Animation<double> _scale = Tween<double>(
+    begin: 0.94,
+    end: 1.0,
+  ).animate(CurvedAnimation(parent: _enterCtl, curve: Curves.easeOutBack));
 
   @override
   void dispose() {
@@ -230,8 +234,10 @@ class _SpotlightLayerState extends State<_SpotlightLayer>
               ),
             ),
             Positioned(
-              left: (widget.targetRect.center.dx - 14)
-                  .clamp(8.0, screenW - 36.0),
+              left: (widget.targetRect.center.dx - 14).clamp(
+                8.0,
+                screenW - 36.0,
+              ),
               top: showAbove
                   ? widget.targetRect.top - 48
                   : widget.targetRect.bottom + 8,
@@ -251,11 +257,12 @@ class _SpotlightLayerState extends State<_SpotlightLayer>
               right: 16,
               top: showAbove
                   ? null
-                  : (widget.targetRect.bottom + 56)
-                      .clamp(0.0, screenH - 200),
+                  : (widget.targetRect.bottom + 56).clamp(0.0, screenH - 200),
               bottom: showAbove
-                  ? (screenH - widget.targetRect.top + 48)
-                      .clamp(8.0, screenH - 200)
+                  ? (screenH - widget.targetRect.top + 48).clamp(
+                      8.0,
+                      screenH - 200,
+                    )
                   : null,
               child: FadeTransition(
                 opacity: _fade,
@@ -314,8 +321,9 @@ class _SpotlightPainter extends CustomPainter {
         Radius.circular(glowR),
       ),
       Paint()
-        ..color = accentColor
-            .withValues(alpha: (0.18 + 0.14 * pulseValue) * fade)
+        ..color = accentColor.withValues(
+          alpha: (0.18 + 0.14 * pulseValue) * fade,
+        )
         ..maskFilter = MaskFilter.blur(BlurStyle.normal, 14 + 6 * pulseValue),
     );
 
@@ -450,8 +458,9 @@ class _TooltipCard extends StatelessWidget {
                           Text(
                             message,
                             style: theme.textTheme.bodyMedium?.copyWith(
-                              color: theme.colorScheme.onSurface
-                                  .withValues(alpha: 0.7),
+                              color: theme.colorScheme.onSurface.withValues(
+                                alpha: 0.7,
+                              ),
                               fontSize: 13.5,
                               height: 1.5,
                             ),
@@ -509,11 +518,7 @@ class _GlowIcon extends StatelessWidget {
               ),
             ],
           ),
-          child: Icon(
-            Icons.tips_and_updates_rounded,
-            color: color,
-            size: 22,
-          ),
+          child: Icon(Icons.tips_and_updates_rounded, color: color, size: 22),
         );
       },
     );

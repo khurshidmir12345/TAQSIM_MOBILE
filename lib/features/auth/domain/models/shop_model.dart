@@ -10,7 +10,7 @@ class ShopLocation {
 
   factory ShopLocation.fromJson(Map<String, dynamic> json) {
     return ShopLocation(
-      latitude:  (json['latitude']  as num).toDouble(),
+      latitude: (json['latitude'] as num).toDouble(),
       longitude: (json['longitude'] as num).toDouble(),
     );
   }
@@ -46,6 +46,17 @@ class ShopModel {
   final List<MeasurementUnitModel> measurementUnits;
   final String? customBusinessTypeName;
 
+  /// «Mahsulot chiqdi»da retsepti yo'q mahsulotlar ham ko'rinsinmi.
+  final bool productionWithoutRecipe;
+
+  /// Xom ashyo ombori yuritila boshlangan payt (null — yuritilmaydi).
+  final String? inventoryStartedAt;
+
+  bool get tracksInventory => inventoryStartedAt != null;
+
+  /// Biznes rasmi (reytingda va asosiy sahifada).
+  final String? imageUrl;
+
   const ShopModel({
     required this.id,
     required this.name,
@@ -65,42 +76,81 @@ class ShopModel {
     this.location,
     this.measurementUnits = const [],
     this.customBusinessTypeName,
+    this.productionWithoutRecipe = false,
+    this.inventoryStartedAt,
+    this.imageUrl,
   });
+
+  ShopModel copyWith({
+    bool? productionWithoutRecipe,
+    String? inventoryStartedAt,
+    String? imageUrl,
+    bool clearImage = false,
+  }) => ShopModel(
+    id: id,
+    name: name,
+    slug: slug,
+    description: description,
+    address: address,
+    phone: phone,
+    isActive: isActive,
+    userType: userType,
+    permissions: permissions,
+    features: features,
+    createdAt: createdAt,
+    businessTypeId: businessTypeId,
+    businessType: businessType,
+    currencyId: currencyId,
+    currency: currency,
+    location: location,
+    measurementUnits: measurementUnits,
+    customBusinessTypeName: customBusinessTypeName,
+    productionWithoutRecipe:
+        productionWithoutRecipe ?? this.productionWithoutRecipe,
+    inventoryStartedAt: inventoryStartedAt ?? this.inventoryStartedAt,
+    imageUrl: clearImage ? null : (imageUrl ?? this.imageUrl),
+  );
 
   factory ShopModel.fromJson(Map<String, dynamic> json) {
     final locJson = json['location'] as Map<String, dynamic>?;
-    final btJson  = json['business_type'] as Map<String, dynamic>?;
+    final btJson = json['business_type'] as Map<String, dynamic>?;
     final curJson = json['currency'] as Map<String, dynamic>?;
 
     final unitsJson = json['measurement_units'] as List<dynamic>? ?? [];
 
     return ShopModel(
-      id:             json['id'] as String,
-      name:           json['name'] as String,
-      slug:           json['slug'] as String,
-      description:    json['description'] as String?,
-      address:        json['address'] as String?,
-      phone:          json['phone'] as String?,
-      isActive:       json['is_active'] as bool? ?? true,
-      userType:       json['user_type'] as String?,
-      permissions:    (json['permissions'] as List<dynamic>?)
+      id: json['id'] as String,
+      name: json['name'] as String,
+      slug: json['slug'] as String,
+      description: json['description'] as String?,
+      address: json['address'] as String?,
+      phone: json['phone'] as String?,
+      isActive: json['is_active'] as bool? ?? true,
+      userType: json['user_type'] as String?,
+      permissions:
+          (json['permissions'] as List<dynamic>?)
               ?.map((e) => e as String)
               .toList() ??
           const [],
-      features:       (json['features'] as List<dynamic>?)
+      features:
+          (json['features'] as List<dynamic>?)
               ?.map((e) => e as String)
               .toList() ??
           const [],
-      createdAt:      json['created_at'] as String?,
+      createdAt: json['created_at'] as String?,
       businessTypeId: json['business_type_id'] as String?,
-      businessType:   btJson != null ? BusinessTypeModel.fromJson(btJson) : null,
-      currencyId:     json['currency_id'] as String?,
-      currency:       curJson != null ? CurrencyModel.fromJson(curJson) : null,
-      location:       locJson != null ? ShopLocation.fromJson(locJson) : null,
+      businessType: btJson != null ? BusinessTypeModel.fromJson(btJson) : null,
+      currencyId: json['currency_id'] as String?,
+      currency: curJson != null ? CurrencyModel.fromJson(curJson) : null,
+      location: locJson != null ? ShopLocation.fromJson(locJson) : null,
       measurementUnits: unitsJson
           .map((e) => MeasurementUnitModel.fromJson(e as Map<String, dynamic>))
           .toList(),
       customBusinessTypeName: json['custom_business_type'] as String?,
+      productionWithoutRecipe:
+          json['production_without_recipe'] as bool? ?? false,
+      inventoryStartedAt: json['inventory_started_at'] as String?,
+      imageUrl: json['image_url'] as String?,
     );
   }
 

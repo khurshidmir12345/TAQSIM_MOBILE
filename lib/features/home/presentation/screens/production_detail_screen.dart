@@ -12,27 +12,97 @@ import '../../domain/providers/daily_provider.dart';
 import '../../../setup/domain/models/ingredient_model.dart';
 import '../../../setup/domain/models/recipe_model.dart'
     show RecipeIngredientModel;
+import '../../domain/models/bread_return_model.dart';
 import '../../domain/models/production_model.dart';
-import '../widgets/production_edit_sheet.dart';
 
-/// Bugungi partiya — ingredientlar bo'yicha batafsil (gramm / summa).
+/// Partiya batafsil: jami ko'rsatkichlar, mahsulotlar kesimi (bir partiyadan
+/// bir nechta mahsulot chiqqan bo'lsa), vozvratlar va xom ashyo sarfi.
 class ProductionDetailScreen extends ConsumerStatefulWidget {
-  const ProductionDetailScreen({super.key, required this.production});
+  const ProductionDetailScreen({super.key, required this.batch});
 
-  final ProductionModel production;
+  final ProductionBatch batch;
 
   @override
   ConsumerState<ProductionDetailScreen> createState() =>
       _ProductionDetailScreenState();
 }
 
-class _ProductionDetailScreenState extends ConsumerState<ProductionDetailScreen> {
-  late ProductionModel _production;
+class _ProductionDetailScreenState
+    extends ConsumerState<ProductionDetailScreen> {
+  late ProductionBatch _batch;
+  List<BreadReturnModel> _allReturns = const [];
+  String? _deletingReturnId;
 
   @override
   void initState() {
     super.initState();
-    _production = widget.production;
+    _batch = widget.batch;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _reload());
+  }
+
+  String get _date =>
+      _batch.date.length >= 10 ? _batch.date.substring(0, 10) : _batch.date;
+
+  /// Asosiy sahifa shu kunni ko'rsatayotgan bo'lsa — uni ham yangilaymiz.
+  /// Boshqa kun bo'lsa tegmaymiz: aks holda tarixdan ochilgan partiya
+  /// asosiy sahifadagi sanani almashtirib yuborardi.
+  Future<void> _syncDashboard() async {
+    if (ref.read(dailyReportProvider).selectedDate == _date) {
+      await ref.read(dailyReportProvider.notifier).loadDate(_date);
+    }
+  }
+
+  /// Shu partiyaning yangi holati (birinchi qator id'si tahrirda saqlanadi,
+  /// batch_id esa o'zgarishi mumkin) va shu kungi vozvratlar.
+  Future<void> _reload({bool syncDashboard = false}) async {
+    final shopId = ref.read(shopProvider).selected?.id;
+    if (shopId == null) return;
+    final repo = ref.read(dailyRepositoryProvider);
+    final List<ProductionModel> list;
+    try {
+      final res = await Future.wait([
+        repo.getProductions(shopId, _date),
+        repo.getReturns(shopId, _date),
+      ]);
+      list = res[0] as List<ProductionModel>;
+      _allReturns = res[1] as List<BreadReturnModel>;
+    } catch (_) {
+      return;
+    }
+    if (syncDashboard) await _syncDashboard();
+    if (!mounted) return;
+    ProductionModel? anchor;
+    for (final p in list) {
+      if (_batch.rows.any((r) => r.id == p.id)) {
+        anchor = p;
+        break;
+      }
+    }
+    if (anchor == null) {
+      setState(() {});
+      return;
+    }
+    final key = anchor.batchKey;
+    final rows = list.where((p) => p.batchKey == key).toList();
+    setState(() => _batch = ProductionBatch(rows));
+  }
+
+  Future<void> _edit() async {
+    final changed = await context.push<bool>(
+      '/production-create',
+      extra: _batch,
+    );
+    if (changed == true) await _reload(syncDashboard: true);
+  }
+
+  void _snack(String msg, {bool error = false}) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(msg),
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: error ? AppColors.error : AppColors.success,
+      ),
+    );
   }
 
   Future<void> _confirmDeleteProduction() async {
@@ -61,32 +131,65 @@ class _ProductionDetailScreenState extends ConsumerState<ProductionDetailScreen>
     if (shop == null) return;
 
     try {
-      await ref.read(dailyRepositoryProvider).deleteProduction(
-            shop.id,
-            _production.id,
-          );
+      await ref
+          .read(dailyRepositoryProvider)
+          .deleteProduction(shop.id, _batch.first.id, wholeBatch: true);
+      await _syncDashboard();
       if (!mounted) return;
-      await ref.read(dailyReportProvider.notifier).loadDate(_production.date);
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(s.productionDetailProductionDeleted),
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: AppColors.success,
-        ),
-      );
-      if (mounted) context.pop();
+      _snack(s.productionDetailProductionDeleted);
+      context.pop();
     } catch (e) {
       if (!mounted) return;
-      final msg =
-          e is ApiException ? e.message : S.of(context).snackbarErrorGeneric;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(msg),
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: AppColors.error,
-        ),
+      _snack(
+        e is ApiException ? e.message : S.of(context).snackbarErrorGeneric,
+        error: true,
       );
+    }
+  }
+
+  List<BreadReturnModel> _returns(List<BreadReturnModel> all) {
+    final ids = {for (final p in _batch.rows) p.id};
+    final cats = {for (final p in _batch.rows) p.breadCategoryId};
+    return all.where((r) {
+      if (r.productionId != null) return ids.contains(r.productionId);
+      final d = r.date.length >= 10 ? r.date.substring(0, 10) : r.date;
+      return cats.contains(r.breadCategoryId) && d == _date;
+    }).toList();
+  }
+
+  Future<void> _deleteReturn(BreadReturnModel r) async {
+    final s = S.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(s.productionDetailDeleteReturnTitle),
+        content: Text(s.productionDetailDeleteReturnBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(s.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: TextButton.styleFrom(foregroundColor: AppColors.error),
+            child: Text(s.delete),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+
+    setState(() => _deletingReturnId = r.id);
+    try {
+      await ref
+          .read(dailyRepositoryProvider)
+          .deleteReturn(ref.read(shopProvider).selected!.id, r.id);
+      await _reload(syncDashboard: true);
+      if (mounted) _snack(s.productionDetailReturnDeleted);
+    } catch (_) {
+      if (mounted) _snack(s.snackbarErrorGeneric, error: true);
+    } finally {
+      if (mounted) setState(() => _deletingReturnId = null);
     }
   }
 
@@ -110,8 +213,10 @@ class _ProductionDetailScreenState extends ConsumerState<ProductionDetailScreen>
 
   String _fmtMoney(BuildContext context, double n) {
     final tag = _localeTag(context);
-    return NumberFormat.decimalPatternDigits(locale: tag, decimalDigits: 2)
-        .format(n);
+    return NumberFormat.decimalPatternDigits(
+      locale: tag,
+      decimalDigits: 2,
+    ).format(n);
   }
 
   @override
@@ -119,19 +224,13 @@ class _ProductionDetailScreenState extends ConsumerState<ProductionDetailScreen>
     final s = S.of(context);
     final cs = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final recipe = _production.recipe;
+    final recipe = _batch.recipe;
     final ingredients = recipe?.ingredients ?? [];
-    final batchCount = _production.batchCount;
-    final name = _production.breadCategory?.name ?? recipe?.productDisplayName ?? s.unknown;
+    final batchCount = _batch.batchCount;
+    final name = _batch.name(s.unknown);
     final unitCode =
         recipe?.measurementUnit?.batchShortLabel(_localeTag(context)) ?? '';
-
-    final bread = _production.breadProduced.toDouble();
-    final cost = _production.ingredientCost;
-    final income = _production.netRevenue;
-    final profit = _production.netProfit;
-    final returnQtyToday = _production.returnsQuantityAllocated;
-    final returnAmtToday = _production.returnsAmount;
+    final returns = _returns(_allReturns);
 
     return Scaffold(
       body: CustomScrollView(
@@ -140,21 +239,9 @@ class _ProductionDetailScreenState extends ConsumerState<ProductionDetailScreen>
             surfaceTintColor: Colors.transparent,
             actions: [
               IconButton(
-                icon: const Icon(Icons.build_rounded),
+                icon: const Icon(Icons.edit_outlined),
                 tooltip: s.productionDetailEdit,
-                onPressed: () {
-                  showModalBottomSheet<void>(
-                    context: context,
-                    isScrollControlled: true,
-                    useSafeArea: true,
-                    builder: (ctx) => ProductionEditSheet(
-                      production: _production,
-                      onProductionUpdated: (p) {
-                        setState(() => _production = p);
-                      },
-                    ),
-                  );
-                },
+                onPressed: _edit,
               ),
               IconButton(
                 style: IconButton.styleFrom(foregroundColor: AppColors.error),
@@ -169,9 +256,9 @@ class _ProductionDetailScreenState extends ConsumerState<ProductionDetailScreen>
               children: [
                 Text(
                   s.productionDetailTitle,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -179,9 +266,9 @@ class _ProductionDetailScreenState extends ConsumerState<ProductionDetailScreen>
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: cs.onSurface.withValues(alpha: 0.65),
-                        fontWeight: FontWeight.w600,
-                      ),
+                    color: cs.onSurface.withValues(alpha: 0.65),
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ],
             ),
@@ -199,21 +286,63 @@ class _ProductionDetailScreenState extends ConsumerState<ProductionDetailScreen>
                 isDark: isDark,
                 s: s,
                 fmt: (v) => _fmtMoney(context, v),
+                isDirect: _batch.isDirect,
                 batchCount: batchCount,
                 batchUnit: unitCode.isNotEmpty ? unitCode : '—',
-                bread: bread,
-                returnQtyToday: returnQtyToday,
-                returnsAmountToday: returnAmtToday,
-                flourKg: _production.flourUsedKg,
-                ingredientCost: cost,
-                income: income,
-                profit: profit,
+                bread: _batch.produced.toDouble(),
+                returnQtyToday: _batch.returnsQuantity,
+                returnsAmountToday: _batch.returnsAmount,
+                flourKg: _batch.flourUsedKg,
+                ingredientCost: _batch.ingredientCost,
+                income: _batch.netRevenue,
+                profit: _batch.netProfit,
                 fmtNum: (v, {int maxFrac = 3}) =>
                     _fmtNum(context, v, maxFrac: maxFrac),
               ),
             ),
           ),
-          if (ingredients.isEmpty)
+          if (_batch.isMulti)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  0,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                ),
+                child: _ProductsCard(
+                  rows: _batch.rows,
+                  s: s,
+                  cs: cs,
+                  isDark: isDark,
+                  fmtMoney: (v) => _fmtMoney(context, v),
+                  fmtNum: (v) => _fmtNum(context, v, maxFrac: 0),
+                ),
+              ),
+            ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                0,
+                AppSpacing.md,
+                AppSpacing.md,
+              ),
+              child: _ReturnsCard(
+                returns: returns,
+                rows: _batch.rows,
+                deletingId: _deletingReturnId,
+                onDelete: _deleteReturn,
+                s: s,
+                cs: cs,
+                isDark: isDark,
+                fmtMoney: (v) => _fmtMoney(context, v),
+              ),
+            ),
+          ),
+          if (_batch.isDirect)
+            const SliverToBoxAdapter(child: SizedBox.shrink())
+          else if (ingredients.isEmpty)
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.all(AppSpacing.xl),
@@ -275,12 +404,241 @@ class _ProductionDetailScreenState extends ConsumerState<ProductionDetailScreen>
   }
 }
 
+BoxDecoration _cardDecoration(ColorScheme cs, bool isDark) => BoxDecoration(
+  gradient: LinearGradient(
+    colors: [
+      cs.primary.withValues(alpha: isDark ? 0.18 : 0.08),
+      cs.surfaceContainerHighest.withValues(alpha: isDark ? 0.35 : 0.5),
+    ],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  ),
+  borderRadius: BorderRadius.circular(AppSpacing.borderRadiusLg + 4),
+  border: Border.all(color: cs.outline.withValues(alpha: isDark ? 0.35 : 0.2)),
+);
+
+/// Bir partiyadan chiqqan mahsulotlar: miqdor, tushum, xarajat ulushi, foyda.
+class _ProductsCard extends StatelessWidget {
+  const _ProductsCard({
+    required this.rows,
+    required this.s,
+    required this.cs,
+    required this.isDark,
+    required this.fmtMoney,
+    required this.fmtNum,
+  });
+
+  final List<ProductionModel> rows;
+  final S s;
+  final ColorScheme cs;
+  final bool isDark;
+  final String Function(double) fmtMoney;
+  final String Function(double) fmtNum;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: _cardDecoration(cs, isDark),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            s.productionDetailProducts,
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+              color: cs.onSurface.withValues(alpha: 0.65),
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          for (var i = 0; i < rows.length; i++) ...[
+            if (i > 0)
+              Divider(
+                height: AppSpacing.lg,
+                color: cs.outline.withValues(alpha: 0.18),
+              ),
+            _productRow(context, rows[i]),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _productRow(BuildContext context, ProductionModel p) {
+    final profit = p.netProfit;
+    final muted = cs.onSurface.withValues(alpha: 0.55);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                p.breadCategory?.name ?? s.unknown,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            Text(
+              '${fmtNum(p.breadProduced.toDouble())} ${s.pcs}',
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                '${s.income} ${fmtMoney(p.netRevenue)} · ${s.expense} ${fmtMoney(p.ingredientCost)}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: muted,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              '${profit >= 0 ? '+' : ''}${fmtMoney(profit)} ${s.currency}',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                color: profit >= 0 ? AppColors.income : AppColors.error,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Shu partiyaga yozilgan vozvratlar — o'chirish mumkin.
+class _ReturnsCard extends StatelessWidget {
+  const _ReturnsCard({
+    required this.returns,
+    required this.rows,
+    required this.deletingId,
+    required this.onDelete,
+    required this.s,
+    required this.cs,
+    required this.isDark,
+    required this.fmtMoney,
+  });
+
+  final List<BreadReturnModel> returns;
+  final List<ProductionModel> rows;
+  final String? deletingId;
+  final ValueChanged<BreadReturnModel> onDelete;
+  final S s;
+  final ColorScheme cs;
+  final bool isDark;
+  final String Function(double) fmtMoney;
+
+  String _name(BreadReturnModel r) {
+    for (final p in rows) {
+      if (p.breadCategoryId == r.breadCategoryId) {
+        return p.breadCategory?.name ?? '';
+      }
+    }
+    return r.breadCategory?.name ?? '';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final multi = rows.length > 1;
+    return Container(
+      decoration: _cardDecoration(cs, isDark),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.sm,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            s.productionDetailEditReturnsTitle,
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+              color: cs.onSurface.withValues(alpha: 0.65),
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          if (returns.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(
+                top: AppSpacing.sm,
+                bottom: AppSpacing.sm,
+              ),
+              child: Text(
+                s.productionDetailEditNoReturns,
+                style: TextStyle(
+                  color: cs.onSurface.withValues(alpha: 0.5),
+                  height: 1.35,
+                ),
+              ),
+            )
+          else
+            for (final r in returns)
+              Row(
+                children: [
+                  const Icon(
+                    Icons.undo_rounded,
+                    size: 18,
+                    color: AppColors.warning,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      '${multi ? '${_name(r)} · ' : ''}${r.quantity} ${s.pcs} · ${fmtMoney(r.totalAmount)} ${s.currency}',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  deletingId == r.id
+                      ? const Padding(
+                          padding: EdgeInsets.all(12),
+                          child: SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        )
+                      : IconButton(
+                          tooltip: s.delete,
+                          onPressed: () => onDelete(r),
+                          icon: const Icon(
+                            Icons.delete_outline_rounded,
+                            color: AppColors.error,
+                          ),
+                        ),
+                ],
+              ),
+        ],
+      ),
+    );
+  }
+}
+
 class _HeroSummary extends StatelessWidget {
   const _HeroSummary({
     required this.cs,
     required this.isDark,
     required this.s,
     required this.fmt,
+    required this.isDirect,
     required this.batchCount,
     required this.batchUnit,
     required this.bread,
@@ -297,6 +655,9 @@ class _HeroSummary extends StatelessWidget {
   final bool isDark;
   final S s;
   final String Function(double) fmt;
+
+  /// Retseptsiz chiqim — partiya va xom ashyo qatorlari ko'rsatilmaydi.
+  final bool isDirect;
   final double batchCount;
   final String batchUnit;
   final double bread;
@@ -334,17 +695,18 @@ class _HeroSummary extends StatelessWidget {
             Text(
               s.productionDetailSummary,
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: cs.onSurface.withValues(alpha: 0.65),
-                    fontWeight: FontWeight.w700,
-                  ),
+                color: cs.onSurface.withValues(alpha: 0.65),
+                fontWeight: FontWeight.w700,
+              ),
             ),
             const SizedBox(height: AppSpacing.sm),
-            _row(
-              context,
-              Icons.layers_outlined,
-              s.productionDetailBatch,
-              '${fmtNum(batchCount)} $batchUnit',
-            ),
+            if (!isDirect)
+              _row(
+                context,
+                Icons.layers_outlined,
+                s.productionDetailBatch,
+                '${fmtNum(batchCount)} $batchUnit',
+              ),
             _row(
               context,
               Icons.bakery_dining_outlined,
@@ -359,8 +721,8 @@ class _HeroSummary extends StatelessWidget {
                 returnQtyToday > 0 && returnsAmountToday > 0
                     ? '${fmtNum(returnQtyToday.toDouble(), maxFrac: 0)} ${s.pcs} · ${fmt(returnsAmountToday)} ${s.currency}'
                     : returnQtyToday > 0
-                        ? '${fmtNum(returnQtyToday.toDouble(), maxFrac: 0)} ${s.pcs}'
-                        : '${fmt(returnsAmountToday)} ${s.currency}',
+                    ? '${fmtNum(returnQtyToday.toDouble(), maxFrac: 0)} ${s.pcs}'
+                    : '${fmt(returnsAmountToday)} ${s.currency}',
                 valueColor: AppColors.error,
               ),
             if (flourKg != null && flourKg! > 0)
@@ -370,14 +732,18 @@ class _HeroSummary extends StatelessWidget {
                 s.productionDetailFlour,
                 '${fmtNum(flourKg!)} kg',
               ),
-            _row(
-              context,
-              Icons.payments_outlined,
-              s.productionDetailIngredientCost,
-              '${fmt(ingredientCost)} ${s.currency}',
-              valueColor: AppColors.warning,
+            if (!isDirect)
+              _row(
+                context,
+                Icons.payments_outlined,
+                s.productionDetailIngredientCost,
+                '${fmt(ingredientCost)} ${s.currency}',
+                valueColor: AppColors.warning,
+              ),
+            Divider(
+              height: AppSpacing.lg,
+              color: cs.outline.withValues(alpha: 0.2),
             ),
-            Divider(height: AppSpacing.lg, color: cs.outline.withValues(alpha: 0.2)),
             _row(
               context,
               Icons.trending_up_rounded,
@@ -387,7 +753,9 @@ class _HeroSummary extends StatelessWidget {
             ),
             _row(
               context,
-              profitPositive ? Icons.add_chart_rounded : Icons.trending_down_rounded,
+              profitPositive
+                  ? Icons.add_chart_rounded
+                  : Icons.trending_down_rounded,
               s.profit,
               '${profitPositive ? '+' : ''}${fmt(profit)} ${s.currency}',
               valueColor: profitPositive ? AppColors.income : AppColors.error,
@@ -416,17 +784,17 @@ class _HeroSummary extends StatelessWidget {
             child: Text(
               label,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: cs.onSurface.withValues(alpha: 0.72),
-                    height: 1.25,
-                  ),
+                color: cs.onSurface.withValues(alpha: 0.72),
+                height: 1.25,
+              ),
             ),
           ),
           Text(
             value,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: valueColor ?? cs.onSurface,
-                ),
+              fontWeight: FontWeight.w800,
+              color: valueColor ?? cs.onSurface,
+            ),
             textAlign: TextAlign.end,
           ),
         ],
@@ -483,9 +851,9 @@ class _IngredientsSummaryCard extends StatelessWidget {
             Text(
               s.productionDetailBreakdown,
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: cs.onSurface.withValues(alpha: 0.65),
-                    fontWeight: FontWeight.w700,
-                  ),
+                color: cs.onSurface.withValues(alpha: 0.65),
+                fontWeight: FontWeight.w700,
+              ),
             ),
             const SizedBox(height: AppSpacing.sm),
             for (var i = 0; i < ingredients.length; i++) ...[
@@ -561,10 +929,10 @@ class _IngredientCompactBlock extends StatelessWidget {
               child: Text.rich(
                 TextSpan(
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        height: 1.3,
-                        color: cs.onSurface.withValues(alpha: 0.88),
-                        fontWeight: FontWeight.w700,
-                      ),
+                    height: 1.3,
+                    color: cs.onSurface.withValues(alpha: 0.88),
+                    fontWeight: FontWeight.w700,
+                  ),
                   children: [
                     TextSpan(text: ing?.name ?? '—'),
                     TextSpan(
@@ -588,10 +956,10 @@ class _IngredientCompactBlock extends StatelessWidget {
                 '${fmtMoney(lineTotal)} ${s.currency} / $qtyStr',
                 textAlign: TextAlign.right,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      height: 1.25,
-                      color: cs.onSurface,
-                    ),
+                  fontWeight: FontWeight.w800,
+                  height: 1.25,
+                  color: cs.onSurface,
+                ),
               ),
             ),
           ],
@@ -604,9 +972,9 @@ class _IngredientCompactBlock extends StatelessWidget {
               child: Text(
                 s.productionDetailPricePerUnit,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: cs.onSurface.withValues(alpha: 0.5),
-                      fontWeight: FontWeight.w600,
-                    ),
+                  color: cs.onSurface.withValues(alpha: 0.5),
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
             Flexible(
@@ -615,10 +983,10 @@ class _IngredientCompactBlock extends StatelessWidget {
                 priceRight,
                 textAlign: TextAlign.right,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: cs.onSurface.withValues(alpha: 0.72),
-                      fontWeight: FontWeight.w600,
-                      height: 1.25,
-                    ),
+                  color: cs.onSurface.withValues(alpha: 0.72),
+                  fontWeight: FontWeight.w600,
+                  height: 1.25,
+                ),
               ),
             ),
           ],
@@ -628,9 +996,9 @@ class _IngredientCompactBlock extends StatelessWidget {
           Text(
             gLine,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: cs.onSurface.withValues(alpha: 0.48),
-                  fontWeight: FontWeight.w500,
-                ),
+              color: cs.onSurface.withValues(alpha: 0.48),
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ],
       ],

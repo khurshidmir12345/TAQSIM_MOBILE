@@ -36,10 +36,7 @@ class ApiClient {
 
     if (kDebugMode) {
       dio.interceptors.add(
-        LogInterceptor(
-          requestBody: true,
-          responseBody: true,
-        ),
+        LogInterceptor(requestBody: true, responseBody: true),
       );
     }
 
@@ -124,7 +121,15 @@ class _AuthInterceptor extends Interceptor {
 
   _AuthInterceptor(this._client);
 
-  static const _authPaths = ['/auth/login', '/auth/register', '/auth/send-code', '/auth/logout', '/auth/telegram/'];
+  static const _authPaths = [
+    '/auth/login',
+    '/auth/register',
+    '/auth/send-code',
+    '/auth/check-phone',
+    '/auth/verify-code',
+    '/auth/logout',
+    '/auth/telegram/',
+  ];
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {

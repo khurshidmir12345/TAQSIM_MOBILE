@@ -41,7 +41,9 @@ void main() {
     expect(picked, 'Kunlik');
   });
 
-  testWidgets('tanlangan bo‘lim qayta bosilsa xabar berilmaydi', (tester) async {
+  testWidgets('tanlangan bo‘lim qayta bosilsa xabar berilmaydi', (
+    tester,
+  ) async {
     // Aks holda har bosishda ma'lumot qaytadan yuklanardi.
     var calls = 0;
     await pump(tester, selected: 'Oylik', onChanged: (_) => calls++);

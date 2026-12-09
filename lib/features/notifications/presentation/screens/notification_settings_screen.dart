@@ -59,15 +59,18 @@ class NotificationSettingsScreen extends ConsumerWidget {
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: cs.surfaceContainerHighest.withValues(alpha: 0.4),
-                  borderRadius:
-                      BorderRadius.circular(AppSpacing.borderRadiusLg),
+                  borderRadius: BorderRadius.circular(
+                    AppSpacing.borderRadiusLg,
+                  ),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.info_outline_rounded,
-                        size: 18,
-                        color: cs.onSurface.withValues(alpha: 0.55)),
+                    Icon(
+                      Icons.info_outline_rounded,
+                      size: 18,
+                      color: cs.onSurface.withValues(alpha: 0.55),
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -118,9 +121,13 @@ class _SwitchTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title,
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w700, fontSize: 14.5)),
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14.5,
+                    ),
+                  ),
                   const SizedBox(height: 2),
                   Text(
                     subtitle,

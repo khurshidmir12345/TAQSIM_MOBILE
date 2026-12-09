@@ -50,7 +50,9 @@ class _SocialAuthSectionState extends ConsumerState<SocialAuthSection> {
       return;
     }
     final error = ref.read(authProvider).error;
-    if (error != null && error.isNotEmpty && error != 'apple_unsupported_platform') {
+    if (error != null &&
+        error.isNotEmpty &&
+        error != 'apple_unsupported_platform') {
       _showError(_withDebugDetail(s.appleSignInFailed, error));
     }
   }
@@ -239,8 +241,7 @@ class _GoogleButton extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bg = isDark ? const Color(0xFF131314) : Colors.white;
     final fg = isDark ? const Color(0xFFE3E3E3) : const Color(0xFF1F1F1F);
-    final border =
-        isDark ? const Color(0xFF8E918F) : const Color(0xFFDADCE0);
+    final border = isDark ? const Color(0xFF8E918F) : const Color(0xFFDADCE0);
 
     return Opacity(
       opacity: enabled || isLoading ? 1 : 0.6,

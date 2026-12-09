@@ -67,7 +67,9 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
       _categoryLoadError = null;
     });
     try {
-      final list = await ref.read(dailyRepositoryProvider).fetchExpenseCategories(
+      final list = await ref
+          .read(dailyRepositoryProvider)
+          .fetchExpenseCategories(
             shop.id,
             search: _searchCtl.text.trim().isEmpty ? null : _searchCtl.text,
             locale: expenseApiLocale(context),
@@ -76,8 +78,7 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
       setState(() {
         _categories = list;
         _loadingCategories = false;
-        if (_selectedId == null ||
-            !list.any((c) => c.id == _selectedId)) {
+        if (_selectedId == null || !list.any((c) => c.id == _selectedId)) {
           _selectedId = list.isNotEmpty ? list.first.id : null;
         }
       });
@@ -115,19 +116,18 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
               children: [
                 Text(
                   s.expenseAddCategoryTitle,
-                  style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
+                  style: Theme.of(
+                    ctx,
+                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Text(
                   s.expenseCreateSubtitle,
                   style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(ctx)
-                            .colorScheme
-                            .onSurface
-                            .withValues(alpha: 0.55),
-                      ),
+                    color: Theme.of(
+                      ctx,
+                    ).colorScheme.onSurface.withValues(alpha: 0.55),
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 TextField(
@@ -136,8 +136,9 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
                   decoration: InputDecoration(
                     labelText: s.expenseAddCategoryNameHint,
                     border: OutlineInputBorder(
-                      borderRadius:
-                          BorderRadius.circular(AppSpacing.borderRadius),
+                      borderRadius: BorderRadius.circular(
+                        AppSpacing.borderRadius,
+                      ),
                     ),
                   ),
                   autofocus: true,
@@ -166,7 +167,9 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
     if (shop == null) return;
 
     try {
-      final created = await ref.read(dailyRepositoryProvider).createExpenseCategory(
+      final created = await ref
+          .read(dailyRepositoryProvider)
+          .createExpenseCategory(
             shop.id,
             name: name,
             locale: expenseApiLocale(context),
@@ -224,13 +227,16 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
     final today = DateTime.now().toIso8601String().split('T').first;
 
     try {
-      await ref.read(dailyRepositoryProvider).createExpense(
+      await ref
+          .read(dailyRepositoryProvider)
+          .createExpense(
             shopId,
             category: _selectedId!,
             amount: amount,
             date: today,
-            description:
-                _descCtl.text.trim().isEmpty ? null : _descCtl.text.trim(),
+            description: _descCtl.text.trim().isEmpty
+                ? null
+                : _descCtl.text.trim(),
           );
       if (mounted) context.pop();
     } catch (_) {
@@ -261,10 +267,7 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
               AppIcons.expense,
               width: 22,
               height: 22,
-              colorFilter: ColorFilter.mode(
-                cs.primary,
-                BlendMode.srcIn,
-              ),
+              colorFilter: ColorFilter.mode(cs.primary, BlendMode.srcIn),
             ),
             const SizedBox(width: 8),
             Text(s.expenseCreateTitle),
@@ -277,9 +280,9 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
           Text(
             s.expenseCreateSubtitle,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: cs.onSurface.withValues(alpha: 0.62),
-                  height: 1.35,
-                ),
+              color: cs.onSurface.withValues(alpha: 0.62),
+              height: 1.35,
+            ),
           ),
           const SizedBox(height: AppSpacing.lg),
           TextField(
@@ -299,9 +302,9 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
             children: [
               Text(
                 s.expenseSelectCategory,
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
               ),
               const Spacer(),
               TextButton.icon(
@@ -362,18 +365,21 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
                     color: Colors.transparent,
                     child: InkWell(
                       onTap: () => setState(() => _selectedId = c.id),
-                      borderRadius:
-                          BorderRadius.circular(AppSpacing.borderRadiusLg),
+                      borderRadius: BorderRadius.circular(
+                        AppSpacing.borderRadiusLg,
+                      ),
                       child: Ink(
                         width: 88,
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
                           color: sel
                               ? cs.primary.withValues(alpha: 0.12)
-                              : cs.surfaceContainerHighest
-                                  .withValues(alpha: 0.65),
-                          borderRadius:
-                              BorderRadius.circular(AppSpacing.borderRadiusLg),
+                              : cs.surfaceContainerHighest.withValues(
+                                  alpha: 0.65,
+                                ),
+                          borderRadius: BorderRadius.circular(
+                            AppSpacing.borderRadiusLg,
+                          ),
                           border: Border.all(
                             color: sel
                                 ? cs.primary
@@ -387,9 +393,9 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
                             Icon(
                               icon,
                               size: 28,
-                              color: sel ? cs.primary : cs.onSurface.withValues(
-                                    alpha: 0.75,
-                                  ),
+                              color: sel
+                                  ? cs.primary
+                                  : cs.onSurface.withValues(alpha: 0.75),
                             ),
                             const SizedBox(height: 6),
                             Text(
@@ -397,17 +403,13 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               textAlign: TextAlign.center,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .labelSmall
+                              style: Theme.of(context).textTheme.labelSmall
                                   ?.copyWith(
                                     fontWeight: FontWeight.w700,
                                     height: 1.15,
                                     color: sel
                                         ? cs.primary
-                                        : cs.onSurface.withValues(
-                                            alpha: 0.85,
-                                          ),
+                                        : cs.onSurface.withValues(alpha: 0.85),
                                   ),
                             ),
                           ],

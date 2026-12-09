@@ -11,8 +11,8 @@ final deviceRepositoryProvider = Provider<DeviceRepository>((ref) {
 /// Foydalanuvchining aktiv qurilmalari (sessiyalari).
 final devicesProvider =
     AsyncNotifierProvider<DevicesNotifier, List<DeviceModel>>(
-  DevicesNotifier.new,
-);
+      DevicesNotifier.new,
+    );
 
 class DevicesNotifier extends AsyncNotifier<List<DeviceModel>> {
   @override

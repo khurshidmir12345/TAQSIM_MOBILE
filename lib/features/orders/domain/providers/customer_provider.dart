@@ -276,10 +276,7 @@ class CustomerPickerNotifier extends Notifier<CustomerPickerState> {
       if (gen != _requestGen || e is DioException && CancelToken.isCancel(e)) {
         return;
       }
-      state = CustomerPickerState(
-        error: e,
-        shopId: shopId,
-      );
+      state = CustomerPickerState(error: e, shopId: shopId);
     }
   }
 
@@ -323,11 +320,7 @@ class CustomerPickerNotifier extends Notifier<CustomerPickerState> {
       if (gen != _requestGen || e is DioException && CancelToken.isCancel(e)) {
         return;
       }
-      state = CustomerPickerState(
-        query: query,
-        error: e,
-        shopId: shopId,
-      );
+      state = CustomerPickerState(query: query, error: e, shopId: shopId);
     }
   }
 }

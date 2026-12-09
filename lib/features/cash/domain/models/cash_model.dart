@@ -7,7 +7,7 @@ enum CashType { income, expense }
 ///
 /// `manual` — foydalanuvchi kassada o'zi yozgan, tahrirlash mumkin.
 /// Qolganlari asosiy sahifadagi amaldan avtomatik olingan.
-enum CashSource { manual, production, breadReturn, outlet }
+enum CashSource { manual, production, breadReturn, outlet, inventory }
 
 class CashEntry {
   final String id;
@@ -53,6 +53,7 @@ class CashEntry {
         'production' => CashSource.production,
         'return' => CashSource.breadReturn,
         'outlet' || 'outlet_credit' || 'outlet_return' => CashSource.outlet,
+        'ingredient' => CashSource.inventory,
         _ => CashSource.manual,
       },
       category: json['category'] as String? ?? '',

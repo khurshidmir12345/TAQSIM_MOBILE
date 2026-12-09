@@ -14,17 +14,13 @@ final systemLinkRepositoryProvider = Provider<SystemLinkRepository>((ref) {
 /// ekranga har kirganda invalidate qilinmasin: provider'ni AsyncNotifier emas,
 /// oddiy `FutureProvider` qilamiz va orqali butun ilova davomida bir marta
 /// olamiz. Xato bo'lsa AsyncValue.error qaytadi va UI uni jim o'tkazib yuboradi.
-final systemLinksProvider =
-    FutureProvider<List<SystemLinkModel>>((ref) async {
+final systemLinksProvider = FutureProvider<List<SystemLinkModel>>((ref) async {
   return ref.read(systemLinkRepositoryProvider).getAll();
 });
 
 /// Berilgan turdagi (telegram/instagram/youtube/support/...) birinchi faol
 /// havola; topilmasa null. UI bunga qarab tugmani ko'rsatadi yoki yashiradi.
-SystemLinkModel? findSystemLink(
-  List<SystemLinkModel> links,
-  String type,
-) {
+SystemLinkModel? findSystemLink(List<SystemLinkModel> links, String type) {
   for (final l in links) {
     if (l.type == type && l.url.trim().isNotEmpty) return l;
   }

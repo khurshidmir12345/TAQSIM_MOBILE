@@ -33,7 +33,6 @@ class ShopTutorialNotifier extends Notifier<bool> {
   }
 }
 
-final shopTutorialProvider =
-    NotifierProvider<ShopTutorialNotifier, bool>(
+final shopTutorialProvider = NotifierProvider<ShopTutorialNotifier, bool>(
   ShopTutorialNotifier.new,
 );

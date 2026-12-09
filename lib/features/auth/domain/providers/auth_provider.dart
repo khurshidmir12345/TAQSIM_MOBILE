@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -72,9 +73,7 @@ class AuthNotifier extends Notifier<AuthState> {
     // birinchi o'qishda osilib qoladi — 3 sekundlik timeout xavfsizlik tarmog'i.
     String? token;
     try {
-      token = await _repo
-          .getSavedToken()
-          .timeout(const Duration(seconds: 3));
+      token = await _repo.getSavedToken().timeout(const Duration(seconds: 3));
     } catch (_) {
       state = state.copyWith(status: AuthStatus.unauthenticated);
       return;
@@ -110,49 +109,7 @@ class AuthNotifier extends Notifier<AuthState> {
     }
   }
 
-  Future<({bool phoneExists, String? debugCode})> sendCodeWithResult(
-      String phone) async {
-    state = state.copyWith(isLoading: true);
-    try {
-      final result = await _repo.sendCode(phone);
-      state = state.copyWith(isLoading: false);
-      return (phoneExists: result.phoneExists, debugCode: result.debugCode);
-    } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
-      rethrow;
-    }
-  }
-
-  Future<bool> register({
-    required String name,
-    required String phone,
-    required String code,
-    required String password,
-  }) async {
-    state = state.copyWith(isLoading: true);
-    try {
-      final result = await _repo.register(
-        name: name,
-        phone: phone,
-        code: code,
-        password: password,
-      );
-      state = state.copyWith(
-        status: AuthStatus.authenticated,
-        user: result.user,
-        isLoading: false,
-      );
-      return true;
-    } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
-      return false;
-    }
-  }
-
-  Future<bool> login({
-    required String phone,
-    required String password,
-  }) async {
+  Future<bool> login({required String phone, required String password}) async {
     state = state.copyWith(isLoading: true);
     try {
       final result = await _repo.login(phone: phone, password: password);
@@ -168,56 +125,44 @@ class AuthNotifier extends Notifier<AuthState> {
     }
   }
 
-  /// Yangi parol o'rnatiladi va foydalanuvchi darhol tizimga kiradi.
-  /// SMS kodi bilan kirish — parolni unutganlar uchun.
-  ///
-  /// Kod tasdiqlanishi bilan foydalanuvchi tizimga kiradi. Parol keyin,
-  /// ilova ichida qo'yiladi (`user.mustSetPassword` shuni bildiradi).
-  Future<bool> loginWithCode({
-    required String phone,
-    required String code,
-  }) async {
+  // ─── Telefon orqali kirish (ro'yxatdan o'tish alohida emas) ──────────
+
+  /// 1-qadam: raqam bazada bormi va paroli bormi. Xatoda `null`.
+  Future<({bool exists, bool hasPassword})?> checkPhone(String phone) async {
     state = state.copyWith(isLoading: true);
-
     try {
-      final result = await _repo.loginWithCode(phone: phone, code: code);
-
-      state = state.copyWith(
-        status: AuthStatus.authenticated,
-        user: result.user,
-        isLoading: false,
-      );
-
-      return true;
+      final result = await _repo.checkPhone(phone);
+      state = state.copyWith(isLoading: false);
+      return result;
     } catch (e) {
       state = state.copyWith(isLoading: false, error: e.toString());
-
-      return false;
+      return null;
     }
   }
 
-  Future<bool> resetPassword({
+  /// SMS kodini tasdiqlaydi; foydalanuvchi bo'lmasa server yaratadi.
+  ///
+  /// Token saqlanadi, lekin holat hali `authenticated` qilinmaydi — aks
+  /// holda router ixtiyoriy parol qadamini ko'rsatmay sahifadan olib ketadi.
+  /// Kirishni [completeSignIn] yakunlaydi. Xatoda `null`.
+  Future<({UserModel user, bool isNew})?> verifyCode({
     required String phone,
     required String code,
-    required String password,
   }) async {
     state = state.copyWith(isLoading: true);
     try {
-      final result = await _repo.resetPassword(
-        phone: phone,
-        code: code,
-        password: password,
-      );
-      state = state.copyWith(
-        status: AuthStatus.authenticated,
-        user: result.user,
-        isLoading: false,
-      );
-      return true;
+      final result = await _repo.verifyCode(phone: phone, code: code);
+      state = state.copyWith(isLoading: false, user: result.user);
+      return (user: result.user, isNew: result.isNew);
     } catch (e) {
       state = state.copyWith(isLoading: false, error: e.toString());
-      return false;
+      return null;
     }
+  }
+
+  /// Kod bilan kirgandan keyin (parol qo'yilgan yoki "Keyinroq" bosilgan).
+  void completeSignIn() {
+    state = state.copyWith(status: AuthStatus.authenticated);
   }
 
   void setAuthenticatedFromTelegram(UserModel user) {
@@ -268,10 +213,7 @@ class AuthNotifier extends Notifier<AuthState> {
 
       final identityToken = credential.identityToken;
       if (identityToken == null || identityToken.isEmpty) {
-        state = state.copyWith(
-          isLoading: false,
-          error: 'apple_no_token',
-        );
+        state = state.copyWith(isLoading: false, error: 'apple_no_token');
         return false;
       }
 
@@ -324,7 +266,10 @@ class AuthNotifier extends Notifier<AuthState> {
       await _ensureGoogleInitialized(signIn);
 
       if (!signIn.supportsAuthenticate()) {
-        state = state.copyWith(isLoading: false, error: 'google_unsupported_platform');
+        state = state.copyWith(
+          isLoading: false,
+          error: 'google_unsupported_platform',
+        );
         return false;
       }
 
@@ -357,7 +302,10 @@ class AuthNotifier extends Notifier<AuthState> {
         state = state.copyWith(isLoading: false);
         return false;
       }
-      state = state.copyWith(isLoading: false, error: e.description ?? e.code.name);
+      state = state.copyWith(
+        isLoading: false,
+        error: e.description ?? e.code.name,
+      );
       return false;
     } catch (e) {
       state = state.copyWith(isLoading: false, error: e.toString());
@@ -378,16 +326,30 @@ class AuthNotifier extends Notifier<AuthState> {
 
   Future<void> logout() async {
     await _repo.logout();
-    try {
-      await GoogleSignIn.instance.signOut();
-    } catch (_) {}
     state = const AuthState(status: AuthStatus.unauthenticated);
     await ref.read(shopProvider.notifier).resetOnLogout();
+
+    // Google sessiyasi fonda yopiladi — chiqish uni kutmaydi.
+    unawaited(() async {
+      try {
+        final google = GoogleSignIn.instance;
+        await _ensureGoogleInitialized(google);
+        await google.signOut();
+      } catch (_) {}
+    }());
   }
 
-  Future<bool> updateProfile({String? name, String? email, String? locale}) async {
+  Future<bool> updateProfile({
+    String? name,
+    String? email,
+    String? locale,
+  }) async {
     try {
-      final user = await _repo.updateProfile(name: name, email: email, locale: locale);
+      final user = await _repo.updateProfile(
+        name: name,
+        email: email,
+        locale: locale,
+      );
       state = state.copyWith(user: user);
       return true;
     } catch (e) {
@@ -437,10 +399,7 @@ class AuthNotifier extends Notifier<AuthState> {
       // olamiz, aks holda ilova parol o'rnatish ekranini qayta ko'rsatardi.
       final refreshed = await _repo.me();
 
-      state = state.copyWith(
-        user: refreshed,
-        isLoading: false,
-      );
+      state = state.copyWith(user: refreshed, isLoading: false);
 
       return true;
     } catch (e) {
@@ -493,7 +452,9 @@ class AuthNotifier extends Notifier<AuthState> {
   }
 }
 
-final authProvider = NotifierProvider<AuthNotifier, AuthState>(AuthNotifier.new);
+final authProvider = NotifierProvider<AuthNotifier, AuthState>(
+  AuthNotifier.new,
+);
 
 /// Joriy foydalanuvchi xodim (seller) ekanligi — har bir API javobidagi
 /// `user_type` asosida. Auth user'da bo'lmasa tanlangan do'kon rolidan olinadi.
@@ -515,8 +476,9 @@ final currentPermissionsProvider = Provider<Set<String>>((ref) {
     return ShopPermissions.all.toSet();
   }
 
-  final shopPerms =
-      ref.watch(shopProvider.select((s) => s.selected?.permissions));
+  final shopPerms = ref.watch(
+    shopProvider.select((s) => s.selected?.permissions),
+  );
   return (shopPerms ?? const <String>[]).toSet();
 });
 

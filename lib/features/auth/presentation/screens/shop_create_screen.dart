@@ -1,17 +1,15 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/l10n/translations.dart';
 import '../../../../core/widgets/feature_guard.dart';
 import '../../domain/models/business_type_model.dart';
 import '../../domain/providers/auth_provider.dart';
+import 'location_picker_screen.dart';
 
 enum _Step { category, details }
 
@@ -33,11 +31,9 @@ class _ShopCreateScreenState extends ConsumerState<ShopCreateScreen> {
 
   // Step 2
   final _nameCtl = TextEditingController();
-  final _nameKey = GlobalKey<FormState>();
   final _addressCtl = TextEditingController();
   LatLng? _selectedLatLng;
   bool _fetchingGps = false;
-  final _mapCtl = MapController();
 
   // Submit
   bool _isLoading = false;
@@ -47,6 +43,7 @@ class _ShopCreateScreenState extends ConsumerState<ShopCreateScreen> {
   void initState() {
     super.initState();
     _customCtl.addListener(_onCustomChanged);
+    _nameCtl.addListener(_onCustomChanged);
   }
 
   void _onCustomChanged() => setState(() {});
@@ -56,9 +53,10 @@ class _ShopCreateScreenState extends ConsumerState<ShopCreateScreen> {
     _customCtl
       ..removeListener(_onCustomChanged)
       ..dispose();
-    _nameCtl.dispose();
+    _nameCtl
+      ..removeListener(_onCustomChanged)
+      ..dispose();
     _addressCtl.dispose();
-    _mapCtl.dispose();
     super.dispose();
   }
 
@@ -69,8 +67,12 @@ class _ShopCreateScreenState extends ConsumerState<ShopCreateScreen> {
   void _back() {
     if (_step == _Step.details) {
       setState(() => _step = _Step.category);
-    } else {
+    } else if (context.canPop()) {
       context.pop();
+    } else {
+      // Yangi foydalanuvchi bu yerga to'g'ridan-to'g'ri keladi (orqada
+      // sahifa yo'q) — bizneslar sahifasiga, u yerda chiqish ham bor.
+      context.go('/shop-select');
     }
   }
 
@@ -78,95 +80,83 @@ class _ShopCreateScreenState extends ConsumerState<ShopCreateScreen> {
 
   Future<void> _fetchGps() async {
     setState(() => _fetchingGps = true);
-    try {
-      var perm = await Geolocator.checkPermission();
-      if (perm == LocationPermission.denied) {
-        perm = await Geolocator.requestPermission();
-      }
-      if (perm == LocationPermission.deniedForever) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(S.of(context).locationPermDenied),
-              behavior: SnackBarBehavior.floating,
-            ),
-          );
-        }
-        return;
-      }
-      final pos = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
-          timeLimit: Duration(seconds: 10),
-        ),
-      );
-      final latlng = LatLng(pos.latitude, pos.longitude);
-      if (mounted) {
-        setState(() => _selectedLatLng = latlng);
-        _mapCtl.move(latlng, 15);
-        await _reverseGeocode(pos.latitude, pos.longitude);
-      }
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(S.of(context).locationError),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _fetchingGps = false);
+    final pos = await currentPosition(context);
+    if (!mounted) return;
+    setState(() => _fetchingGps = false);
+    if (pos != null) _setLocation(pos);
+  }
+
+  Future<void> _pickOnMap() async {
+    final picked = await LocationPickerScreen.open(
+      context,
+      initial: _selectedLatLng,
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _selectedLatLng = picked.point);
+    if (picked.address != null) {
+      _applyAddress(picked.address);
+    } else {
+      _resolveAddress(picked.point);
     }
   }
 
-  Future<void> _reverseGeocode(double lat, double lng) async {
-    try {
-      final dio = Dio();
-      final response = await dio.get(
-        'https://nominatim.openstreetmap.org/reverse',
-        queryParameters: {
-          'format': 'json',
-          'lat': lat.toString(),
-          'lon': lng.toString(),
-          'accept-language': 'uz',
-        },
-        options: Options(
-          headers: {'User-Agent': 'TaqseemApp/1.0'},
-          receiveTimeout: const Duration(seconds: 8),
-        ),
-      );
-      final data = response.data as Map<String, dynamic>?;
-      final display = data?['display_name'] as String?;
-      if (display != null && display.isNotEmpty && mounted) {
-        _addressCtl.text = display;
-      }
-    } catch (_) {
-      // foydalanuvchi qo'lda kiritadi
-    }
-  }
-
-  void _onMapTap(LatLng latlng) {
+  void _setLocation(LatLng latlng) {
     setState(() => _selectedLatLng = latlng);
-    _reverseGeocode(latlng.latitude, latlng.longitude);
+    _resolveAddress(latlng);
   }
+
+  void _clearLocation() => setState(() => _selectedLatLng = null);
+
+  /// Oxirgi marta avtomatik qo'yilgan manzil — aniqlanmay qolsa, faqat
+  /// shuni tozalaymiz (odam o'zi yozgan matnga tegilmaydi).
+  String? _autoAddress;
+
+  int _geoRequest = 0;
+
+  Future<void> _resolveAddress(LatLng point) async {
+    final id = ++_geoRequest;
+    final address = await reverseGeocode(
+      point,
+      Localizations.localeOf(context).languageCode,
+    );
+    if (!mounted || id != _geoRequest) return;
+    _applyAddress(address);
+  }
+
+  /// Joy aniq tanlandi (xarita yoki GPS) — manzil maydoniga yoziladi.
+  void _applyAddress(String? address) {
+    if (address != null) {
+      _addressCtl.text = address;
+      _autoAddress = address;
+      return;
+    }
+    // Aniqlanmadi: eski avtomatik manzil boshqa joyniki — tozalanadi.
+    if (_autoAddress != null && _addressCtl.text.trim() == _autoAddress) {
+      _addressCtl.clear();
+      _autoAddress = null;
+    }
+  }
+
+  bool get _nameValid => _nameCtl.text.trim().length >= 2;
 
   // ── Submit ───────────────────────────────────────────────────────────────────
 
   Future<void> _submit() async {
-    if (_selectedType == null) return;
-    if (!(_nameKey.currentState?.validate() ?? false)) return;
+    if (_selectedType == null || !_nameValid) return;
 
     setState(() {
       _isLoading = true;
       _error = null;
     });
     try {
-      await ref.read(shopProvider.notifier).createShop(
+      await ref
+          .read(shopProvider.notifier)
+          .createShop(
             businessTypeId: _selectedType!.id,
             name: _nameCtl.text.trim(),
-            customBusinessTypeName:
-                _selectedType!.key == 'other' ? _customCtl.text.trim() : null,
+            customBusinessTypeName: _selectedType!.key == 'other'
+                ? _customCtl.text.trim()
+                : null,
             address: _addressCtl.text.trim().isEmpty
                 ? null
                 : _addressCtl.text.trim(),
@@ -206,24 +196,20 @@ class _ShopCreateScreenState extends ConsumerState<ShopCreateScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            _Header(
-              stepIdx: stepIdx,
-              totalSteps: total,
-              onBack: _back,
-            ),
+            _Header(stepIdx: stepIdx, totalSteps: total, onBack: _back),
             Expanded(
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 220),
                 transitionBuilder: (child, anim) => FadeTransition(
                   opacity: anim,
                   child: SlideTransition(
-                    position: Tween<Offset>(
-                      begin: const Offset(0.03, 0),
-                      end: Offset.zero,
-                    ).animate(CurvedAnimation(
-                      parent: anim,
-                      curve: Curves.easeOut,
-                    )),
+                    position:
+                        Tween<Offset>(
+                          begin: const Offset(0.03, 0),
+                          end: Offset.zero,
+                        ).animate(
+                          CurvedAnimation(parent: anim, curve: Curves.easeOut),
+                        ),
                     child: child,
                   ),
                 ),
@@ -231,31 +217,32 @@ class _ShopCreateScreenState extends ConsumerState<ShopCreateScreen> {
                   key: ValueKey(_step),
                   child: switch (_step) {
                     _Step.category => _CategoryStep(
-                        selected: _selectedType,
-                        customCtl: _customCtl,
-                        onSelect: (t) => setState(() => _selectedType = t),
-                        onNext: () {
-                          if (_selectedType == null) return;
-                          if (_selectedType!.key == 'other' &&
-                              _customCtl.text.trim().isEmpty) {
-                            return;
-                          }
-                          _next();
-                        },
-                      ),
+                      selected: _selectedType,
+                      customCtl: _customCtl,
+                      onSelect: (t) => setState(() => _selectedType = t),
+                      onNext: () {
+                        if (_selectedType == null) return;
+                        if (_selectedType!.key == 'other' &&
+                            _customCtl.text.trim().isEmpty) {
+                          return;
+                        }
+                        _next();
+                      },
+                    ),
                     _Step.details => _DetailsStep(
-                        nameCtl: _nameCtl,
-                        addressCtl: _addressCtl,
-                        formKey: _nameKey,
-                        selectedLatLng: _selectedLatLng,
-                        fetchingGps: _fetchingGps,
-                        mapCtl: _mapCtl,
-                        isLoading: _isLoading,
-                        error: _error,
-                        onFetchGps: _fetchGps,
-                        onMapTap: _onMapTap,
-                        onSubmit: _submit,
-                      ),
+                      type: _selectedType,
+                      nameCtl: _nameCtl,
+                      addressCtl: _addressCtl,
+                      nameValid: _nameValid,
+                      location: _selectedLatLng,
+                      fetchingGps: _fetchingGps,
+                      isLoading: _isLoading,
+                      error: _error,
+                      onMyLocation: _fetchGps,
+                      onPickOnMap: _pickOnMap,
+                      onClearLocation: _clearLocation,
+                      onSubmit: _submit,
+                    ),
                   },
                 ),
               ),
@@ -347,7 +334,9 @@ class _CategoryStep extends ConsumerWidget {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
 
-    return ref.watch(businessTypesProvider).when(
+    return ref
+        .watch(businessTypesProvider)
+        .when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (e, _) => Center(
             child: Column(
@@ -405,7 +394,9 @@ class _CategoryStep extends ConsumerWidget {
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 150),
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 13),
+                          horizontal: 14,
+                          vertical: 13,
+                        ),
                         decoration: BoxDecoration(
                           color: isSel
                               ? color.withValues(alpha: 0.08)
@@ -420,8 +411,7 @@ class _CategoryStep extends ConsumerWidget {
                         ),
                         child: Row(
                           children: [
-                            Text(t.icon,
-                                style: const TextStyle(fontSize: 22)),
+                            Text(t.icon, style: const TextStyle(fontSize: 22)),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Text(
@@ -475,7 +465,8 @@ class _CategoryStep extends ConsumerWidget {
 
               _BottomBar(
                 label: s.continueWizard,
-                enabled: selected != null &&
+                enabled:
+                    selected != null &&
                     (selected!.key != 'other' ||
                         customCtl.text.trim().isNotEmpty),
                 onTap: onNext,
@@ -490,164 +481,183 @@ class _CategoryStep extends ConsumerWidget {
 
 class _DetailsStep extends StatelessWidget {
   const _DetailsStep({
+    required this.type,
     required this.nameCtl,
     required this.addressCtl,
-    required this.formKey,
-    required this.selectedLatLng,
+    required this.nameValid,
+    required this.location,
     required this.fetchingGps,
-    required this.mapCtl,
     required this.isLoading,
     required this.error,
-    required this.onFetchGps,
-    required this.onMapTap,
+    required this.onMyLocation,
+    required this.onPickOnMap,
+    required this.onClearLocation,
     required this.onSubmit,
   });
 
+  final BusinessTypeModel? type;
   final TextEditingController nameCtl;
   final TextEditingController addressCtl;
-  final GlobalKey<FormState> formKey;
-  final LatLng? selectedLatLng;
+  final bool nameValid;
+  final LatLng? location;
   final bool fetchingGps;
-  final MapController mapCtl;
   final bool isLoading;
   final String? error;
-  final VoidCallback onFetchGps;
-  final ValueChanged<LatLng> onMapTap;
+  final VoidCallback onMyLocation;
+  final VoidCallback onPickOnMap;
+  final VoidCallback onClearLocation;
   final VoidCallback onSubmit;
 
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
     final theme = Theme.of(context);
-    final cs = theme.colorScheme;
+    final locale = Localizations.localeOf(context);
+    final accent = type?.color ?? AppColors.primary;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
-          child: Text(
-            s.businessDetailsTitle,
-            style: theme.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ),
         Expanded(
-          child: Form(
-            key: formKey,
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
-              children: [
-                // ── Biznes nomi
-                TextFormField(
-                  controller: nameCtl,
-                  autofocus: true,
-                  textCapitalization: TextCapitalization.words,
-                  textInputAction: TextInputAction.next,
-                  decoration: InputDecoration(
-                    labelText: s.businessName,
-                    hintText: s.businessNameHint,
-                    prefixIcon: const Icon(Icons.storefront_outlined),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+            children: [
+              // ── Tanlangan biznes turi
+              if (type != null)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
                     ),
-                    filled: true,
-                    fillColor: cs.surfaceContainerLowest,
-                  ),
-                  validator: (v) {
-                    if (v == null || v.trim().isEmpty) {
-                      return s.businessNameRequired;
-                    }
-                    if (v.trim().length < 2) {
-                      return s.businessNameMinLength;
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: AppSpacing.md),
-
-                // ── Joylashuv sarlavhasi + GPS tugma
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        s.businessLocationTitle,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
+                    decoration: BoxDecoration(
+                      color: accent.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(50),
+                    ),
+                    child: Text(
+                      '${type!.icon}  ${type!.displayNameForLocale(locale)}',
+                      style: TextStyle(
+                        color: accent,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                    _GpsButton(
-                      fetching: fetchingGps,
-                      hasLocation: selectedLatLng != null,
-                      onTap: onFetchGps,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-
-                // ── Xarita
-                _MapPicker(
-                  mapCtl: mapCtl,
-                  selectedLatLng: selectedLatLng,
-                  onTap: onMapTap,
-                ),
-                const SizedBox(height: 10),
-
-                // ── Manzil input
-                TextFormField(
-                  controller: addressCtl,
-                  textCapitalization: TextCapitalization.sentences,
-                  textInputAction: TextInputAction.done,
-                  decoration: InputDecoration(
-                    labelText: s.manualAddressLabel,
-                    hintText: s.addressHint,
-                    prefixIcon: const Icon(Icons.edit_location_alt_outlined),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    filled: true,
-                    fillColor: cs.surfaceContainerLowest,
                   ),
                 ),
+              const SizedBox(height: 14),
+              Text(
+                s.shopNameQuestion,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 16),
 
-                // ── Xato
-                if (error != null) ...[
-                  const SizedBox(height: 12),
+              // ── Biznes nomi — asosiy, ko'zga tashlanadigan maydon
+              _NameCard(controller: nameCtl, accent: accent, valid: nameValid),
+
+              const SizedBox(height: 28),
+
+              // ── Joylashuv
+              Row(
+                children: [
+                  Text(
+                    s.businessLocationTitle,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 9),
-                    decoration: BoxDecoration(
-                      color: AppColors.error.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                          color: AppColors.error.withValues(alpha: 0.15)),
+                      horizontal: 8,
+                      vertical: 2,
                     ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.error_outline_rounded,
-                            color: AppColors.error, size: 15),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            error!,
-                            style: theme.textTheme.bodySmall
-                                ?.copyWith(color: AppColors.error),
-                          ),
-                        ),
-                      ],
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.onSurface.withValues(
+                        alpha: 0.06,
+                      ),
+                      borderRadius: BorderRadius.circular(50),
+                    ),
+                    child: Text(
+                      s.shopOptional,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                   ),
                 ],
-                const SizedBox(height: AppSpacing.xl),
+              ),
+              const SizedBox(height: 12),
+              if (location == null)
+                Row(
+                  children: [
+                    Expanded(
+                      child: _LocationAction(
+                        icon: Icons.my_location_rounded,
+                        label: s.shopMyLocation,
+                        busy: fetchingGps,
+                        onTap: onMyLocation,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _LocationAction(
+                        icon: Icons.map_outlined,
+                        label: s.shopPickOnMap,
+                        onTap: onPickOnMap,
+                      ),
+                    ),
+                  ],
+                )
+              else
+                _LocationPreview(
+                  point: location!,
+                  onEdit: onPickOnMap,
+                  onClear: onClearLocation,
+                ),
+              const SizedBox(height: 12),
+
+              // ── Manzil — qo'lda ham yozsa bo'ladi
+              TextField(
+                controller: addressCtl,
+                textCapitalization: TextCapitalization.sentences,
+                textInputAction: TextInputAction.done,
+                minLines: 1,
+                maxLines: 3,
+                decoration: InputDecoration(
+                  hintText: s.addressHint,
+                  prefixIcon: const Icon(Icons.edit_location_alt_outlined),
+                ),
+              ),
+
+              if (error != null) ...[
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.error_outline_rounded,
+                      color: AppColors.error,
+                      size: 16,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        error!,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: AppColors.error,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ],
-            ),
+            ],
           ),
         ),
         _BottomBar(
           label: s.createBusinessSubmit,
-          enabled: !isLoading,
+          enabled: nameValid && !isLoading,
           isLoading: isLoading,
           isPrimary: true,
           onTap: onSubmit,
@@ -657,96 +667,218 @@ class _DetailsStep extends StatelessWidget {
   }
 }
 
-// ─── Xarita ───────────────────────────────────────────────────────────────────
-
-class _MapPicker extends StatelessWidget {
-  const _MapPicker({
-    required this.mapCtl,
-    required this.selectedLatLng,
-    required this.onTap,
+/// Biznes nomi: katta harfli maydon, chapda nomning bosh harfi (avatar).
+class _NameCard extends StatelessWidget {
+  const _NameCard({
+    required this.controller,
+    required this.accent,
+    required this.valid,
   });
 
-  final MapController mapCtl;
-  final LatLng? selectedLatLng;
-  final ValueChanged<LatLng> onTap;
-
-  static const _default = LatLng(41.2995, 69.2401);
+  final TextEditingController controller;
+  final Color accent;
+  final bool valid;
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final hasPin = selectedLatLng != null;
+    final s = S.of(context);
+    final theme = Theme.of(context);
+    final text = controller.text.trim();
+    final initial = text.isEmpty ? null : text.characters.first.toUpperCase();
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: accent.withValues(alpha: valid ? 0.9 : 0.35),
+          width: 2,
+        ),
+      ),
+      child: Row(
+        children: [
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            width: 52,
+            height: 52,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: initial == null ? accent.withValues(alpha: 0.15) : accent,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: initial == null
+                ? Icon(Icons.storefront_rounded, color: accent, size: 26)
+                : Text(
+                    initial,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: TextField(
+              controller: controller,
+              autofocus: true,
+              textCapitalization: TextCapitalization.words,
+              textInputAction: TextInputAction.done,
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+              cursorColor: accent,
+              decoration: InputDecoration(
+                hintText: s.businessNameHint,
+                hintStyle: theme.textTheme.titleMedium?.copyWith(
+                  color: AppColors.textHint,
+                  fontWeight: FontWeight.w500,
+                ),
+                filled: false,
+                isDense: true,
+                contentPadding: EdgeInsets.zero,
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+              ),
+            ),
+          ),
+          AnimatedOpacity(
+            duration: const Duration(milliseconds: 200),
+            opacity: valid ? 1 : 0,
+            child: Icon(Icons.check_circle_rounded, color: accent),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LocationAction extends StatelessWidget {
+  const _LocationAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.busy = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Material(
+      color: theme.colorScheme.surface,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: busy ? null : onTap,
+        child: Container(
+          height: 76,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: theme.colorScheme.outline.withValues(alpha: 0.35),
+            ),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              busy
+                  ? const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.primary,
+                      ),
+                    )
+                  : Icon(icon, color: AppColors.primary),
+              const SizedBox(height: 6),
+              Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Tanlangan joy — kichik xarita; bosilsa to'liq ekranda o'zgartiriladi.
+class _LocationPreview extends StatelessWidget {
+  const _LocationPreview({
+    required this.point,
+    required this.onEdit,
+    required this.onClear,
+  });
+
+  final LatLng point;
+  final VoidCallback onEdit;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
-      child: Container(
-        height: 190,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: hasPin
-                ? AppColors.primary.withValues(alpha: 0.5)
-                : cs.outline.withValues(alpha: 0.2),
-            width: hasPin ? 2 : 1,
-          ),
-        ),
+      child: SizedBox(
+        height: 150,
         child: Stack(
           children: [
             FlutterMap(
-              mapController: mapCtl,
+              key: ValueKey(point),
               options: MapOptions(
-                initialCenter: selectedLatLng ?? _default,
-                onTap: (_, latlng) => onTap(latlng),
+                initialCenter: point,
+                initialZoom: 15,
                 interactionOptions: const InteractionOptions(
-                  flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
+                  flags: InteractiveFlag.none,
                 ),
+                onTap: (_, _) => onEdit(),
               ),
               children: [
                 TileLayer(
-                  urlTemplate:
-                      'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                   userAgentPackageName: 'uz.taqseem.app',
                 ),
-                if (hasPin)
-                  MarkerLayer(
-                    markers: [
-                      Marker(
-                        point: selectedLatLng!,
-                        width: 36,
-                        height: 36,
-                        child: const Icon(
-                          Icons.location_pin,
-                          color: AppColors.primary,
-                          size: 36,
-                        ),
+                MarkerLayer(
+                  markers: [
+                    Marker(
+                      point: point,
+                      width: 40,
+                      height: 40,
+                      alignment: Alignment.topCenter,
+                      child: const Icon(
+                        Icons.location_on_rounded,
+                        color: AppColors.primary,
+                        size: 40,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
+                ),
               ],
             ),
-            if (!hasPin)
-              Positioned(
-                bottom: 8,
-                left: 0,
-                right: 0,
-                child: Center(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 5),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.5),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      S.of(context).tapMapToSelect,
-                      style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w500),
-                    ),
+            Positioned(
+              right: 8,
+              bottom: 8,
+              child: Row(
+                children: [
+                  _Pill(
+                    icon: Icons.edit_rounded,
+                    label: s.shopLocationChange,
+                    onTap: onEdit,
                   ),
-                ),
+                  const SizedBox(width: 6),
+                  _Pill(icon: Icons.close_rounded, onTap: onClear),
+                ],
               ),
+            ),
           ],
         ),
       ),
@@ -754,69 +886,43 @@ class _MapPicker extends StatelessWidget {
   }
 }
 
-// ─── GPS inline tugma ─────────────────────────────────────────────────────────
+class _Pill extends StatelessWidget {
+  const _Pill({required this.icon, required this.onTap, this.label});
 
-class _GpsButton extends StatelessWidget {
-  const _GpsButton({
-    required this.fetching,
-    required this.hasLocation,
-    required this.onTap,
-  });
-
-  final bool fetching;
-  final bool hasLocation;
+  final IconData icon;
+  final String? label;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final s = S.of(context);
-    final cs = Theme.of(context).colorScheme;
-
-    return GestureDetector(
-      onTap: fetching ? null : onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        decoration: BoxDecoration(
-          color: hasLocation
-              ? AppColors.primary.withValues(alpha: 0.08)
-              : cs.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: hasLocation
-                ? AppColors.primary.withValues(alpha: 0.4)
-                : cs.outline.withValues(alpha: 0.2),
+    return Material(
+      color: Theme.of(context).colorScheme.surface,
+      borderRadius: BorderRadius.circular(50),
+      elevation: 2,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(50),
+        onTap: onTap,
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: label == null ? 8 : 12,
+            vertical: 8,
           ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            fetching
-                ? const SizedBox(
-                    width: 14,
-                    height: 14,
-                    child: CircularProgressIndicator(
-                        strokeWidth: 1.8, color: AppColors.primary),
-                  )
-                : Icon(
-                    hasLocation
-                        ? Icons.location_on_rounded
-                        : Icons.my_location_rounded,
-                    size: 15,
-                    color: hasLocation
-                        ? AppColors.primary
-                        : cs.onSurfaceVariant,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 16, color: AppColors.primary),
+              if (label != null) ...[
+                const SizedBox(width: 6),
+                Text(
+                  label!,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primary,
                   ),
-            const SizedBox(width: 5),
-            Text(
-              hasLocation ? s.locationSaved : s.useGpsLocation,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: hasLocation ? AppColors.primary : cs.onSurfaceVariant,
-              ),
-            ),
-          ],
+                ),
+              ],
+            ],
+          ),
         ),
       ),
     );
@@ -883,7 +989,9 @@ class _BottomBar extends StatelessWidget {
                     width: 22,
                     height: 22,
                     child: CircularProgressIndicator(
-                        strokeWidth: 2.5, color: Colors.white),
+                      strokeWidth: 2.5,
+                      color: Colors.white,
+                    ),
                   )
                 : Row(
                     mainAxisAlignment: MainAxisAlignment.center,

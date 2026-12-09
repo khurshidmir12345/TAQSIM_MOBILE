@@ -238,6 +238,23 @@ class ShopRepository {
     }
   }
 
+  /// «Mahsulot chiqdi» sozlamasi — qaytgan qiymat serverdagi holat.
+  Future<bool> updateProductionSettings(
+    String shopId, {
+    required bool withoutRecipe,
+  }) async {
+    try {
+      final response = await _apiClient.dio.put(
+        '/v1/shops/$shopId/production-settings',
+        data: {'without_recipe': withoutRecipe},
+      );
+      final data = _body(response)['data'] as Map<String, dynamic>;
+      return data['without_recipe'] as bool? ?? withoutRecipe;
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
   Future<void> deleteShop(String shopId) async {
     try {
       await _apiClient.dio.delete('/v1/shops/$shopId');

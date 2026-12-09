@@ -41,9 +41,10 @@ class _TelegramAuthScreenState extends ConsumerState<TelegramAuthScreen>
       vsync: this,
       duration: const Duration(milliseconds: 1400),
     )..repeat(reverse: true);
-    _pulseAnim = Tween<double>(begin: 0.85, end: 1.0).animate(
-      CurvedAnimation(parent: _pulseCtl, curve: Curves.easeInOut),
-    );
+    _pulseAnim = Tween<double>(
+      begin: 0.85,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _pulseCtl, curve: Curves.easeInOut));
     _startFlow();
   }
 
@@ -120,14 +121,14 @@ class _TelegramAuthScreenState extends ConsumerState<TelegramAuthScreen>
         _pollTimer?.cancel();
         if (!mounted) return;
 
-        ref.read(authProvider.notifier).setAuthenticatedFromTelegram(
-              result.user!,
-            );
+        ref
+            .read(authProvider.notifier)
+            .setAuthenticatedFromTelegram(result.user!);
         await ref.read(shopProvider.notifier).loadShops();
         if (!mounted) return;
 
         final shops = ref.read(shopProvider).shops;
-        context.go(shops.isEmpty ? '/shop-select' : '/shell');
+        context.go(shops.isEmpty ? '/shop-create' : '/shell');
         return;
       }
     } catch (_) {
@@ -165,10 +166,7 @@ class _TelegramAuthScreenState extends ConsumerState<TelegramAuthScreen>
                 alignment: Alignment.centerLeft,
                 child: IconButton(
                   onPressed: () => context.go('/login'),
-                  icon: Icon(
-                    Icons.arrow_back_rounded,
-                    color: cs.onSurface,
-                  ),
+                  icon: Icon(Icons.arrow_back_rounded, color: cs.onSurface),
                 ),
               ),
               const Spacer(flex: 2),
@@ -211,9 +209,7 @@ class _TelegramAuthScreenState extends ConsumerState<TelegramAuthScreen>
         ),
         const SizedBox(height: 32),
         Text(
-          _isCreatingSession
-              ? s.telegramConnecting
-              : s.telegramWaitingTitle,
+          _isCreatingSession ? s.telegramConnecting : s.telegramWaitingTitle,
           style: theme.textTheme.headlineSmall?.copyWith(
             fontWeight: FontWeight.w700,
             color: cs.onSurface,
@@ -222,9 +218,7 @@ class _TelegramAuthScreenState extends ConsumerState<TelegramAuthScreen>
         ),
         const SizedBox(height: 12),
         Text(
-          _isCreatingSession
-              ? s.telegramConnectingHint
-              : s.telegramWaitingHint,
+          _isCreatingSession ? s.telegramConnectingHint : s.telegramWaitingHint,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: cs.onSurface.withValues(alpha: 0.6),
             height: 1.5,
@@ -246,18 +240,14 @@ class _TelegramAuthScreenState extends ConsumerState<TelegramAuthScreen>
             onPressed: () {
               if (_sessionToken != null) {
                 launchUrl(
-                  Uri.parse(
-                    'https://t.me/t_register_bot?start=$_sessionToken',
-                  ),
+                  Uri.parse('https://t.me/t_register_bot?start=$_sessionToken'),
                   mode: LaunchMode.externalApplication,
                 );
               }
             },
             icon: const Icon(Icons.open_in_new_rounded, size: 18),
             label: Text(s.telegramOpenAgain),
-            style: TextButton.styleFrom(
-              foregroundColor: _telegramBlue,
-            ),
+            style: TextButton.styleFrom(foregroundColor: _telegramBlue),
           ),
         ],
         const SizedBox(height: 16),
@@ -340,8 +330,7 @@ class _ErrorView extends StatelessWidget {
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
-                borderRadius:
-                    BorderRadius.circular(AppSpacing.borderRadiusLg),
+                borderRadius: BorderRadius.circular(AppSpacing.borderRadiusLg),
               ),
             ),
             child: Text(
@@ -355,9 +344,7 @@ class _ErrorView extends StatelessWidget {
           onPressed: onBack,
           child: Text(
             s.telegramBackToLogin,
-            style: TextStyle(
-              color: cs.onSurface.withValues(alpha: 0.5),
-            ),
+            style: TextStyle(color: cs.onSurface.withValues(alpha: 0.5)),
           ),
         ),
       ],

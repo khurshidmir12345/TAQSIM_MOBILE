@@ -24,7 +24,7 @@ class ChangePasswordScreen extends ConsumerStatefulWidget {
 }
 
 class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
-  static const _minLength = 6;
+  static const _minLength = 8;
 
   final _currentCtl = TextEditingController();
   final _passwordCtl = TextEditingController();
@@ -65,7 +65,9 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
     HapticFeedback.selectionClick();
     setState(() => _error = null);
 
-    final ok = await ref.read(authProvider.notifier).changePassword(
+    final ok = await ref
+        .read(authProvider.notifier)
+        .changePassword(
           currentPassword: _needsCurrent ? _currentCtl.text : null,
           newPassword: _passwordCtl.text,
         );
@@ -177,7 +179,8 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
             onToggle: () =>
                 setState(() => _obscurePassword = !_obscurePassword),
             onChanged: (_) => setState(() {}),
-            error: _confirmCtl.text.isNotEmpty &&
+            error:
+                _confirmCtl.text.isNotEmpty &&
                     _confirmCtl.text != _passwordCtl.text
                 ? s.passwordsNotMatch
                 : null,
@@ -247,9 +250,7 @@ class _Field extends StatelessWidget {
         prefixIcon: const Icon(Icons.lock_outline_rounded, size: 20),
         suffixIcon: IconButton(
           icon: Icon(
-            obscure
-                ? Icons.visibility_off_outlined
-                : Icons.visibility_outlined,
+            obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
             size: 20,
           ),
           onPressed: onToggle,

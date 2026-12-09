@@ -81,7 +81,11 @@ class HistoryScreenState extends ConsumerState<HistoryScreen>
     try {
       final repo = ref.read(dailyRepositoryProvider);
       final s = await repo.getShopSummary(shop.id);
-      if (mounted) setState(() { _summary = s; _summaryLoading = false; });
+      if (mounted)
+        setState(() {
+          _summary = s;
+          _summaryLoading = false;
+        });
     } catch (_) {
       if (mounted) setState(() => _summaryLoading = false);
     }
@@ -103,9 +107,9 @@ class HistoryScreenState extends ConsumerState<HistoryScreen>
       appBar: AppBar(
         title: Text(
           s.historyTitle,
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
         ),
         centerTitle: false,
         elevation: 0,
@@ -136,10 +140,9 @@ class HistoryScreenState extends ConsumerState<HistoryScreen>
                   visualDensity: VisualDensity.compact,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   textStyle: WidgetStatePropertyAll(
-                    Theme.of(context)
-                        .textTheme
-                        .labelLarge
-                        ?.copyWith(fontWeight: FontWeight.w700),
+                    Theme.of(context).textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
@@ -208,41 +211,77 @@ class _HistorySummaryStrip extends StatelessWidget {
   }
 
   Widget _buildProduction(
-    BuildContext context, S s, ColorScheme cs, bool isDark, ShopSummaryModel r,
+    BuildContext context,
+    S s,
+    ColorScheme cs,
+    bool isDark,
+    ShopSummaryModel r,
   ) {
-    return _stripContainer(cs, isDark, Row(
-      children: [
-        _MiniStat(label: s.income, value: fmtMoney(r.prodIncome), color: AppColors.income),
-        _dot(cs),
-        _MiniStat(label: s.expense, value: fmtMoney(r.prodExpense), color: AppColors.error),
-        _dot(cs),
-        _MiniStat(
-          label: s.profit,
-          value: fmtMoney(r.prodProfit),
-          color: r.prodProfit >= 0 ? AppColors.success : AppColors.error,
-        ),
-      ],
-    ));
+    return _stripContainer(
+      cs,
+      isDark,
+      Row(
+        children: [
+          _MiniStat(
+            label: s.income,
+            value: fmtMoney(r.prodIncome),
+            color: AppColors.income,
+          ),
+          _dot(cs),
+          _MiniStat(
+            label: s.expense,
+            value: fmtMoney(r.prodExpense),
+            color: AppColors.error,
+          ),
+          _dot(cs),
+          _MiniStat(
+            label: s.profit,
+            value: fmtMoney(r.prodProfit),
+            color: r.prodProfit >= 0 ? AppColors.success : AppColors.error,
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildReturns(
-    BuildContext context, S s, ColorScheme cs, bool isDark, ShopSummaryModel r,
+    BuildContext context,
+    S s,
+    ColorScheme cs,
+    bool isDark,
+    ShopSummaryModel r,
   ) {
-    return _stripContainer(cs, isDark, Row(
-      children: [
-        Icon(Icons.assignment_return_outlined, size: 16,
-            color: AppColors.error.withValues(alpha: 0.7)),
-        const SizedBox(width: 8),
-        Text(s.historyTotalReturns, style: TextStyle(
-          fontSize: 12, fontWeight: FontWeight.w600,
-          color: cs.onSurface.withValues(alpha: 0.55),
-        )),
-        const Spacer(),
-        Text('${fmtMoney(r.returnsTotal)} ${s.currency}', style: const TextStyle(
-          fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.error,
-        )),
-      ],
-    ));
+    return _stripContainer(
+      cs,
+      isDark,
+      Row(
+        children: [
+          Icon(
+            Icons.assignment_return_outlined,
+            size: 16,
+            color: AppColors.error.withValues(alpha: 0.7),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            s.historyTotalReturns,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: cs.onSurface.withValues(alpha: 0.55),
+            ),
+          ),
+          const Spacer(),
+          Text(
+            '${fmtMoney(r.returnsTotal)} ${s.currency}',
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w800,
+              color: AppColors.error,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _stripContainer(ColorScheme cs, bool isDark, Widget child) {
@@ -257,23 +296,24 @@ class _HistorySummaryStrip extends StatelessWidget {
   }
 
   Widget _dot(ColorScheme cs) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        child: Container(
-          width: 3, height: 3,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: cs.onSurface.withValues(alpha: 0.2),
-          ),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 8),
+    child: Container(
+      width: 3,
+      height: 3,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: cs.onSurface.withValues(alpha: 0.2),
+      ),
+    ),
+  );
 
   Widget _shimmerRow(ColorScheme cs, bool isDark) => Container(
-        height: 48,
-        decoration: BoxDecoration(
-          color: cs.surfaceContainerHighest.withValues(alpha: isDark ? 0.3 : 0.4),
-          borderRadius: BorderRadius.circular(14),
-        ),
-      );
+    height: 48,
+    decoration: BoxDecoration(
+      color: cs.surfaceContainerHighest.withValues(alpha: isDark ? 0.3 : 0.4),
+      borderRadius: BorderRadius.circular(14),
+    ),
+  );
 }
 
 class _MiniStat extends StatelessWidget {

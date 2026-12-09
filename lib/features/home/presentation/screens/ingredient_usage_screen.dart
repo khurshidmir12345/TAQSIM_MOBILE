@@ -9,6 +9,8 @@ import '../../../../core/l10n/translations.dart';
 import '../../../../core/widgets/app_loading.dart';
 import '../../../../core/widgets/error_retry_widget.dart';
 import '../../../auth/domain/providers/auth_provider.dart';
+import '../../../inventory/domain/models/inventory_models.dart';
+import '../../../inventory/domain/providers/inventory_provider.dart';
 import '../../domain/models/ingredient_usage_model.dart';
 import '../../domain/providers/daily_provider.dart';
 
@@ -94,6 +96,17 @@ class _IngredientUsageScreenState extends ConsumerState<IngredientUsageScreen> {
     final cur = (sym != null && sym.isNotEmpty) ? sym : s.currency;
     final dateLabel = DateFormat.yMMMMd(_localeTag(context)).format(_date);
     final isToday = DateUtils.isSameDay(_date, DateTime.now());
+    // Ombor yuritilsa — har xom ashyoning hozirgi qoldig'i ham ko'rinadi.
+    final tracksStock = ref.watch(
+      shopProvider.select((st) => st.selected?.tracksInventory ?? false),
+    );
+    final stock = <String, InventoryItem>{
+      if (tracksStock)
+        for (final i
+            in ref.watch(inventoryProvider).asData?.value.items ??
+                const <InventoryItem>[])
+          i.id: i,
+    };
 
     return Scaffold(
       appBar: AppBar(
@@ -227,6 +240,12 @@ class _IngredientUsageScreenState extends ConsumerState<IngredientUsageScreen> {
                                   ? _expanded.remove(it.ingredientId)
                                   : _expanded.add(it.ingredientId);
                             }),
+                            stockText: stock[it.ingredientId] == null
+                                ? null
+                                : s.inventoryRemaining(
+                                    '${_num(context, stock[it.ingredientId]!.stock)} ${_unit(it.unit)}',
+                                  ),
+                            stockLow: stock[it.ingredientId]?.isLow ?? false,
                             productLine: (p) =>
                                 '${_num(context, p.quantity)} ${_unit(it.unit)}',
                           ),
@@ -364,9 +383,15 @@ class _UsageTile extends StatelessWidget {
     required this.expanded,
     required this.onTap,
     required this.productLine,
+    this.stockText,
+    this.stockLow = false,
   });
 
   final IngredientUsageItem item;
+
+  /// «Qoldiq: 45 kg» — ombor yuritilsa.
+  final String? stockText;
+  final bool stockLow;
   final double share;
   final String quantityText;
   final String costText;
@@ -444,6 +469,25 @@ class _UsageTile extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 10),
+                  if (stockText != null) ...[
+                    Text(
+                      stockText!,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: stockLow
+                            ? AppColors.warning
+                            : cs.onSurface.withValues(alpha: 0.6),
+                      ),
+                    ),
+                    Text(
+                      '  ·  ',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: cs.onSurface.withValues(alpha: 0.35),
+                      ),
+                    ),
+                  ],
                   Text(
                     costText,
                     style: TextStyle(

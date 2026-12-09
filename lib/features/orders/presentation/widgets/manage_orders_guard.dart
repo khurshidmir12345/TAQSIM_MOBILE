@@ -19,11 +19,7 @@ import '../../../auth/domain/providers/auth_provider.dart';
 ///
 /// Shop, ruxsat yoki muddat o‘zgarganda avtomatik qayta chiziladi.
 class ManageOrdersGuard extends ConsumerWidget {
-  const ManageOrdersGuard({
-    super.key,
-    required this.child,
-    this.onDenied,
-  });
+  const ManageOrdersGuard({super.key, required this.child, this.onDenied});
 
   final Widget child;
   final VoidCallback? onDenied;
@@ -31,17 +27,21 @@ class ManageOrdersGuard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = S.of(context);
-    final hasPermission =
-        ref.watch(hasPermissionProvider(ShopPermissions.manageOrders));
+    final hasPermission = ref.watch(
+      hasPermissionProvider(ShopPermissions.manageOrders),
+    );
     final hasFeature = ref.watch(hasFeatureProvider(ShopFeatures.orders));
 
     if (hasPermission && hasFeature) return child;
 
     // Ruxsat yo'qligi kuchliroq sabab: xodimga bo'lim ochilsa ham u
     // baribir kira olmaydi.
-    final title = hasPermission ? s.featureNotEnabledTitle : s.noPermissionTitle;
-    final subtitle =
-        hasPermission ? s.featureNotEnabledDesc : s.noPermissionDesc;
+    final title = hasPermission
+        ? s.featureNotEnabledTitle
+        : s.noPermissionTitle;
+    final subtitle = hasPermission
+        ? s.featureNotEnabledDesc
+        : s.noPermissionDesc;
 
     return PopScope(
       canPop: false,
@@ -60,7 +60,8 @@ class ManageOrdersGuard extends ConsumerWidget {
           title: title,
           subtitle: subtitle,
           actionLabel: s.backToDashboard,
-          onAction: onDenied ??
+          onAction:
+              onDenied ??
               () {
                 if (context.canPop()) {
                   context.pop();

@@ -109,8 +109,10 @@ class ReturnsHistoryTabState extends ConsumerState<ReturnsHistoryTab> {
     final tag = l.countryCode != null && l.countryCode!.isNotEmpty
         ? '${l.languageCode}_${l.countryCode}'
         : l.languageCode;
-    return NumberFormat.decimalPatternDigits(locale: tag, decimalDigits: 2)
-        .format(n);
+    return NumberFormat.decimalPatternDigits(
+      locale: tag,
+      decimalDigits: 2,
+    ).format(n);
   }
 
   String _normDate(String d) =>
@@ -189,9 +191,7 @@ class ReturnsHistoryTabState extends ConsumerState<ReturnsHistoryTab> {
         slivers: [
           SliverPadding(
             padding: EdgeInsets.fromLTRB(pad, AppSpacing.sm, pad, 120),
-            sliver: SliverList(
-              delegate: SliverChildListDelegate(children),
-            ),
+            sliver: SliverList(delegate: SliverChildListDelegate(children)),
           ),
         ],
       ),

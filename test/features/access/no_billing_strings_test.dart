@@ -21,15 +21,31 @@ void main() {
   ///  * "tarif" — turkchada retsept degani ("Tarifler"), billing emas;
   ///  * "обнови" — ruschada "yangilash" (parol va ilova versiyasi).
   const banned = <String>[
-    'obuna', 'подписк', 'subscription', 'subscribe',
+    'obuna',
+    'подписк',
+    'subscription',
+    'subscribe',
     'тариф',
-    'premium', 'премиум',
+    'premium',
+    'премиум',
     'paywall',
-    'hamyon', 'кошелёк', 'wallet',
-    'to‘ldirish', "to'ldirish", 'пополн', 'top up', 'top-up',
-    'sotib oling', 'sotib olish', 'купить', 'purchase', 'buy now',
+    'hamyon',
+    'кошелёк',
+    'wallet',
+    'to‘ldirish',
+    "to'ldirish",
+    'пополн',
+    'top up',
+    'top-up',
+    'sotib oling',
+    'sotib olish',
+    'купить',
+    'purchase',
+    'buy now',
     'upgrade',
-    'sinov muddati', 'пробный период', 'free trial',
+    'sinov muddati',
+    'пробный период',
+    'free trial',
   ];
 
   test('tarjimalarda sotuv/to\'lov haqida matn yo\'q', () {
@@ -40,7 +56,9 @@ void main() {
         final value = entry.value.toLowerCase();
         for (final word in banned) {
           if (value.contains(word)) {
-            offenders.add('${locale.key}/${entry.key}: "$word" → ${entry.value}');
+            offenders.add(
+              '${locale.key}/${entry.key}: "$word" → ${entry.value}',
+            );
           }
         }
       }
@@ -49,7 +67,8 @@ void main() {
     expect(
       offenders,
       isEmpty,
-      reason: 'Ilova ichida sotuv haqida matn bo\'lmasligi kerak. '
+      reason:
+          'Ilova ichida sotuv haqida matn bo\'lmasligi kerak. '
           'Bunday matnlar faqat serverda (Telegram boti) yashaydi.\n'
           '${offenders.join('\n')}',
     );
@@ -57,8 +76,16 @@ void main() {
 
   test('kalit nomlarida ham billing izlari qolmagan', () {
     const bannedKeys = <String>[
-      'paywall', 'subscription', 'wallet', 'topup', 'premium',
-      'plan', 'billing', 'purchase', 'trial', 'receipt',
+      'paywall',
+      'subscription',
+      'wallet',
+      'topup',
+      'premium',
+      'plan',
+      'billing',
+      'purchase',
+      'trial',
+      'receipt',
     ];
 
     final offenders = S.referenceKeys

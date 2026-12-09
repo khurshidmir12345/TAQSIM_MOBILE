@@ -102,21 +102,25 @@ class DailyRepository {
     }
   }
 
+  /// [recipeId] null — retseptsiz chiqim: faqat [items] (mahsulot → soni).
   Future<ProductionModel> createProduction(
     String shopId, {
-    required String recipeId,
+    String? recipeId,
     required String breadCategoryId,
     required String date,
-    required double batchCount,
+    double? batchCount,
+    Map<String, int>? items,
   }) async {
     try {
       final res = await _apiClient.dio.post(
         '${_shopPath(shopId)}/productions',
         data: {
-          'recipe_id': recipeId,
+          'recipe_id': ?recipeId,
           'bread_category_id': breadCategoryId,
           'date': date,
-          'batch_count': batchCount,
+          'batch_count': ?batchCount,
+          // Bir partiyadan bir nechta mahsulot: mahsulot → haqiqiy miqdor.
+          if (items != null) 'items': _itemsPayload(items),
         },
       );
       final data = _body(res)['data'] as Map<String, dynamic>;
@@ -128,9 +132,22 @@ class DailyRepository {
     }
   }
 
-  Future<void> deleteProduction(String shopId, String id) async {
+  List<Map<String, dynamic>> _itemsPayload(Map<String, int> items) => [
+    for (final e in items.entries)
+      {'bread_category_id': e.key, 'quantity': e.value},
+  ];
+
+  /// [wholeBatch] — partiyadagi barcha mahsulot qatorlarini o'chiradi.
+  Future<void> deleteProduction(
+    String shopId,
+    String id, {
+    bool wholeBatch = false,
+  }) async {
     try {
-      await _apiClient.dio.delete('${_shopPath(shopId)}/productions/$id');
+      await _apiClient.dio.delete(
+        '${_shopPath(shopId)}/productions/$id',
+        queryParameters: wholeBatch ? {'whole_batch': 1} : null,
+      );
     } on DioException catch (e) {
       throw ApiException.fromDioException(e);
     }
@@ -139,12 +156,16 @@ class DailyRepository {
   Future<ProductionModel> updateProduction(
     String shopId,
     String productionId, {
-    required double batchCount,
+    double? batchCount,
+    Map<String, int>? items,
   }) async {
     try {
       final res = await _apiClient.dio.put(
         '${_shopPath(shopId)}/productions/$productionId',
-        data: {'batch_count': batchCount},
+        data: {
+          'batch_count': ?batchCount,
+          if (items != null) 'items': _itemsPayload(items),
+        },
       );
       final data = _body(res)['data'] as Map<String, dynamic>;
       return ProductionModel.fromJson(

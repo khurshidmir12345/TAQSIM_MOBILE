@@ -39,11 +39,10 @@ class EmployeeRepository {
     required String password,
   }) async {
     try {
-      await _apiClient.dio.post(_base(shopId), data: {
-        'name': name,
-        'phone': phone,
-        'password': password,
-      });
+      await _apiClient.dio.post(
+        _base(shopId),
+        data: {'name': name, 'phone': phone, 'password': password},
+      );
     } on DioException catch (e) {
       throw ApiException.fromDioException(e);
     }
@@ -55,10 +54,10 @@ class EmployeeRepository {
     required String code,
   }) async {
     try {
-      final res = await _apiClient.dio.post('${_base(shopId)}/confirm', data: {
-        'phone': phone,
-        'code': code,
-      });
+      final res = await _apiClient.dio.post(
+        '${_base(shopId)}/confirm',
+        data: {'phone': phone, 'code': code},
+      );
       final data = _body(res)['data'] as Map<String, dynamic>;
       return EmployeeModel.fromJson(data['employee'] as Map<String, dynamic>);
     } on DioException catch (e) {

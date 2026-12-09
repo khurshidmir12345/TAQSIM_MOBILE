@@ -6,8 +6,8 @@ import '../models/system_link_model.dart';
 /// API dan system_links ni oladi va session davomida keshlab saqlaydi.
 final systemLinksProvider =
     AsyncNotifierProvider<SystemLinksNotifier, List<SystemLinkModel>>(
-  SystemLinksNotifier.new,
-);
+      SystemLinksNotifier.new,
+    );
 
 class SystemLinksNotifier extends AsyncNotifier<List<SystemLinkModel>> {
   @override

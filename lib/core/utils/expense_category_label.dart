@@ -105,7 +105,8 @@ String expenseCategoryLabel(
   final custom = customNames?[key];
   if (custom != null && custom.trim().isNotEmpty) return custom;
 
-  final byLocale = kExpenseCategoryLabels[locale ?? ApiLocaleHolder.code] ??
+  final byLocale =
+      kExpenseCategoryLabels[locale ?? ApiLocaleHolder.code] ??
       kExpenseCategoryLabels['uz']!;
 
   final builtIn = byLocale[key];

@@ -7,9 +7,10 @@ import '../l10n/app_locale.dart';
 /// Returns the BusinessTerminology for the currently selected shop.
 /// Falls back to default if no shop is selected or shop has no business type.
 final terminologyProvider = Provider<BusinessTerminology>((ref) {
-  final shop   = ref.watch(shopProvider).selected;
+  final shop = ref.watch(shopProvider).selected;
   final locale = ref.watch(localeProvider).value ?? AppLocale.uz;
-  return shop?.terminology(locale.code) ?? BusinessTerminology.defaultTerminology;
+  return shop?.terminology(locale.code) ??
+      BusinessTerminology.defaultTerminology;
 });
 
 /// Shorthand: raw material name (e.g. "Un", "Go'sht")

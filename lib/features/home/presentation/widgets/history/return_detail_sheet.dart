@@ -17,10 +17,7 @@ void showReturnDetailSheet(BuildContext context, BreadReturnModel r) {
 }
 
 class _ReturnDetailBody extends StatelessWidget {
-  const _ReturnDetailBody({
-    required this.r,
-    required this.title,
-  });
+  const _ReturnDetailBody({required this.r, required this.title});
 
   final BreadReturnModel r;
   final String title;
@@ -34,12 +31,16 @@ class _ReturnDetailBody extends StatelessWidget {
 
   String _fmtMoney(BuildContext context, double n) {
     final tag = _localeTag(context);
-    return NumberFormat.decimalPatternDigits(locale: tag, decimalDigits: 2)
-        .format(n);
+    return NumberFormat.decimalPatternDigits(
+      locale: tag,
+      decimalDigits: 2,
+    ).format(n);
   }
 
   String _productionValue(S s, BreadReturnProductionSummary p) {
     final b = p.batchCount;
+    // Retseptsiz chiqimda partiya yo'q.
+    if (b <= 0) return '${p.breadProduced} ${s.pcs}';
     final batchStr = b == b.truncateToDouble()
         ? b.toInt().toString()
         : b.toStringAsFixed(2);
@@ -78,17 +79,12 @@ class _ReturnDetailBody extends StatelessWidget {
           ),
           Text(
             title,
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: AppSpacing.md),
-          _row(
-            context,
-            s.returnCategoryLabel,
-            name,
-            cs,
-          ),
+          _row(context, s.returnCategoryLabel, name, cs),
           if (r.productionSummary != null)
             _row(
               context,
@@ -96,12 +92,7 @@ class _ReturnDetailBody extends StatelessWidget {
               _productionValue(s, r.productionSummary!),
               cs,
             ),
-          _row(
-            context,
-            s.returnQuantityTitle,
-            '${r.quantity} ${s.pcs}',
-            cs,
-          ),
+          _row(context, s.returnQuantityTitle, '${r.quantity} ${s.pcs}', cs),
           _row(
             context,
             s.returnPriceLabel,
@@ -122,8 +113,8 @@ class _ReturnDetailBody extends StatelessWidget {
             Text(
               DateFormat.yMMMd(_localeTag(context)).format(dt),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: cs.onSurface.withValues(alpha: 0.45),
-                  ),
+                color: cs.onSurface.withValues(alpha: 0.45),
+              ),
             ),
           ],
           const SizedBox(height: AppSpacing.md),
@@ -153,9 +144,9 @@ class _ReturnDetailBody extends StatelessWidget {
             child: Text(
               label,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: cs.onSurface.withValues(alpha: 0.55),
-                    fontWeight: FontWeight.w600,
-                  ),
+                color: cs.onSurface.withValues(alpha: 0.55),
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           Expanded(
@@ -164,9 +155,9 @@ class _ReturnDetailBody extends StatelessWidget {
               value,
               textAlign: TextAlign.right,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontWeight: emphasize ? FontWeight.w800 : FontWeight.w700,
-                    color: emphasize ? AppColors.error : cs.onSurface,
-                  ),
+                fontWeight: emphasize ? FontWeight.w800 : FontWeight.w700,
+                color: emphasize ? AppColors.error : cs.onSurface,
+              ),
             ),
           ),
         ],

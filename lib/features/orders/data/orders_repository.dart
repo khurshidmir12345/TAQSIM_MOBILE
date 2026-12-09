@@ -95,9 +95,7 @@ class CustomerRepository {
 
   Future<CustomerModel> getCustomer(String shopId, String customerId) async {
     try {
-      final res = await _dio.get(
-        '${_shopPath(shopId)}/customers/$customerId',
-      );
+      final res = await _dio.get('${_shopPath(shopId)}/customers/$customerId');
       final data = _body(res)['data'] as Map<String, dynamic>;
       return CustomerModel.fromJson(data['customer'] as Map<String, dynamic>);
     } on DioException catch (e) {
@@ -137,11 +135,7 @@ class CustomerRepository {
     try {
       final res = await _dio.put(
         '${_shopPath(shopId)}/customers/$customerId',
-        data: {
-          'name': name,
-          'phone': phone,
-          if (note != null) 'note': note,
-        },
+        data: {'name': name, 'phone': phone, if (note != null) 'note': note},
       );
       final data = _body(res)['data'] as Map<String, dynamic>;
       return CustomerModel.fromJson(data['customer'] as Map<String, dynamic>);
@@ -152,9 +146,7 @@ class CustomerRepository {
 
   Future<void> deleteCustomer(String shopId, String customerId) async {
     try {
-      await _dio.delete(
-        '${_shopPath(shopId)}/customers/$customerId',
-      );
+      await _dio.delete('${_shopPath(shopId)}/customers/$customerId');
     } on DioException catch (e) {
       throw ApiException.fromDioException(e);
     }
@@ -217,9 +209,7 @@ class OrderRepository {
       final list = root['data'] as List<dynamic>;
       final meta = root['meta'] as Map<String, dynamic>;
       final items = list
-          .map(
-            (e) => CustomerOrderModel.fromJson(e as Map<String, dynamic>),
-          )
+          .map((e) => CustomerOrderModel.fromJson(e as Map<String, dynamic>))
           .toList();
       return PaginatedResult<CustomerOrderModel>(
         items: items,
@@ -350,9 +340,7 @@ class OrderRepository {
 
   Future<void> deleteOrder(String shopId, String orderId) async {
     try {
-      await _dio.delete(
-        '${_shopPath(shopId)}/customer-orders/$orderId',
-      );
+      await _dio.delete('${_shopPath(shopId)}/customer-orders/$orderId');
     } on DioException catch (e) {
       throw ApiException.fromDioException(e);
     }

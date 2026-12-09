@@ -193,23 +193,28 @@ class SetupRepository {
     }
   }
 
+  /// [kind] `mix` — aralash partiya: [breadCategoryId] yo'q, mahsulotlar [outputs] da.
   Future<RecipeModel> createRecipe(
     String shopId, {
-    required String breadCategoryId,
+    String? breadCategoryId,
+    String kind = RecipeModel.kindSingle,
     required String measurementUnitId,
     required String name,
     required int outputQuantity,
     required List<Map<String, dynamic>> ingredients,
+    List<Map<String, dynamic>>? outputs,
   }) async {
     try {
       final res = await _apiClient.dio.post(
         '${_shopPath(shopId)}/recipes',
         data: {
-          'bread_category_id': breadCategoryId,
+          if (kind != RecipeModel.kindSingle) 'kind': kind,
+          'bread_category_id': ?breadCategoryId,
           'measurement_unit_id': measurementUnitId,
           'name': name,
           'output_quantity': outputQuantity,
           'ingredients': ingredients,
+          'outputs': ?outputs,
         },
       );
       final data = _body(res)['data'] as Map<String, dynamic>;
@@ -226,11 +231,23 @@ class SetupRepository {
     String id, {
     required int outputQuantity,
     required List<Map<String, dynamic>> ingredients,
+    List<Map<String, dynamic>>? outputs,
+    String? name,
+    String? measurementUnitId,
   }) async {
     try {
       final res = await _apiClient.dio.put(
         '${_shopPath(shopId)}/recipes/$id',
-        data: {'output_quantity': outputQuantity, 'ingredients': ingredients},
+        data: {
+          // `outputs` bo'lsa backend output_quantity ni o'zi hisoblaydi.
+          if (outputs != null)
+            'outputs': outputs
+          else
+            'output_quantity': outputQuantity,
+          'name': ?name,
+          'measurement_unit_id': ?measurementUnitId,
+          'ingredients': ingredients,
+        },
       );
       final data = _body(res)['data'] as Map<String, dynamic>;
       return RecipeModel.fromJson(data['recipe'] as Map<String, dynamic>);
@@ -242,6 +259,36 @@ class SetupRepository {
   Future<void> deleteRecipe(String shopId, String id) async {
     try {
       await _apiClient.dio.delete('${_shopPath(shopId)}/recipes/$id');
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  // ─── Rasmlar ──────────────────────────────────────────────────────────
+
+  /// `kind` — `bread-categories` yoki `ingredients`.
+  Future<void> uploadImage(
+    String shopId,
+    String kind,
+    String id,
+    String filePath,
+  ) async {
+    try {
+      final form = FormData.fromMap({
+        'image': await MultipartFile.fromFile(filePath),
+      });
+      await _apiClient.dio.post(
+        '${_shopPath(shopId)}/$kind/$id/image',
+        data: form,
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<void> deleteImage(String shopId, String kind, String id) async {
+    try {
+      await _apiClient.dio.delete('${_shopPath(shopId)}/$kind/$id/image');
     } on DioException catch (e) {
       throw ApiException.fromDioException(e);
     }

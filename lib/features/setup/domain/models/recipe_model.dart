@@ -31,13 +31,46 @@ class RecipeIngredientModel {
   }
 }
 
+/// Retseptning 1 partiyasidan chiqadigan mahsulot (odatiy miqdor).
+class RecipeOutputModel {
+  final String breadCategoryId;
+  final BreadCategoryModel? breadCategory;
+  final int quantity;
+
+  const RecipeOutputModel({
+    required this.breadCategoryId,
+    this.breadCategory,
+    required this.quantity,
+  });
+
+  factory RecipeOutputModel.fromJson(Map<String, dynamic> json) {
+    final bc = json['bread_category'] as Map<String, dynamic>?;
+    return RecipeOutputModel(
+      breadCategoryId: json['bread_category_id'] as String,
+      breadCategory: bc != null ? BreadCategoryModel.fromJson(bc) : null,
+      quantity: jsonInt(json['quantity']),
+    );
+  }
+}
+
 class RecipeModel {
+  static const kindSingle = 'single';
+  static const kindMix = 'mix';
+
   final String id;
   final String shopId;
+
+  /// `single` — bitta mahsulot retsepti; `mix` — aralash partiya (o'z xom
+  /// ashyosi, bir partiyadan bir nechta mahsulot).
+  final String kind;
   final String name;
   final BreadCategoryModel? breadCategory;
   final MeasurementUnitModel? measurementUnit;
   final int outputQuantity;
+
+  /// Bir partiyadan chiqadigan mahsulotlar. Eski backend javobida bo'lmasa —
+  /// [effectiveOutputs] asosiy mahsulotdan yasaydi.
+  final List<RecipeOutputModel> outputs;
   final bool isActive;
   final List<RecipeIngredientModel> ingredients;
   final String? totalCost;
@@ -48,10 +81,12 @@ class RecipeModel {
   const RecipeModel({
     required this.id,
     required this.shopId,
+    this.kind = kindSingle,
     required this.name,
     this.breadCategory,
     this.measurementUnit,
     required this.outputQuantity,
+    this.outputs = const [],
     this.isActive = true,
     this.ingredients = const [],
     this.totalCost,
@@ -60,7 +95,37 @@ class RecipeModel {
     this.createdAt,
   });
 
-  String get productDisplayName => breadCategory?.name ?? name;
+  List<RecipeOutputModel> get effectiveOutputs {
+    if (outputs.isNotEmpty) return outputs;
+    final bc = breadCategory;
+    if (bc == null) return const [];
+    return [
+      RecipeOutputModel(
+        breadCategoryId: bc.id,
+        breadCategory: bc,
+        quantity: outputQuantity,
+      ),
+    ];
+  }
+
+  bool get isMix => kind == kindMix;
+
+  /// Bir partiyadan bir nechta mahsulot chiqadimi.
+  bool get isMulti => isMix || outputs.length > 1;
+
+  /// Mahsulot retseptida — mahsulot nomi; aralash partiyada — o'z nomi.
+  String get productDisplayName {
+    if (isMix && name.trim().isNotEmpty) return name;
+    return breadCategory?.name ?? name;
+  }
+
+  /// «Katta non 100 · Kichik non 120».
+  String get outputsLine => effectiveOutputs
+      .map((o) => '${o.breadCategory?.name ?? ''} ${o.quantity}')
+      .join(' · ');
+
+  bool producesCategory(String categoryId) =>
+      effectiveOutputs.any((o) => o.breadCategoryId == categoryId);
 
   factory RecipeModel.fromJson(Map<String, dynamic> json) {
     final bcJson = json['bread_category'] as Map<String, dynamic>?;
@@ -69,6 +134,7 @@ class RecipeModel {
     return RecipeModel(
       id: json['id'] as String,
       shopId: json['shop_id'] as String,
+      kind: json['kind'] as String? ?? kindSingle,
       name: json['name'] as String,
       breadCategory: bcJson != null
           ? BreadCategoryModel.fromJson(bcJson)
@@ -77,6 +143,13 @@ class RecipeModel {
           ? MeasurementUnitModel.fromJson(muJson)
           : null,
       outputQuantity: jsonInt(json['output_quantity']),
+      outputs:
+          (json['outputs'] as List?)
+              ?.map(
+                (e) => RecipeOutputModel.fromJson(e as Map<String, dynamic>),
+              )
+              .toList() ??
+          const [],
       isActive: json['is_active'] as bool? ?? true,
       ingredients:
           (json['ingredients'] as List?)

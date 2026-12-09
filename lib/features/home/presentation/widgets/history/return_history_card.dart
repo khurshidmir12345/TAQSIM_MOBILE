@@ -7,11 +7,7 @@ import '../../../domain/models/bread_return_model.dart';
 import 'return_detail_sheet.dart';
 
 class ReturnHistoryCard extends StatelessWidget {
-  const ReturnHistoryCard({
-    super.key,
-    required this.r,
-    required this.fmtMoney,
-  });
+  const ReturnHistoryCard({super.key, required this.r, required this.fmtMoney});
 
   final BreadReturnModel r;
   final String Function(double) fmtMoney;
@@ -67,17 +63,17 @@ class ReturnHistoryCard extends StatelessWidget {
                       Text(
                         name,
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: cs.onSurface,
-                            ),
+                          fontWeight: FontWeight.w800,
+                          color: cs.onSurface,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         '${r.quantity} ${s.pcs} · ${fmtMoney(r.pricePerUnit)} ${s.currency}',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: cs.onSurface.withValues(alpha: 0.55),
-                              fontWeight: FontWeight.w600,
-                            ),
+                          color: cs.onSurface.withValues(alpha: 0.55),
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ],
                   ),
@@ -85,9 +81,9 @@ class ReturnHistoryCard extends StatelessWidget {
                 Text(
                   '${fmtMoney(r.totalAmount)} ${s.currency}',
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.error,
-                      ),
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.error,
+                  ),
                 ),
               ],
             ),

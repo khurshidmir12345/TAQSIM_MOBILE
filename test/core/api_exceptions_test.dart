@@ -23,52 +23,60 @@ void main() {
 
   group('ApiException.fromDioException — 422', () {
     test('maydon xatosi umumiy xabardan ustun turadi', () {
-      final e = ApiException.fromDioException(badResponse(const {
-        'success': false,
-        'message': 'Ma\'lumotlar noto\'g\'ri',
-        'errors': {
-          'code': ['Tasdiqlash kodi noto\'g\'ri yoki muddati o\'tgan.'],
-        },
-      }));
+      final e = ApiException.fromDioException(
+        badResponse(const {
+          'success': false,
+          'message': 'Ma\'lumotlar noto\'g\'ri',
+          'errors': {
+            'code': ['Tasdiqlash kodi noto\'g\'ri yoki muddati o\'tgan.'],
+          },
+        }),
+      );
 
       expect(e.message, 'Tasdiqlash kodi noto\'g\'ri yoki muddati o\'tgan.');
       expect(e.statusCode, 422);
     });
 
     test('bir nechta maydon bo\'lsa birinchisi olinadi', () {
-      final e = ApiException.fromDioException(badResponse(const {
-        'message': 'Umumiy',
-        'errors': {
-          'password': ['Parol juda qisqa.'],
-          'code': ['Kod xato.'],
-        },
-      }));
+      final e = ApiException.fromDioException(
+        badResponse(const {
+          'message': 'Umumiy',
+          'errors': {
+            'password': ['Parol juda qisqa.'],
+            'code': ['Kod xato.'],
+          },
+        }),
+      );
 
       expect(e.message, 'Parol juda qisqa.');
     });
 
     test('errors bo\'lmasa umumiy xabar ko\'rsatiladi', () {
-      final e = ApiException.fromDioException(badResponse(const {
-        'message': 'Hisob bloklangan',
-      }));
+      final e = ApiException.fromDioException(
+        badResponse(const {'message': 'Hisob bloklangan'}),
+      );
 
       expect(e.message, 'Hisob bloklangan');
     });
 
     test('errors bo\'sh bo\'lsa umumiy xabarga qaytadi', () {
-      final e = ApiException.fromDioException(badResponse(const {
-        'message': 'Umumiy xabar',
-        'errors': <String, dynamic>{},
-      }));
+      final e = ApiException.fromDioException(
+        badResponse(const {
+          'message': 'Umumiy xabar',
+          'errors': <String, dynamic>{},
+        }),
+      );
 
       expect(e.message, 'Umumiy xabar');
     });
 
     test('errors ichidagi bo\'sh ro\'yxat e\'tiborsiz qoldiriladi', () {
-      final e = ApiException.fromDioException(badResponse(const {
-        'message': 'Umumiy xabar',
-        'errors': {'code': <String>[]},
-      }));
+      final e = ApiException.fromDioException(
+        badResponse(const {
+          'message': 'Umumiy xabar',
+          'errors': {'code': <String>[]},
+        }),
+      );
 
       expect(e.message, 'Umumiy xabar');
     });
@@ -80,10 +88,12 @@ void main() {
     });
 
     test('biznes kodi saqlanib qoladi', () {
-      final e = ApiException.fromDioException(badResponse(const {
-        'message': 'Bloklangan',
-        'code': 'account_blocked',
-      }, status: 403));
+      final e = ApiException.fromDioException(
+        badResponse(const {
+          'message': 'Bloklangan',
+          'code': 'account_blocked',
+        }, status: 403),
+      );
 
       expect(e.code, 'account_blocked');
       expect(e.isAccountBlocked, isTrue);

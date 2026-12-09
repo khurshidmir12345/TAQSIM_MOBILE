@@ -9,6 +9,7 @@ import '../../../../core/l10n/app_locale.dart';
 import '../../../../core/l10n/translations.dart';
 import '../../../../core/utils/decimal_input.dart';
 import '../../../../core/widgets/app_loading.dart';
+import '../../../../core/widgets/image_pick_box.dart';
 import '../../../auth/domain/models/currency_model.dart';
 import '../../../auth/domain/models/measurement_unit_model.dart';
 import '../../../auth/domain/providers/auth_provider.dart';
@@ -181,18 +182,9 @@ class _BreadCategoriesScreenState extends ConsumerState<BreadCategoriesScreen> {
                             ),
                             child: Row(
                               children: [
-                                Container(
-                                  width: 44,
-                                  height: 44,
-                                  decoration: BoxDecoration(
-                                    color: cs.primary.withValues(alpha: 0.12),
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: Icon(
-                                    Icons.category_rounded,
-                                    color: cs.primary,
-                                    size: 24,
-                                  ),
+                                NetThumb(
+                                  imageUrl: cat.imageUrl,
+                                  icon: Icons.category_rounded,
                                 ),
                                 const SizedBox(width: 14),
                                 Expanded(
@@ -413,6 +405,8 @@ class _CategoryFormBody extends ConsumerStatefulWidget {
 class _CategoryFormBodyState extends ConsumerState<_CategoryFormBody> {
   late String _selectedCurrencyId;
   late String _selectedMeasurementUnitId;
+  String? _pickedImage;
+  bool _removeImage = false;
 
   @override
   void initState() {
@@ -487,6 +481,7 @@ class _CategoryFormBodyState extends ConsumerState<_CategoryFormBody> {
                 sellingPrice: price,
                 currencyId: _selectedCurrencyId,
                 measurementUnitId: _selectedMeasurementUnitId,
+                imagePath: _pickedImage,
               )
         : await ref
               .read(breadCategoryProvider.notifier)
@@ -496,6 +491,8 @@ class _CategoryFormBodyState extends ConsumerState<_CategoryFormBody> {
                 sellingPrice: price,
                 currencyId: _selectedCurrencyId,
                 measurementUnitId: _selectedMeasurementUnitId,
+                imagePath: _pickedImage,
+                removeImage: _removeImage,
               );
 
     if (!mounted) return;
@@ -582,15 +579,37 @@ class _CategoryFormBodyState extends ConsumerState<_CategoryFormBody> {
               sheetHorizontal,
               0,
             ),
-            child: TextField(
-              controller: widget.nameCtl,
-              decoration: _fieldDeco(
-                cs,
-                s.productCategoriesNameLabel,
-                s.productCategoriesNameHint,
-              ),
-              textCapitalization: TextCapitalization.sentences,
-              autofocus: editing == null,
+            child: Row(
+              children: [
+                ImagePickBox(
+                  imageUrl: editing?.imageUrl,
+                  pickedPath: _pickedImage,
+                  removed: _removeImage,
+                  icon: Icons.category_rounded,
+                  size: 56,
+                  onPicked: (p) => setState(() {
+                    _pickedImage = p;
+                    _removeImage = false;
+                  }),
+                  onRemove: () => setState(() {
+                    _pickedImage = null;
+                    _removeImage = true;
+                  }),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: TextField(
+                    controller: widget.nameCtl,
+                    decoration: _fieldDeco(
+                      cs,
+                      s.productCategoriesNameLabel,
+                      s.productCategoriesNameHint,
+                    ),
+                    textCapitalization: TextCapitalization.sentences,
+                    autofocus: editing == null,
+                  ),
+                ),
+              ],
             ),
           ),
           Padding(

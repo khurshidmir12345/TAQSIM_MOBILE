@@ -30,8 +30,9 @@ void main() {
 
   Finder hiddenField() => find.byType(TextField);
 
-  testWidgets('to\'liq kod bir zarbda tushsa hammasi qabul qilinadi',
-      (tester) async {
+  testWidgets('to\'liq kod bir zarbda tushsa hammasi qabul qilinadi', (
+    tester,
+  ) async {
     String? completed;
 
     await pump(tester, onCompleted: (c) => completed = c);
@@ -112,8 +113,9 @@ void main() {
     expect(completed, '987654');
   });
 
-  testWidgets('avtomatik to\'ldirish uchun oneTimeCode belgisi bor',
-      (tester) async {
+  testWidgets('avtomatik to\'ldirish uchun oneTimeCode belgisi bor', (
+    tester,
+  ) async {
     await pump(tester, onCompleted: (_) {});
 
     final field = tester.widget<TextField>(hiddenField());

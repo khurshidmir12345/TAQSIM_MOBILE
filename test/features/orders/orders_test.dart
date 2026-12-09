@@ -33,14 +33,14 @@ void main() {
       expect(toLocalDateTimeString(dt), '2026-07-01T14:47');
     });
 
-    test('formatDateOnlyLocale avoids timezone shift for date-only API value', () {
-      final formatted = formatDateOnlyLocale(
-        '2026-07-15',
-        localeTag: 'en',
-      );
-      expect(formatted, contains('15'));
-      expect(formatted, contains('2026'));
-    });
+    test(
+      'formatDateOnlyLocale avoids timezone shift for date-only API value',
+      () {
+        final formatted = formatDateOnlyLocale('2026-07-15', localeTag: 'en');
+        expect(formatted, contains('15'));
+        expect(formatted, contains('2026'));
+      },
+    );
 
     test('formatDateTimeLocale formats with locale tag', () {
       final formatted = formatDateTimeLocale(

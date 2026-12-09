@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -13,6 +12,7 @@ import '../../domain/providers/setup_provider.dart';
 import '../widgets/ingredient_form_sheet.dart';
 import '../widgets/recipe_card.dart';
 import '../widgets/recipe_ingredient_widgets.dart';
+import '../widgets/recipe_outputs_editor.dart';
 
 /// Mavjud hisoblashni tahrirlash: xom ashyo qo'shish/olib tashlash, miqdor va
 /// chiqimni o'zgartirish. Tannarx jonli ko'rsatiladi, saqlangach backend
@@ -27,9 +27,22 @@ class RecipeEditScreen extends ConsumerStatefulWidget {
 }
 
 class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> {
-  late final TextEditingController _outputCtl = TextEditingController(
-    text: '${widget.recipe.outputQuantity}',
-  );
+  /// Mahsulotsiz eski retseptda ham chiqim maydoni bo'lsin — bo'sh id bilan.
+  late final List<RecipeOutputEntry> _outputs =
+      widget.recipe.effectiveOutputs.isEmpty
+      ? [
+          RecipeOutputEntry(
+            categoryId: '',
+            quantity: '${widget.recipe.outputQuantity}',
+          ),
+        ]
+      : [
+          for (final o in widget.recipe.effectiveOutputs)
+            RecipeOutputEntry(
+              categoryId: o.breadCategoryId,
+              quantity: '${o.quantity}',
+            ),
+        ];
   final List<RecipeIngredientEntry> _entries = [];
   bool _isSaving = false;
 
@@ -47,12 +60,17 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> {
         ),
       );
     }
-    Future.microtask(() => ref.read(ingredientProvider.notifier).load());
+    Future.microtask(() {
+      ref.read(ingredientProvider.notifier).load();
+      ref.read(breadCategoryProvider.notifier).load();
+    });
   }
 
   @override
   void dispose() {
-    _outputCtl.dispose();
+    for (final o in _outputs) {
+      o.dispose();
+    }
     for (final e in _entries) {
       e.quantityController.dispose();
       e.focusNode.dispose();
@@ -124,13 +142,22 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> {
       if (ing == null) continue;
       total += _qty(e) * (double.tryParse(ing.pricePerUnit) ?? 0);
     }
-    final out = int.tryParse(_outputCtl.text.trim()) ?? 0;
+    final out = _outputTotal;
     return (total, out > 0 ? total / out : 0);
   }
 
+  int get _outputTotal => _outputs.fold(0, (a, o) => a + o.quantity);
+
   Future<void> _save() async {
     final s = S.of(context);
-    final output = int.tryParse(_outputCtl.text.trim()) ?? 0;
+    for (final o in _outputs) {
+      if (o.quantity <= 0) {
+        _showSnack(s.recipeValidationOutput);
+        o.focusNode.requestFocus();
+        return;
+      }
+    }
+    final output = _outputTotal;
     if (output <= 0) {
       _showSnack(s.recipeValidationOutput);
       return;
@@ -261,59 +288,19 @@ class _RecipeEditScreenState extends ConsumerState<RecipeEditScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _outputCtl,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                        ],
-                        textInputAction: TextInputAction.done,
-                        onChanged: (_) => setState(() {}),
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                          color: cs.onSurface,
-                        ),
-                        decoration: InputDecoration(
-                          isDense: true,
-                          labelText: unit.isNotEmpty
-                              ? s.recipeOutputLabelDynamic(unit)
-                              : s.recipeOutputLabel,
-                          suffixText: s.pcs,
-                          filled: true,
-                          fillColor: cs.surfaceContainerHighest.withValues(
-                            alpha: 0.4,
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 12,
-                          ),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(
-                              color: cs.outline.withValues(alpha: 0.2),
-                            ),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(
-                              color: cs.outline.withValues(alpha: 0.2),
-                            ),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(
-                              color: AppColors.primary,
-                              width: 1.6,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                RecipeOutputsEditor(
+                  entries: _outputs,
+                  categories: ref.watch(breadCategoryProvider).items,
+                  takenCategoryIds: const {},
+                  label: unit.isNotEmpty
+                      ? s.recipeOutputLabelDynamic(unit)
+                      : s.recipeOutputLabel,
+                  canAdd: false,
+                  fallbackName: widget.recipe.productDisplayName,
+                  onChanged: () => setState(() {}),
+                  onAdd: (_) {},
+                  onRemove: (_) {},
+                  onSubmitted: () => FocusScope.of(context).unfocus(),
                 ),
                 const SizedBox(height: 10),
                 _PreviewCard(

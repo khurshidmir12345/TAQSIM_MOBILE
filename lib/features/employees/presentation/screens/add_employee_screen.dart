@@ -31,7 +31,8 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
   bool _obscure = true;
   String _code = '';
 
-  String get _fullPhone => _uz.dialCode + _phoneController.text.replaceAll(RegExp(r'\D'), '');
+  String get _fullPhone =>
+      _uz.dialCode + _phoneController.text.replaceAll(RegExp(r'\D'), '');
 
   @override
   void dispose() {
@@ -45,11 +46,13 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: error ? AppColors.error : null,
-        content: Text(message),
-      ));
+      ..showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: error ? AppColors.error : null,
+          content: Text(message),
+        ),
+      );
   }
 
   Future<void> _submitForm() async {
@@ -58,7 +61,9 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
 
     setState(() => _loading = true);
     try {
-      await ref.read(employeesProvider.notifier).startInvite(
+      await ref
+          .read(employeesProvider.notifier)
+          .startInvite(
             name: _nameController.text.trim(),
             phone: _fullPhone,
             password: _passwordController.text,
@@ -77,7 +82,9 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
     FocusScope.of(context).unfocus();
     setState(() => _loading = true);
     try {
-      await ref.read(employeesProvider.notifier).confirm(phone: _fullPhone, code: _code);
+      await ref
+          .read(employeesProvider.notifier)
+          .confirm(phone: _fullPhone, code: _code);
       if (!mounted) return;
       _snack(S.of(context).employeeCreatedMsg);
       Navigator.of(context).pop(true);
@@ -98,13 +105,13 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
     final s = S.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(_step == _Step.form ? s.addEmployee : s.employeeConfirmTitle,
-            style: const TextStyle(fontWeight: FontWeight.w700)),
+        title: Text(
+          _step == _Step.form ? s.addEmployee : s.employeeConfirmTitle,
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
         centerTitle: true,
       ),
-      body: SafeArea(
-        child: _step == _Step.form ? _buildForm(s) : _buildOtp(s),
-      ),
+      body: SafeArea(child: _step == _Step.form ? _buildForm(s) : _buildOtp(s)),
     );
   }
 
@@ -121,21 +128,23 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
               controller: _nameController,
               textInputAction: TextInputAction.next,
               prefixIcon: const Icon(Icons.person_outline_rounded),
-              validator: (v) => (v == null || v.trim().isEmpty) ? s.enterName : null,
+              validator: (v) =>
+                  (v == null || v.trim().isEmpty) ? s.enterName : null,
             ),
             const SizedBox(height: AppSpacing.md),
-            Text(s.employeePhoneLabel,
-                style: Theme.of(context)
-                    .textTheme
-                    .bodyMedium
-                    ?.copyWith(fontWeight: FontWeight.w600)),
+            Text(
+              s.employeePhoneLabel,
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+            ),
             const SizedBox(height: AppSpacing.sm),
             CountryPhoneInput(
               phoneController: _phoneController,
               validator: (v) =>
                   (v == null || v.replaceAll(RegExp(r'\D'), '').length < 9)
-                      ? s.enterPhone
-                      : null,
+                  ? s.enterPhone
+                  : null,
             ),
             const SizedBox(height: AppSpacing.md),
             AppTextField(
@@ -144,12 +153,15 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
               obscureText: _obscure,
               prefixIcon: const Icon(Icons.lock_outline_rounded),
               suffixIcon: IconButton(
-                icon: Icon(_obscure
-                    ? Icons.visibility_outlined
-                    : Icons.visibility_off_outlined),
+                icon: Icon(
+                  _obscure
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
+                ),
                 onPressed: () => setState(() => _obscure = !_obscure),
               ),
-              validator: (v) => (v == null || v.length < 8) ? s.enterPassword : null,
+              validator: (v) =>
+                  (v == null || v.length < 8) ? s.enterPassword : null,
             ),
             const SizedBox(height: AppSpacing.xl),
             AppButton(
@@ -204,7 +216,9 @@ class _AddEmployeeScreenState extends ConsumerState<AddEmployeeScreen> {
           AppButton(
             label: s.cancel,
             variant: AppButtonVariant.text,
-            onPressed: _loading ? null : () => setState(() => _step = _Step.form),
+            onPressed: _loading
+                ? null
+                : () => setState(() => _step = _Step.form),
           ),
         ],
       ),

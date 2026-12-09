@@ -8,16 +8,19 @@ import '../../../../core/widgets/time_badge.dart';
 import '../../domain/models/production_model.dart';
 
 /// Asosiy sahifa va tarix — bir xil mahsulot chiqimi kartasi.
+///
+/// Bitta partiya = bitta karta, partiyadan bir nechta mahsulot chiqqan
+/// bo'lsa ham (ularning qatorlari [ProductionBatch] da yig'iladi).
 class ProductionSummaryCard extends StatelessWidget {
   const ProductionSummaryCard({
     super.key,
-    required this.production,
+    required this.batch,
     required this.fmt,
     required this.productUnit,
     required this.batchCountSuffix,
   });
 
-  final ProductionModel production;
+  final ProductionBatch batch;
   final String Function(dynamic) fmt;
   final String productUnit;
   final String batchCountSuffix;
@@ -26,26 +29,30 @@ class ProductionSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final s = S.of(context);
-    final name = production.breadCategory?.name ?? s.unknown;
-    final breadCount = production.breadProduced.toDouble();
-    final cost = production.ingredientCost;
-    final batch = production.batchCount;
-    final netIncome = production.netRevenue;
-    final profit = production.netProfit;
+    final name = batch.name(s.unknown);
+    final cost = batch.ingredientCost;
+    final netIncome = batch.netRevenue;
+    final profit = batch.netProfit;
     final isProfit = profit >= 0;
-    final incomeStatColor =
-        netIncome < 0 ? AppColors.error : AppColors.income;
-    final rq = production.returnsQuantityAllocated.toDouble();
-    final ra = production.returnsAmount.toDouble();
+    final incomeStatColor = netIncome < 0 ? AppColors.error : AppColors.income;
+    final rq = batch.returnsQuantity.toDouble();
+    final ra = batch.returnsAmount;
     final hasReturns = rq > 0 || ra > 0;
-    final timeStr = formatTimeHm(production.createdAt);
+    final timeStr = formatTimeHm(batch.createdAt);
+    final qtyLine = batch.isMulti
+        ? batch.rows
+              .map(
+                (p) => '${p.breadCategory?.name ?? ''} ${fmt(p.breadProduced)}',
+              )
+              .join(' · ')
+        : '${fmt(batch.produced)} $productUnit';
 
     return Material(
       color: Colors.transparent,
       borderRadius: BorderRadius.circular(18),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => context.push('/production-detail', extra: production),
+        onTap: () => context.push('/production-detail', extra: batch),
         child: Container(
           decoration: BoxDecoration(
             color: cs.surface,
@@ -73,7 +80,9 @@ class ProductionSummaryCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Icon(
-                        Icons.local_fire_department_outlined,
+                        batch.isMulti
+                            ? Icons.dashboard_customize_outlined
+                            : Icons.local_fire_department_outlined,
                         color: cs.primary,
                         size: 22,
                       ),
@@ -106,7 +115,11 @@ class ProductionSummaryCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '${fmt(breadCount)} $productUnit  ·  ${fmt(batch)} $batchCountSuffix',
+                            batch.isDirect
+                                ? qtyLine
+                                : '$qtyLine  ·  ${fmt(batch.batchCount)} $batchCountSuffix',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: cs.onSurface.withValues(alpha: 0.45),
                               fontSize: 12,
@@ -134,8 +147,9 @@ class ProductionSummaryCard extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
                 decoration: BoxDecoration(
                   color: cs.onSurface.withValues(alpha: 0.03),
-                  borderRadius:
-                      const BorderRadius.vertical(bottom: Radius.circular(18)),
+                  borderRadius: const BorderRadius.vertical(
+                    bottom: Radius.circular(18),
+                  ),
                 ),
                 child: Row(
                   children: [
@@ -204,11 +218,10 @@ class _ReturnsInfo extends StatelessWidget {
     final hasAmount = amount > 0;
 
     final chipBg = AppColors.warning.withValues(alpha: isDark ? 0.16 : 0.10);
-    final chipBorder =
-        AppColors.warning.withValues(alpha: isDark ? 0.28 : 0.20);
-    final chipFg = isDark
-        ? const Color(0xFFFFB74D)
-        : const Color(0xFFE65100);
+    final chipBorder = AppColors.warning.withValues(
+      alpha: isDark ? 0.28 : 0.20,
+    );
+    final chipFg = isDark ? const Color(0xFFFFB74D) : const Color(0xFFE65100);
 
     final String chipValue = hasQty
         ? '${fmt(qty)} $productUnit'
@@ -240,11 +253,7 @@ class _ReturnsInfo extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    Icons.undo_rounded,
-                    size: 12,
-                    color: chipFg,
-                  ),
+                  Icon(Icons.undo_rounded, size: 12, color: chipFg),
                   const SizedBox(width: 4),
                   Text(
                     chipValue,
@@ -285,11 +294,11 @@ class _Sep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: 1,
-        height: 32,
-        margin: const EdgeInsets.symmetric(horizontal: 6),
-        color: cs.onSurface.withValues(alpha: 0.08),
-      );
+    width: 1,
+    height: 32,
+    margin: const EdgeInsets.symmetric(horizontal: 6),
+    color: cs.onSurface.withValues(alpha: 0.08),
+  );
 }
 
 class _MiniStat extends StatelessWidget {

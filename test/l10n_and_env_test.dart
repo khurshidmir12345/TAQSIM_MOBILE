@@ -33,7 +33,7 @@ void main() {
       // Kalit qo'shilganda yangilanadi. Asosiy kafolat quyida — barcha
       // tillarda kalit to'plami bir xil bo'lishi; bu son esa tasodifan
       // kalit o'chib ketishini ushlaydi.
-      expect(reference.length, 901);
+      expect(reference.length, 1083);
 
       for (final entry in maps.entries) {
         expect(
@@ -150,7 +150,7 @@ void main() {
         AppConstants.defaultToDev,
         reason: AppConstants.defaultToDev
             ? 'defaultToDev=true — release dev deb belgilanishi va DEV banneri '
-                'ko‘rinishi shart'
+                  'ko‘rinishi shart'
             : 'defaultToDev=false — definessiz Archive prod‘ga ulanishi shart',
       );
     });

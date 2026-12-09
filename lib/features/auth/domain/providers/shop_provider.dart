@@ -299,6 +299,51 @@ class ShopNotifier extends Notifier<ShopState> {
     }
   }
 
+  /// Retseptsiz chiqim sozlamasi. Ekran darhol yangilanadi; server rad etsa
+  /// eski holatga qaytadi.
+  Future<bool> setProductionWithoutRecipe(bool value) async {
+    final shop = state.selected;
+    if (shop == null) return false;
+    _replaceShop(shop.copyWith(productionWithoutRecipe: value));
+    try {
+      final saved = await _repo.updateProductionSettings(
+        shop.id,
+        withoutRecipe: value,
+      );
+      if (saved != value) {
+        _replaceShop(shop.copyWith(productionWithoutRecipe: saved));
+      }
+      return true;
+    } catch (_) {
+      _replaceShop(shop);
+      return false;
+    }
+  }
+
+  /// Birinchi kirim yoki sanashdan keyin — ombor yuritila boshlandi.
+  void markInventoryStarted(String startedAt) {
+    final shop = state.selected;
+    if (shop == null || shop.tracksInventory) return;
+    _replaceShop(shop.copyWith(inventoryStartedAt: startedAt));
+  }
+
+  /// Biznes rasmi yangilanganda (reyting sozlamalaridan).
+  void setShopImage(String shopId, String? imageUrl) {
+    final shop =
+        state.shops.where((s) => s.id == shopId).firstOrNull ?? state.selected;
+    if (shop == null || shop.id != shopId) return;
+    _replaceShop(
+      shop.copyWith(imageUrl: imageUrl, clearImage: imageUrl == null),
+    );
+  }
+
+  void _replaceShop(ShopModel updated) {
+    state = state.copyWith(
+      shops: [for (final s in state.shops) s.id == updated.id ? updated : s],
+      selected: state.selected?.id == updated.id ? updated : state.selected,
+    );
+  }
+
   Future<bool> deleteShop(String shopId) async {
     try {
       await _repo.deleteShop(shopId);

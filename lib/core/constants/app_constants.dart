@@ -25,7 +25,7 @@ abstract final class AppConstants {
   /// Dev build kerak bo'lsa bu bayroqqa tegmasdan ham olish mumkin:
   /// `scripts/build-dev-apk.sh` (yoki `--dart-define=APP_ENV=dev`) —
   /// aniq define bayroqdan doim ustun turadi.
-  static const bool defaultToDev = false;
+  static const bool defaultToDev = true;
 
   // Aniq override (ixtiyoriy): flutter run --dart-define=API_BASE_URL=...
   static const String _overrideBaseUrl = String.fromEnvironment('API_BASE_URL');

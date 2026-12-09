@@ -5,40 +5,92 @@ import 'package:go_router/go_router.dart';
 
 import 'package:intl/intl.dart';
 
+import '../../../../core/api/api_exceptions.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/l10n/translations.dart';
 import '../../../../core/providers/terminology_provider.dart';
-import '../../../../core/widgets/step_progress_bar.dart';
 import '../../../auth/domain/providers/auth_provider.dart';
 import '../../../setup/domain/models/bread_category_model.dart';
 import '../../../setup/domain/models/recipe_model.dart';
 import '../../../setup/domain/providers/setup_provider.dart';
+import '../../domain/models/production_model.dart';
 import '../../domain/providers/daily_provider.dart';
+import '../widgets/entry_form_widgets.dart';
+import '../widgets/production_settings_sheet.dart';
 
+/// «Mahsulot chiqdi» — bitta sahifa: nima → miqdor → saqlash.
+///
+/// Retseptli chiqimda har mahsulotning «1 partiyaga nechta» nisbati
+/// saqlanadi: partiya soni o'zgarsa mahsulot sonlari doim shu nisbatdan
+/// qayta hisoblanadi, foydalanuvchi sonni tuzatsa — nisbat yangilanadi.
+/// Do'kon sozlamasi yoqilgan bo'lsa retsepti yo'q mahsulotlar ham ro'yxatda —
+/// ularda faqat soni kiritiladi. [initial] berilsa — tahrirlash rejimi.
 class ProductionCreateScreen extends ConsumerStatefulWidget {
-  const ProductionCreateScreen({super.key});
+  const ProductionCreateScreen({super.key, this.initial});
+
+  final ProductionBatch? initial;
 
   @override
   ConsumerState<ProductionCreateScreen> createState() =>
       _ProductionCreateScreenState();
 }
 
-class _ProductionCreateScreenState extends ConsumerState<ProductionCreateScreen> {
-  static const int _totalSteps = 2;
+class _ProductionCreateScreenState
+    extends ConsumerState<ProductionCreateScreen> {
+  static const _quickBatches = <num>[0.5, 1, 2, 3, 5];
+  static const _quickPieces = <num>[10, 20, 50, 100, 200];
 
-  final _pageController = PageController();
+  /// Tanlov ro'yxatida retseptsiz mahsulot id'si shu prefiks bilan.
+  static const _directPrefix = 'p:';
+
   final _batchCtl = TextEditingController(text: '1');
-  final _searchCtl = TextEditingController();
 
-  int _currentStep = 0;
-  String? _selectedCategoryId;
-  RecipeModel? _matchedRecipe;
+  /// Retseptsiz chiqim soni.
+  final _directCtl = TextEditingController();
+
+  /// bread_category_id → haqiqiy chiqqan miqdor.
+  final Map<String, TextEditingController> _itemCtls = {};
+
+  /// bread_category_id → 1 partiyaga to'g'ri keladigan miqdor.
+  final Map<String, double> _rates = {};
+
+  /// Retsept id'si yoki `p:<bread_category_id>` (retseptsiz).
+  String? _selectedId;
+
   bool _isSaving = false;
+  bool _showIngredients = false;
+
+  bool get _isEdit => widget.initial != null;
+
+  String? get _directCategoryId {
+    final id = _selectedId;
+    if (id == null || !id.startsWith(_directPrefix)) return null;
+    return id.substring(_directPrefix.length);
+  }
+
+  bool get _isDirect => _directCategoryId != null;
 
   @override
   void initState() {
     super.initState();
+    final init = widget.initial;
+    if (init != null) {
+      if (init.isDirect) {
+        _selectedId = '$_directPrefix${init.first.breadCategoryId}';
+        _directCtl.text = '${init.produced}';
+      } else {
+        _selectedId = init.first.recipeId;
+        final batch = init.batchCount;
+        _batchCtl.text = EntryQuantityInput.formatValue(batch);
+        for (final p in init.rows) {
+          _itemCtls[p.breadCategoryId] = TextEditingController(
+            text: '${p.breadProduced}',
+          );
+          _rates[p.breadCategoryId] = batch > 0 ? p.breadProduced / batch : 0;
+        }
+      }
+    }
     Future.microtask(() {
       ref.read(breadCategoryProvider.notifier).load();
       ref.read(recipeProvider.notifier).load();
@@ -47,9 +99,11 @@ class _ProductionCreateScreenState extends ConsumerState<ProductionCreateScreen>
 
   @override
   void dispose() {
-    _pageController.dispose();
     _batchCtl.dispose();
-    _searchCtl.dispose();
+    _directCtl.dispose();
+    for (final c in _itemCtls.values) {
+      c.dispose();
+    }
     super.dispose();
   }
 
@@ -66,162 +120,220 @@ class _ProductionCreateScreenState extends ConsumerState<ProductionCreateScreen>
     if (n == n.truncateToDouble()) {
       return NumberFormat.decimalPattern(tag).format(n);
     }
-    return NumberFormat.decimalPatternDigits(locale: tag, decimalDigits: 2)
-        .format(n);
+    return NumberFormat.decimalPatternDigits(
+      locale: tag,
+      decimalDigits: 2,
+    ).format(n);
   }
 
-  String _batchUnitLabel(RecipeModel r, BuildContext context) {
-    final mu = r.measurementUnit;
-    if (mu == null) return '';
-    return mu.batchShortLabel(_localeTag(context));
-  }
-
-  String _moneySuffix(WidgetRef ref, S s) {
+  String _moneySuffix(S s) {
     final sym = ref.read(shopProvider).selected?.currency?.symbol;
     if (sym != null && sym.isNotEmpty) return sym;
     return s.currency;
   }
 
-  void _selectCategory(String categoryId) {
-    setState(() {
-      _selectedCategoryId = categoryId;
-      _matchedRecipe = _findRecipe(categoryId);
+  RecipeModel? get _recipe {
+    final id = _selectedId;
+    if (id == null || _isDirect) return null;
+    for (final r in ref.read(recipeProvider).items) {
+      if (r.id == id) return r;
+    }
+    // Tahrirlash: retsept o'chirilgan bo'lsa ham chiqimdagi nusxasi bor.
+    return widget.initial?.recipe;
+  }
+
+  double get _batchCount =>
+      double.tryParse(_batchCtl.text.trim().replaceAll(',', '.')) ?? 0;
+
+  int get _directQty => int.tryParse(_directCtl.text.trim()) ?? 0;
+
+  int _itemQty(String catId) =>
+      int.tryParse(_itemCtls[catId]?.text.trim() ?? '') ?? 0;
+
+  /// Retsept mahsulotlari + tahrirlashda partiyada bor, lekin retseptda
+  /// endi yo'q mahsulotlar.
+  List<String> _itemIds(RecipeModel r) {
+    final ids = [for (final o in r.effectiveOutputs) o.breadCategoryId];
+    for (final id in _itemCtls.keys) {
+      if (!ids.contains(id)) ids.add(id);
+    }
+    return ids;
+  }
+
+  int _totalPieces(RecipeModel r) =>
+      _itemIds(r).fold(0, (a, id) => a + _itemQty(id));
+
+  Map<String, double> _defaultRates(RecipeModel r) => {
+    for (final o in r.effectiveOutputs)
+      o.breadCategoryId: o.quantity.toDouble(),
+  };
+
+  /// Taqsimot retseptdagidan farq qiladimi («Odatiyga qaytarish» uchun).
+  bool _isCustomSplit(RecipeModel r) {
+    final def = _defaultRates(r);
+    for (final id in {...def.keys, ..._rates.keys}) {
+      if (((_rates[id] ?? 0) - (def[id] ?? 0)).abs() > 0.0001) return true;
+    }
+    return false;
+  }
+
+  /// Nisbat × partiya → har mahsulot soni.
+  void _applyBatch() {
+    final batch = _batchCount;
+    _rates.forEach((id, rate) {
+      final text = '${(rate * batch).round()}';
+      final ctl = _itemCtls[id];
+      if (ctl == null) {
+        _itemCtls[id] = TextEditingController(text: text);
+      } else if (ctl.text != text) {
+        ctl.text = text;
+      }
     });
   }
 
-  List<BreadCategoryModel> _visibleCategories(List<BreadCategoryModel> all) {
-    final q = _searchCtl.text.trim().toLowerCase();
-    List<BreadCategoryModel> list;
-    if (q.isEmpty) {
-      list = List<BreadCategoryModel>.from(all);
-    } else {
-      list = all.where((c) => c.name.toLowerCase().contains(q)).toList();
+  /// Retseptning odatiy taqsimotiga qaytaradi.
+  void _resetRates() {
+    final r = _recipe;
+    if (r == null) return;
+    final def = _defaultRates(r);
+    for (final id in {..._rates.keys, ...def.keys}) {
+      _rates[id] = def[id] ?? 0;
     }
-    if (_selectedCategoryId != null) {
-      BreadCategoryModel? sel;
-      for (final c in all) {
-        if (c.id == _selectedCategoryId) {
-          sel = c;
-          break;
-        }
-      }
-      if (sel != null) {
-        final selectedCat = sel;
-        final has = list.any((c) => c.id == selectedCat.id);
-        if (!has) {
-          list = [selectedCat, ...list];
-        }
-      }
-    }
-    return list;
+    _applyBatch();
   }
 
-  RecipeModel? _findRecipe(String? categoryId) {
-    if (categoryId == null) return null;
-    final recipes = ref.read(recipeProvider).items;
-    for (final r in recipes) {
-      if (r.breadCategory?.id == categoryId) return r;
+  /// Foydalanuvchi sonni tuzatdi — 1 partiyaga nisbat yangilanadi, keyingi
+  /// partiya o'zgarishlarida shu nisbat saqlanadi.
+  void _onItemChanged(String id) {
+    final batch = _batchCount;
+    if (batch > 0) _rates[id] = _itemQty(id) / batch;
+    setState(() {});
+  }
+
+  void _select(String id) {
+    setState(() {
+      _selectedId = id;
+      _showIngredients = false;
+      for (final c in _itemCtls.values) {
+        c.dispose();
+      }
+      _itemCtls.clear();
+      _rates.clear();
+      _directCtl.clear();
+      _resetRates();
+    });
+  }
+
+  BreadCategoryModel? _category(String id, [RecipeModel? r]) {
+    for (final o in r?.effectiveOutputs ?? const <RecipeOutputModel>[]) {
+      if (o.breadCategoryId == id && o.breadCategory != null) {
+        return o.breadCategory;
+      }
+    }
+    for (final c in ref.read(breadCategoryProvider).items) {
+      if (c.id == id) return c;
+    }
+    for (final p in widget.initial?.rows ?? const <ProductionModel>[]) {
+      if (p.breadCategoryId == id) return p.breadCategory;
     }
     return null;
   }
 
-  double get _batchCount => double.tryParse(_batchCtl.text.trim()) ?? 0;
+  double _price(BreadCategoryModel? c) =>
+      double.tryParse(c?.sellingPrice ?? '0') ?? 0;
 
-  int get _calculatedOutput =>
-      (_matchedRecipe != null)
-          ? (_matchedRecipe!.outputQuantity * _batchCount).round()
-          : 0;
-
-  double get _calculatedCost {
-    if (_matchedRecipe == null) return 0;
-    final baseCost = double.tryParse(_matchedRecipe!.totalCost ?? '0') ?? 0;
-    return baseCost * _batchCount;
+  double _salesValue(RecipeModel r) {
+    var sum = 0.0;
+    for (final id in _itemIds(r)) {
+      sum += _itemQty(id) * _price(_category(id, r));
+    }
+    return sum;
   }
 
-  void _nextStep() {
+  double _cost(RecipeModel r) =>
+      (double.tryParse(r.totalCost ?? '0') ?? 0) * _batchCount;
+
+  Future<void> _save() async {
     final s = S.of(context);
-    if (_currentStep == 0) {
-      if (_selectedCategoryId == null) {
-        _showError(s.productionOutValidationSelectProduct);
-        return;
-      }
-      if (_matchedRecipe == null) {
-        _showError(s.productionOutValidationNoRecipe);
-        return;
-      }
+    final directId = _directCategoryId;
+    final r = _recipe;
+    if (directId == null && r == null) {
+      _showError(s.productionOutValidationSelectProduct);
+      return;
+    }
+
+    final Map<String, int> items;
+    if (directId != null) {
+      items = {directId: _directQty};
+    } else {
       if (_batchCount <= 0) {
         _showError(s.productionOutValidationBatch);
         return;
       }
+      items = {for (final id in _itemIds(r!)) id: _itemQty(id)};
     }
-    if (_currentStep < _totalSteps - 1) {
-      setState(() => _currentStep++);
-      _pageController.animateToPage(
-        _currentStep,
-        duration: const Duration(milliseconds: 320),
-        curve: Curves.easeOutCubic,
-      );
-    }
-  }
-
-  void _prevStep() {
-    if (_currentStep > 0) {
-      setState(() => _currentStep--);
-      _pageController.animateToPage(
-        _currentStep,
-        duration: const Duration(milliseconds: 280),
-        curve: Curves.easeOutCubic,
-      );
-    }
-  }
-
-  Future<void> _save() async {
-    final s = S.of(context);
-    if (_selectedCategoryId == null) {
-      _showError(s.productionOutValidationSelectProduct);
-      return;
-    }
-    if (_matchedRecipe == null) {
-      _showError(s.productionOutValidationNoRecipe);
-      return;
-    }
-    if (_batchCount <= 0) {
-      _showError(s.productionOutValidationBatch);
+    if (items.values.every((q) => q <= 0)) {
+      _showError(s.productionOutItemsEmpty);
       return;
     }
 
+    FocusScope.of(context).unfocus();
     setState(() => _isSaving = true);
     final shopId = ref.read(shopProvider).selected!.id;
-    final today = DateTime.now().toIso8601String().split('T').first;
     final term = ref.read(terminologyProvider);
+    final total = items.values.fold(0, (a, b) => a + b);
+    final repo = ref.read(dailyRepositoryProvider);
 
     try {
-      await ref.read(dailyRepositoryProvider).createProduction(
-            shopId,
-            recipeId: _matchedRecipe!.id,
-            breadCategoryId: _selectedCategoryId!,
-            date: today,
-            batchCount: _batchCount,
-          );
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              s.productionOutSuccess(
-                _fmtNum(context, _calculatedOutput),
-                term.productUnit,
-              ),
-            ),
-            behavior: SnackBarBehavior.floating,
-            backgroundColor: AppColors.success,
-          ),
+      final init = widget.initial;
+      if (init != null) {
+        await repo.updateProduction(
+          shopId,
+          init.first.id,
+          batchCount: directId == null ? _batchCount : null,
+          items: items,
+        );
+        final day = init.date.length >= 10
+            ? init.date.substring(0, 10)
+            : init.date;
+        if (ref.read(dailyReportProvider).selectedDate == day) {
+          await ref.read(dailyReportProvider.notifier).loadDate(day);
+        }
+      } else {
+        final primary =
+            directId ??
+            (r!.effectiveOutputs.isNotEmpty
+                ? r.effectiveOutputs.first.breadCategoryId
+                : items.keys.first);
+        await repo.createProduction(
+          shopId,
+          recipeId: r?.id,
+          breadCategoryId: primary,
+          date: DateTime.now().toIso8601String().split('T').first,
+          batchCount: directId == null ? _batchCount : null,
+          items: items,
         );
         ref.read(dailyReportProvider.notifier).loadToday();
-        context.pop();
       }
-    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            _isEdit
+                ? s.productionDetailBatchUpdated
+                : s.productionOutSuccess(
+                    _fmtNum(context, total),
+                    term.productUnit,
+                  ),
+          ),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: AppColors.success,
+        ),
+      );
+      context.pop(true);
+    } catch (e) {
       if (mounted) {
-        _showError(s.snackbarErrorGeneric);
+        _showError(e is ApiException ? e.message : s.snackbarErrorGeneric);
       }
     }
     if (mounted) setState(() => _isSaving = false);
@@ -237,768 +349,463 @@ class _ProductionCreateScreenState extends ConsumerState<ProductionCreateScreen>
     );
   }
 
+  /// Retsept kartasi: nom va qisqa izoh («Non 80 · Somsa 40 / qop»).
+  EntryPickItem _pickItem(BuildContext context, RecipeModel r, S s) {
+    final unit = r.measurementUnit?.batchShortLabel(_localeTag(context)) ?? '';
+    final outs = r.effectiveOutputs;
+    String subtitle;
+    if (r.isMulti) {
+      final parts = outs
+          .map((o) => '${o.breadCategory?.name ?? ''} ${o.quantity}')
+          .join(' · ');
+      subtitle = unit.isNotEmpty ? '$parts / 1 $unit' : parts;
+    } else {
+      final c = outs.isNotEmpty ? outs.first.breadCategory : r.breadCategory;
+      subtitle = _priceLine(context, c, s.currency);
+    }
+    return EntryPickItem(
+      id: r.id,
+      title: r.productDisplayName,
+      subtitle: subtitle,
+      badge: r.isMulti ? '${outs.length}' : null,
+    );
+  }
+
+  String _priceLine(BuildContext context, BreadCategoryModel? c, String money) {
+    final price = NumberFormat.decimalPattern(
+      _localeTag(context),
+    ).format(_price(c));
+    return '$price ${c?.priceSuffix(money) ?? money}';
+  }
+
+  /// Tanlov ro'yxati: faol retseptlar + (sozlama yoqilgan bo'lsa) retsepti
+  /// yo'q mahsulotlar. Tahrirlashda tanlangan element doim ro'yxatda.
+  List<EntryPickItem> _pickItems(
+    BuildContext context,
+    S s,
+    List<RecipeModel> recipes,
+    bool withoutRecipe,
+  ) {
+    final items = [for (final x in recipes) _pickItem(context, x, s)];
+    final directId = _directCategoryId;
+    if (withoutRecipe || directId != null) {
+      for (final c in ref.read(breadCategoryProvider).items) {
+        final included =
+            withoutRecipe &&
+            c.isActive &&
+            !recipes.any((r) => r.producesCategory(c.id));
+        if (!included && c.id != directId) continue;
+        items.add(
+          EntryPickItem(
+            id: '$_directPrefix${c.id}',
+            title: c.name,
+            subtitle: _priceLine(context, c, s.currency),
+          ),
+        );
+      }
+    }
+    final sel = _selectedId;
+    if (_isEdit && sel != null && !items.any((i) => i.id == sel)) {
+      final r = _recipe;
+      if (r != null) {
+        items.add(_pickItem(context, r, s));
+      } else if (directId != null) {
+        final c = _category(directId);
+        items.add(
+          EntryPickItem(
+            id: sel,
+            title: c?.name ?? '—',
+            subtitle: _priceLine(context, c, s.currency),
+          ),
+        );
+      }
+    }
+    return items;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     final s = S.of(context);
     final term = ref.watch(terminologyProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final categories = ref.watch(breadCategoryProvider).items;
+    final recipeState = ref.watch(recipeProvider);
+    final catState = ref.watch(breadCategoryProvider);
+    final isOwner = ref.watch(isOwnerProvider);
+    final withoutRecipe = ref.watch(
+      shopProvider.select(
+        (st) => st.selected?.productionWithoutRecipe ?? false,
+      ),
+    );
+    final recipes = recipeState.items.where((r) => r.isActive).toList();
+    final pickItems = _pickItems(context, s, recipes, withoutRecipe);
+
+    // Sozlama o'chirilib, tanlangan retseptsiz mahsulot ro'yxatdan chiqsa.
+    if (!_isEdit &&
+        _selectedId != null &&
+        pickItems.isNotEmpty &&
+        !pickItems.any((i) => i.id == _selectedId)) {
+      _selectedId = null;
+    }
+    // Tanlash uchun bitta variant bo'lsa — darhol tanlanadi.
+    if (_selectedId == null && pickItems.length == 1) {
+      _selectedId = pickItems.first.id;
+      _resetRates();
+    }
+    // Retseptlar keyinroq yuklangan bo'lsa — taqsimotni to'ldiramiz.
+    if (_selectedId != null && !_isDirect && _rates.isEmpty) _resetRates();
+
+    final r = _recipe;
+    final directId = _directCategoryId;
+    final loading =
+        (recipeState.isLoading && recipeState.items.isEmpty) ||
+        (withoutRecipe && catState.isLoading && catState.items.isEmpty);
+    final total = directId != null
+        ? _directQty
+        : (r != null ? _totalPieces(r) : 0);
+    final canSave =
+        (directId != null || (r != null && _batchCount > 0)) && total > 0;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(s.productionOutTitle),
+        title: Text(_isEdit ? s.productionEditTitle : s.productionOutTitle),
         leading: IconButton(
           icon: const Icon(Icons.close_rounded),
           onPressed: () => context.pop(),
         ),
-      ),
-      body: Column(
-        children: [
-          StepProgressBar(
-            currentStep: _currentStep,
-            totalSteps: _totalSteps,
-            labels: [
-              s.productionOutStep1,
-              s.productionOutStep3,
-            ],
-          ),
-          Expanded(
-            child: PageView(
-              controller: _pageController,
-              physics: const NeverScrollableScrollPhysics(),
-              children: [
-                _buildStep1(context, s, cs, categories, term.productUnit),
-                _buildConfirmStep(context, s, cs, term.productUnit, isDark),
-              ],
+        actions: [
+          if (isOwner && !_isEdit)
+            IconButton(
+              tooltip: s.productionSettingsTitle,
+              icon: const Icon(Icons.tune_rounded),
+              onPressed: () {
+                HapticFeedback.selectionClick();
+                FocusScope.of(context).unfocus();
+                ProductionSettingsSheet.show(context);
+              },
             ),
-          ),
-          _buildBottomBar(s, cs),
         ],
+      ),
+      body: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: () => FocusScope.of(context).unfocus(),
+        child: Column(
+          children: [
+            Expanded(
+              child: loading
+                  ? const Center(child: CircularProgressIndicator())
+                  : ListView(
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.md,
+                        AppSpacing.sm,
+                        AppSpacing.md,
+                        AppSpacing.lg,
+                      ),
+                      children: [
+                        EntrySectionLabel(s.productionOutRecipeLabel),
+                        if (pickItems.isEmpty)
+                          EntryWarning(
+                            s.productionOutNoRecipes,
+                            actionLabel: isOwner && !withoutRecipe
+                                ? s.productionOutEnableWithoutRecipe
+                                : null,
+                            onAction: () => ref
+                                .read(shopProvider.notifier)
+                                .setProductionWithoutRecipe(true),
+                          )
+                        else
+                          EntryProductPicker(
+                            items: pickItems,
+                            selectedId: _selectedId,
+                            onSelected: _select,
+                            locked: _isEdit,
+                            searchHint: s.productionOutSearchHint,
+                            searchEmpty: s.productionOutSearchEmpty,
+                            emptyTitle: s.productCategoriesEmptyTitle,
+                            emptySubtitle: s.productCategoriesEmptySubtitle,
+                            changeLabel: s.entryChange,
+                          ),
+                        if (directId != null) ...[
+                          const SizedBox(height: AppSpacing.lg),
+                          _buildDirect(context, s, directId),
+                        ] else if (r != null) ...[
+                          const SizedBox(height: AppSpacing.lg),
+                          _buildBatchSection(context, s, r, term.productUnit),
+                          const SizedBox(height: AppSpacing.lg),
+                          _buildItems(context, s, r),
+                          const SizedBox(height: AppSpacing.md),
+                          _buildResult(context, s, r),
+                        ],
+                      ],
+                    ),
+            ),
+            EntryBottomBar(
+              label: _isEdit ? s.productionOutSaveChanges : s.productionOutCta,
+              onPressed: canSave ? _save : null,
+              isLoading: _isSaving,
+              summaryLabel: canSave ? s.productionOutTotalPieces : null,
+              summaryValue: canSave
+                  ? s.productionOutTotalOutput(
+                      _fmtNum(context, total),
+                      term.productUnit,
+                    )
+                  : null,
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  String _fmtPriceLine(BuildContext context, BreadCategoryModel c, S s) {
-    final n = double.tryParse(c.sellingPrice) ?? 0;
-    final tag = _localeTag(context);
-    final numStr = NumberFormat.decimalPattern(tag).format(n);
-    return '$numStr ${c.priceSuffix(s.currency)}';
-  }
-
-  Widget _buildStep1(
-    BuildContext context,
-    S s,
-    ColorScheme cs,
-    List<BreadCategoryModel> categories,
-    String productUnit,
-  ) {
-    final visible = _visibleCategories(categories);
-
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.md,
-        AppSpacing.lg,
-        AppSpacing.md,
-        AppSpacing.xl,
-      ),
+  /// Retseptsiz: faqat soni va taxminiy tushum.
+  Widget _buildDirect(BuildContext context, S s, String catId) {
+    final money = _moneySuffix(s);
+    final sales = _directQty * _price(_category(catId));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          s.productionOutStep1Title,
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.3,
-              ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        Text(
-          s.productionOutStep1Subtitle,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: cs.onSurface.withValues(alpha: 0.55),
-                height: 1.45,
-              ),
+        EntrySectionLabel(s.productionOutQtyTitle),
+        EntryQuantityInput(
+          controller: _directCtl,
+          onChanged: () => setState(() {}),
+          unitLabel: s.pcs,
+          quickValues: _quickPieces,
         ),
         const SizedBox(height: AppSpacing.md),
-        TextField(
-          controller: _searchCtl,
-          onChanged: (_) => setState(() {}),
-          textInputAction: TextInputAction.search,
-          decoration: InputDecoration(
-            hintText: s.productionOutSearchHint,
-            prefixIcon: Icon(
-              Icons.search_rounded,
-              color: cs.primary.withValues(alpha: 0.75),
-            ),
-            suffixIcon: _searchCtl.text.isNotEmpty
-                ? IconButton(
-                    tooltip: MaterialLocalizations.of(context).cancelButtonLabel,
-                    onPressed: () {
-                      _searchCtl.clear();
-                      setState(() {});
-                    },
-                    icon: Icon(Icons.close_rounded, color: cs.onSurfaceVariant),
-                  )
-                : null,
-            filled: true,
-            fillColor: cs.surfaceContainerHighest.withValues(alpha: 0.45),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppSpacing.borderRadiusLg),
-              borderSide: BorderSide(color: cs.outline.withValues(alpha: 0.2)),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppSpacing.borderRadiusLg),
-              borderSide: BorderSide(color: cs.outline.withValues(alpha: 0.2)),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppSpacing.borderRadiusLg),
-              borderSide: BorderSide(color: cs.primary, width: 1.5),
-            ),
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.sm,
-              vertical: AppSpacing.sm,
-            ),
-          ),
+        EntryStat(
+          label: s.productionDetailSalesEstimate,
+          value: '${_fmtNum(context, sales)} $money',
+          highlight: true,
         ),
-        const SizedBox(height: AppSpacing.md),
-        Text(
-          s.productionOutCategoryLabel,
-          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                color: cs.onSurface.withValues(alpha: 0.65),
-                fontWeight: FontWeight.w700,
-              ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        if (categories.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
-            child: Column(
-              children: [
-                Icon(
-                  Icons.inventory_2_outlined,
-                  size: 48,
-                  color: cs.primary.withValues(alpha: 0.35),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Text(
-                  s.productCategoriesEmptyTitle,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: cs.onSurface.withValues(alpha: 0.55),
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  s.productCategoriesEmptySubtitle,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: cs.onSurface.withValues(alpha: 0.4),
-                    fontSize: 13,
-                    height: 1.35,
-                  ),
-                ),
-              ],
-            ),
-          )
-        else if (visible.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 32),
-            child: Center(
-              child: Text(
-                s.productionOutSearchEmpty,
-                style: TextStyle(
-                  color: cs.onSurface.withValues(alpha: 0.45),
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-          )
-        else
-          SizedBox(
-            height: 120,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.only(bottom: 4),
-              physics: const BouncingScrollPhysics(),
-              itemCount: visible.length,
-              separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
-              itemBuilder: (context, i) {
-                final c = visible[i];
-                final selected = _selectedCategoryId == c.id;
-                return _CategoryCarouselCard(
-                  category: c,
-                  selected: selected,
-                  priceLine: _fmtPriceLine(context, c, s),
-                  onTap: () => _selectCategory(c.id),
-                  cs: cs,
-                );
-              },
-            ),
-          ),
-        if (_matchedRecipe == null && _selectedCategoryId != null) ...[
-          const SizedBox(height: AppSpacing.md),
-          _WarningCard(
-            message: s.productionOutNoRecipeWarning,
-            cs: cs,
-          ),
-        ],
-        if (_matchedRecipe != null) ...[
-          const SizedBox(height: AppSpacing.lg),
-          _buildBatchSection(context, s, cs, productUnit),
-        ],
       ],
     );
   }
 
-  /// Karusel ostida: katta raqam maydoni; birlik alohida — kesilish bo‘lmaydi.
   Widget _buildBatchSection(
     BuildContext context,
     S s,
-    ColorScheme cs,
+    RecipeModel r,
     String productUnit,
   ) {
-    final r = _matchedRecipe!;
-    final unitLabel = _batchUnitLabel(r, context);
-    final unitCode =
-        r.measurementUnit?.batchShortLabel(_localeTag(context)) ?? '';
+    final unit = r.measurementUnit?.batchShortLabel(_localeTag(context)) ?? '';
+    final perBatch = !r.isMulti && unit.isNotEmpty
+        ? '1 $unit = ${_fmtNum(context, r.outputQuantity)} $productUnit'
+        : null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          s.productionOutStep2Title,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.2,
-              ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        Text(
-          s.productionOutStep2Subtitle(
-            unitLabel.isNotEmpty ? unitLabel : unitCode,
-            '${r.outputQuantity}',
-            productUnit,
-          ),
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: cs.onSurface.withValues(alpha: 0.55),
-                height: 1.45,
-              ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.lg,
-          ),
-          decoration: BoxDecoration(
-            color: cs.surfaceContainerHighest.withValues(alpha: 0.55),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: cs.outline.withValues(alpha: 0.22),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(
-                  alpha: Theme.of(context).brightness == Brightness.dark
-                      ? 0.2
-                      : 0.06,
-                ),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _batchCtl,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-                  ],
-                  textAlign: TextAlign.center,
-                  textAlignVertical: TextAlignVertical.center,
-                  style: TextStyle(
-                    fontSize: 40,
-                    fontWeight: FontWeight.w800,
-                    height: 1.05,
-                    color: cs.onSurface,
-                  ),
-                  decoration: InputDecoration(
-                    border: InputBorder.none,
-                    isDense: true,
-                    filled: false,
-                    contentPadding: EdgeInsets.zero,
-                    hintText: '1',
-                    hintStyle: TextStyle(
-                      color: cs.onSurface.withValues(alpha: 0.22),
-                      fontSize: 40,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  onChanged: (_) => setState(() {}),
-                ),
-              ),
-              if (unitCode.isNotEmpty) ...[
-                const SizedBox(width: AppSpacing.sm),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: cs.primary.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    unitCode,
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      color: cs.primary,
-                    ),
-                  ),
-                ),
-              ],
-            ],
-          ),
+        EntrySectionLabel(s.productionOutStep2Title, trailing: perBatch),
+        EntryQuantityInput(
+          controller: _batchCtl,
+          onChanged: () => setState(_applyBatch),
+          unitLabel: unit,
+          allowDecimal: true,
+          quickValues: _quickBatches,
         ),
       ],
     );
   }
 
-  Widget _buildConfirmStep(
-    BuildContext context,
-    S s,
-    ColorScheme cs,
-    String productUnit,
-    bool isDark,
-  ) {
-    final r = _matchedRecipe;
-    if (r == null) {
-      return const SizedBox.shrink();
-    }
-
-    const gradLight = AppColors.cardGradient;
-    const gradDark = AppColors.cardGradientDark;
-
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.md,
-        AppSpacing.md,
-        AppSpacing.md,
-        AppSpacing.xl,
-      ),
+  /// «Nima chiqdi?» — har mahsulot soni partiyaga ergashadi; tuzatilsa
+  /// yangi nisbat keyingi partiya o'zgarishlarida ham saqlanadi.
+  Widget _buildItems(BuildContext context, S s, RecipeModel r) {
+    final ids = _itemIds(r);
+    final money = _moneySuffix(s);
+    final custom = _isCustomSplit(r);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          s.productionOutStep3Title,
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.3,
+        Row(
+          children: [
+            Expanded(child: EntrySectionLabel(s.productionOutItemsTitle)),
+            if (custom)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                child: TextButton.icon(
+                  onPressed: () {
+                    HapticFeedback.selectionClick();
+                    setState(_resetRates);
+                  },
+                  style: TextButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                  ),
+                  icon: const Icon(Icons.refresh_rounded, size: 16),
+                  label: Text(s.productionOutItemsReset),
+                ),
               ),
+          ],
         ),
-        const SizedBox(height: AppSpacing.sm),
-        Text(
-          s.productionOutStep3Subtitle,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: cs.onSurface.withValues(alpha: 0.55),
-                height: 1.45,
+        for (final id in ids) ...[
+          Builder(
+            builder: (context) {
+              final c = _category(id, r);
+              final ctl = _itemCtls.putIfAbsent(
+                id,
+                () => TextEditingController(text: '0'),
+              );
+              return EntryItemRow(
+                title: c?.name ?? '—',
+                subtitle: _priceLine(context, c, money),
+                controller: ctl,
+                unitLabel: s.pcs,
+                onChanged: () => _onItemChanged(id),
+              );
+            },
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
+        if (r.isMulti && !custom)
+          Padding(
+            padding: const EdgeInsets.only(left: 2, right: 2),
+            child: Text(
+              s.productionOutItemsHint,
+              style: TextStyle(
+                fontSize: 12,
+                height: 1.35,
+                color: Theme.of(
+                  context,
+                ).colorScheme.onSurface.withValues(alpha: 0.5),
               ),
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        Container(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: isDark ? gradDark : gradLight,
             ),
-            borderRadius: BorderRadius.circular(AppSpacing.borderRadiusLg + 4),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.08),
-                blurRadius: 16,
-                offset: const Offset(0, 6),
-              ),
-            ],
           ),
-          child: Column(
-            children: [
-              Text(
-                s.productionOutSummaryTitle,
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.75),
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0.2,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                s.productionOutTotalOutput(
-                  _fmtNum(context, _calculatedOutput),
-                  productUnit,
-                ),
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 26,
-                  fontWeight: FontWeight.w800,
-                  height: 1.1,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Row(
-                children: [
-                  Expanded(
-                    child: Builder(
-                      builder: (context) {
-                        final batchLbl = _batchUnitLabel(r, context);
-                        return _SummaryCell(
-                          label: batchLbl.isNotEmpty
-                              ? batchLbl
-                              : (r.measurementUnit
-                                      ?.batchShortLabel(_localeTag(context)) ??
-                                  '·'),
-                          value: _fmtNum(context, _batchCount),
-                        );
-                      },
-                    ),
-                  ),
-                  Container(
-                    width: 1,
-                    height: 40,
-                    color: Colors.white.withValues(alpha: 0.2),
-                  ),
-                  Expanded(
-                    child: _SummaryCell(
-                      label: s.productionOutCostLabel,
-                      value:
-                          '${_fmtNum(context, _calculatedCost)} ${_moneySuffix(ref, s)}',
-                    ),
-                  ),
-                ],
-              ),
-              if (r.ingredients.isNotEmpty) ...[
-                const SizedBox(height: AppSpacing.md),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(AppSpacing.sm),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(AppSpacing.borderRadius),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        s.productionOutIngredientsPreview,
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.65),
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      ...r.ingredients.map((ri) {
-                        final qty =
-                            (double.tryParse(ri.quantity) ?? 0) * _batchCount;
-                        final ing = ri.ingredient;
-                        final u = ing?.displayUnitLine ?? '';
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 6),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  ing?.name ?? '—',
-                                  style: TextStyle(
-                                    color: Colors.white.withValues(alpha: 0.9),
-                                    fontSize: 13,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                u.isNotEmpty
-                                    ? '${_fmtNum(context, qty)} $u'
-                                    : _fmtNum(context, qty),
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }),
-                    ],
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
       ],
     );
   }
 
-  Widget _buildBottomBar(S s, ColorScheme cs) {
-    final isLast = _currentStep == _totalSteps - 1;
+  Widget _buildResult(BuildContext context, S s, RecipeModel r) {
+    final cs = Theme.of(context).colorScheme;
+    final money = _moneySuffix(s);
+    final cost = _cost(r);
+    final sales = _salesValue(r);
+    final batch = _batchCount;
 
-    return Material(
-      color: cs.surface,
-      child: Container(
-        decoration: BoxDecoration(
-          color: cs.surface,
-          border: Border(
-            top: BorderSide(color: cs.outline.withValues(alpha: 0.12)),
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 12,
-              offset: const Offset(0, -4),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: EntryStat(
+                label: s.productionDetailSalesEstimate,
+                value: '${_fmtNum(context, sales)} $money',
+                highlight: true,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: EntryStat(
+                label: s.productionOutCostLabel,
+                value: '${_fmtNum(context, cost)} $money',
+              ),
             ),
           ],
         ),
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-            child: Row(
+        if (r.ingredients.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Material(
+            color: Colors.transparent,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppSpacing.borderRadiusLg),
+              side: BorderSide(color: cs.outline.withValues(alpha: 0.18)),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
               children: [
-                if (_currentStep > 0)
-                  TextButton(
-                    onPressed: _isSaving ? null : _prevStep,
-                    child: Text(s.recipeBack),
-                  ),
-                if (_currentStep > 0) const SizedBox(width: 8),
-                Expanded(
-                  child: FilledButton(
-                    onPressed: _isSaving
-                        ? null
-                        : (isLast ? _save : _nextStep),
-                    style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius:
-                            BorderRadius.circular(AppSpacing.borderRadiusLg),
-                      ),
+                InkWell(
+                  onTap: () =>
+                      setState(() => _showIngredients = !_showIngredients),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
                     ),
-                    child: _isSaving
-                        ? const SizedBox(
-                            height: 22,
-                            width: 22,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.5,
-                              color: Colors.white,
-                            ),
-                          )
-                        : Text(
-                            isLast ? s.productionOutCta : s.productionOutNext,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 15,
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.science_outlined,
+                          size: 18,
+                          color: cs.onSurface.withValues(alpha: 0.55),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            '${s.productionOutIngredientsPreview} (${r.ingredients.length})',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: cs.onSurface.withValues(alpha: 0.8),
                             ),
                           ),
+                        ),
+                        AnimatedRotation(
+                          turns: _showIngredients ? 0.5 : 0,
+                          duration: const Duration(milliseconds: 200),
+                          child: Icon(
+                            Icons.expand_more_rounded,
+                            color: cs.onSurface.withValues(alpha: 0.5),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
+                ),
+                AnimatedSize(
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeOutCubic,
+                  alignment: Alignment.topCenter,
+                  child: !_showIngredients
+                      ? const SizedBox(width: double.infinity)
+                      : Padding(
+                          padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+                          child: Column(
+                            children: r.ingredients.map((ri) {
+                              final qty =
+                                  (double.tryParse(ri.quantity) ?? 0) * batch;
+                              final ing = ri.ingredient;
+                              final u = ing?.displayUnitLine ?? '';
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 5,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        ing?.name ?? '—',
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          color: cs.onSurface.withValues(
+                                            alpha: 0.75,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      u.isNotEmpty
+                                          ? '${_fmtNum(context, qty)} $u'
+                                          : _fmtNum(context, qty),
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w700,
+                                        color: cs.onSurface,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ),
                 ),
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _CategoryCarouselCard extends StatelessWidget {
-  const _CategoryCarouselCard({
-    required this.category,
-    required this.selected,
-    required this.priceLine,
-    required this.onTap,
-    required this.cs,
-  });
-
-  final BreadCategoryModel category;
-  final bool selected;
-  final String priceLine;
-  final VoidCallback onTap;
-  final ColorScheme cs;
-
-  static const double _cardWidth = 132;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Ink(
-          width: _cardWidth,
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: selected
-                ? AppColors.primary.withValues(alpha: isDark ? 0.14 : 0.1)
-                : cs.surface,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: selected
-                  ? AppColors.primary
-                  : cs.outline.withValues(alpha: isDark ? 0.35 : 0.22),
-              width: selected ? 2 : 1,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.22 : 0.04),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 30,
-                    height: 30,
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(9),
-                    ),
-                    child: const Icon(
-                      Icons.inventory_2_rounded,
-                      color: AppColors.primary,
-                      size: 17,
-                    ),
-                  ),
-                  const Spacer(),
-                  if (selected)
-                    const Icon(
-                      Icons.check_circle_rounded,
-                      color: AppColors.primary,
-                      size: 18,
-                    ),
-                ],
-              ),
-              Text(
-                category.name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      height: 1.15,
-                      color: cs.onSurface,
-                      letterSpacing: -0.15,
-                      fontSize: 13,
-                    ),
-              ),
-              Text(
-                priceLine,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: cs.primary.withValues(alpha: 0.9),
-                      fontWeight: FontWeight.w700,
-                      fontSize: 11,
-                    ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _WarningCard extends StatelessWidget {
-  const _WarningCard({required this.message, required this.cs});
-
-  final String message;
-  final ColorScheme cs;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: AppColors.warning.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(AppSpacing.borderRadiusLg),
-        border: Border.all(color: AppColors.warning.withValues(alpha: 0.35)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Icon(Icons.warning_amber_rounded,
-              color: AppColors.warning, size: 22),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              message,
-              style: TextStyle(
-                color: cs.onSurface.withValues(alpha: 0.85),
-                fontSize: 13,
-                height: 1.4,
-              ),
-            ),
-          ),
         ],
-      ),
-    );
-  }
-}
-
-class _SummaryCell extends StatelessWidget {
-  const _SummaryCell({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      child: Column(
-        children: [
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.65),
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 15,
-              fontWeight: FontWeight.w800,
-            ),
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
-      ),
+      ],
     );
   }
 }

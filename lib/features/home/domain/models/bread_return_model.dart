@@ -71,7 +71,8 @@ class BreadReturnModel {
       createdBy: json['created_by'] as String? ?? '',
       breadCategory: json['bread_category'] != null
           ? BreadCategoryModel.fromJson(
-              json['bread_category'] as Map<String, dynamic>)
+              json['bread_category'] as Map<String, dynamic>,
+            )
           : null,
       createdAt: json['created_at'] as String?,
       productionSummary: json['production'] != null

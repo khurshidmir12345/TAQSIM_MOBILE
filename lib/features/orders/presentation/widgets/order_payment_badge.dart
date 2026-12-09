@@ -65,11 +65,7 @@ class OrderPaymentBadge extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          color: fg,
-        ),
+        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: fg),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),

@@ -69,7 +69,9 @@ class ExpensesScreenState extends ConsumerState<ExpensesScreen> {
     final raw = ref.read(shopProvider).selected?.createdAt;
     final parsed = raw == null ? null : DateTime.tryParse(raw);
 
-    return parsed == null ? DateTime(2020) : DateTime(parsed.year, parsed.month, parsed.day);
+    return parsed == null
+        ? DateTime(2020)
+        : DateTime(parsed.year, parsed.month, parsed.day);
   }
 
   String _ymd(DateTime d) => d.toIso8601String().split('T').first;
@@ -101,7 +103,11 @@ class ExpensesScreenState extends ConsumerState<ExpensesScreen> {
     try {
       final report = _period == _CashPeriod.day
           ? await repo.getDailyReport(shop.id, todayStr)
-          : await repo.getRangeReport(shop.id, _ymd(range.from), _ymd(range.to));
+          : await repo.getRangeReport(
+              shop.id,
+              _ymd(range.from),
+              _ymd(range.to),
+            );
 
       final expenses = await repo.getExpenses(
         shop.id,
@@ -129,8 +135,10 @@ class ExpensesScreenState extends ConsumerState<ExpensesScreen> {
     final tag = l.countryCode != null && l.countryCode!.isNotEmpty
         ? '${l.languageCode}_${l.countryCode}'
         : l.languageCode;
-    return NumberFormat.decimalPatternDigits(locale: tag, decimalDigits: 0)
-        .format(n);
+    return NumberFormat.decimalPatternDigits(
+      locale: tag,
+      decimalDigits: 0,
+    ).format(n);
   }
 
   Future<void> _openCreate() async {
@@ -168,8 +176,8 @@ class ExpensesScreenState extends ConsumerState<ExpensesScreen> {
               child: Text(
                 s.cashbox,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
             Padding(
@@ -189,18 +197,18 @@ class ExpensesScreenState extends ConsumerState<ExpensesScreen> {
               child: _loading
                   ? const Center(child: AppLoading())
                   : _error != null
-                      ? ErrorRetryWidget(message: _error!, onRetry: _load)
-                      : _CashboxBody(
-                          report: _report,
-                          expenses: _expenses,
-                          fmt: _fmtMoney,
-                          currency: s.currency,
-                          pad: pad,
-                          cs: cs,
-                          isDark: isDark,
-                          onRefresh: _load,
-                          onTapExpense: _openActions,
-                        ),
+                  ? ErrorRetryWidget(message: _error!, onRetry: _load)
+                  : _CashboxBody(
+                      report: _report,
+                      expenses: _expenses,
+                      fmt: _fmtMoney,
+                      currency: s.currency,
+                      pad: pad,
+                      cs: cs,
+                      isDark: isDark,
+                      onRefresh: _load,
+                      onTapExpense: _openActions,
+                    ),
             ),
           ],
         ),
@@ -268,25 +276,33 @@ class _CashboxBody extends StatelessWidget {
           ),
           SliverToBoxAdapter(
             child: Padding(
-              padding: EdgeInsets.fromLTRB(pad, AppSpacing.lg, pad, AppSpacing.sm),
+              padding: EdgeInsets.fromLTRB(
+                pad,
+                AppSpacing.lg,
+                pad,
+                AppSpacing.sm,
+              ),
               child: Row(
                 children: [
-                  Icon(Icons.receipt_long_outlined,
-                      size: 18, color: cs.onSurface.withValues(alpha: 0.6)),
+                  Icon(
+                    Icons.receipt_long_outlined,
+                    size: 18,
+                    color: cs.onSurface.withValues(alpha: 0.6),
+                  ),
                   const SizedBox(width: 8),
                   Text(
                     s.expenses,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                   const Spacer(),
                   Text(
                     s.daily,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: cs.onSurface.withValues(alpha: 0.45),
-                          fontWeight: FontWeight.w600,
-                        ),
+                      color: cs.onSurface.withValues(alpha: 0.45),
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ],
               ),
@@ -372,18 +388,18 @@ class _CashSummary extends StatelessWidget {
           Text(
             s.cashNet,
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: cs.onSurface.withValues(alpha: 0.6),
-                  fontWeight: FontWeight.w700,
-                ),
+              color: cs.onSurface.withValues(alpha: 0.6),
+              fontWeight: FontWeight.w700,
+            ),
           ),
           const SizedBox(height: 4),
           Text(
             '${fmt(net)} $currency',
             style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: netColor,
-                  letterSpacing: -0.5,
-                ),
+              fontWeight: FontWeight.w800,
+              color: netColor,
+              letterSpacing: -0.5,
+            ),
           ),
           const SizedBox(height: AppSpacing.md),
           Row(
@@ -458,9 +474,9 @@ class _MiniStat extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: cs.onSurface.withValues(alpha: 0.55),
-                        fontWeight: FontWeight.w600,
-                      ),
+                    color: cs.onSurface.withValues(alpha: 0.55),
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
@@ -471,9 +487,9 @@ class _MiniStat extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: cs.onSurface,
-                ),
+              fontWeight: FontWeight.w800,
+              color: cs.onSurface,
+            ),
           ),
         ],
       ),
@@ -502,9 +518,7 @@ class _ExpenseTile extends StatelessWidget {
     final desc = expense.description?.trim();
 
     return Material(
-      color: cs.surfaceContainerHighest.withValues(
-        alpha: isDark ? 0.35 : 0.65,
-      ),
+      color: cs.surfaceContainerHighest.withValues(alpha: isDark ? 0.35 : 0.65),
       borderRadius: BorderRadius.circular(AppSpacing.borderRadiusLg),
       child: InkWell(
         onTap: onTap,
@@ -537,9 +551,7 @@ class _ExpenseTile extends StatelessWidget {
                         Flexible(
                           child: Text(
                             expense.displayCategoryLabel,
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleSmall
+                            style: Theme.of(context).textTheme.titleSmall
                                 ?.copyWith(fontWeight: FontWeight.w800),
                           ),
                         ),
@@ -554,11 +566,10 @@ class _ExpenseTile extends StatelessWidget {
                         padding: const EdgeInsets.only(top: 4),
                         child: Text(
                           desc,
-                          style:
-                              Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color:
-                                        cs.onSurface.withValues(alpha: 0.5),
-                                  ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: cs.onSurface.withValues(alpha: 0.5),
+                              ),
                         ),
                       ),
                   ],
@@ -567,9 +578,9 @@ class _ExpenseTile extends StatelessWidget {
               Text(
                 '${fmt(expense.amount)} $currency',
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.error,
-                    ),
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.error,
+                ),
               ),
             ],
           ),

@@ -248,7 +248,8 @@ class S {
   String get cashSettingsTitle => _t('cashSettingsTitle');
   String get cashSettingsSubtitle => _t('cashSettingsSubtitle');
   String get cashSettingTrackProduction => _t('cashSettingTrackProduction');
-  String get cashSettingTrackProductionDesc => _t('cashSettingTrackProductionDesc');
+  String get cashSettingTrackProductionDesc =>
+      _t('cashSettingTrackProductionDesc');
   String get cashSettingTrackReturns => _t('cashSettingTrackReturns');
   String get cashSettingTrackReturnsDesc => _t('cashSettingTrackReturnsDesc');
   String get cashAutoEntryHint => _t('cashAutoEntryHint');
@@ -380,7 +381,8 @@ class S {
   String get ingredientUsageTitle => _t('ingredientUsageTitle');
   String get ingredientUsageSubtitle => _t('ingredientUsageSubtitle');
   String get ingredientUsageTotalCost => _t('ingredientUsageTotalCost');
-  String ingredientUsageProductions(String n) => _t('ingredientUsageProductions').replaceAll('{n}', n);
+  String ingredientUsageProductions(String n) =>
+      _t('ingredientUsageProductions').replaceAll('{n}', n);
   String get ingredientUsageEmpty => _t('ingredientUsageEmpty');
   String get ingredientUsageHint => _t('ingredientUsageHint');
   String get statsPeriodTotal => _t('statsPeriodTotal');
@@ -407,7 +409,8 @@ class S {
   String get outletPhotoRemove => _t('outletPhotoRemove');
   String get outletSaved => _t('outletSaved');
   String get outletDeleteTitle => _t('outletDeleteTitle');
-  String outletDeleteBody(String name) => _t('outletDeleteBody').replaceAll('{name}', name);
+  String outletDeleteBody(String name) =>
+      _t('outletDeleteBody').replaceAll('{name}', name);
   String get outletDelivered => _t('outletDelivered');
   String get outletPaid => _t('outletPaid');
   String get outletReturned => _t('outletReturned');
@@ -463,11 +466,14 @@ class S {
   String recipeCustomUnitDeleteBody(String name) =>
       _t('recipeCustomUnitDeleteBody').replaceAll('{name}', name);
   String get recipeIngredientTapHint => _t('recipeIngredientTapHint');
-  String get recipeValidationQuantityMissing => _t('recipeValidationQuantityMissing');
+  String get recipeValidationQuantityMissing =>
+      _t('recipeValidationQuantityMissing');
   String get recipeSingleIngredientTitle => _t('recipeSingleIngredientTitle');
   String get recipeSingleIngredientBody => _t('recipeSingleIngredientBody');
-  String get recipeSingleIngredientAddMore => _t('recipeSingleIngredientAddMore');
-  String get recipeSingleIngredientSaveAnyway => _t('recipeSingleIngredientSaveAnyway');
+  String get recipeSingleIngredientAddMore =>
+      _t('recipeSingleIngredientAddMore');
+  String get recipeSingleIngredientSaveAnyway =>
+      _t('recipeSingleIngredientSaveAnyway');
   String get recipeSingleUnitMissing => _t('recipeSingleUnitMissing');
   String get recipeSaveSuccess => _t('recipeSaveSuccess');
   String recipeRecipeBatchLine(String unit, String qty) => _t(
@@ -605,6 +611,178 @@ class S {
   String get returnValidationPrice => _t('returnValidationPrice');
   String get returnSuccess => _t('returnSuccess');
   String get returnPieceSuffix => _t('returnPieceSuffix');
+  String get returnTotalLabel => _t('returnTotalLabel');
+  String get returnAddReason => _t('returnAddReason');
+  String get entryChange => _t('entryChange');
+  String get recipeKindPickTitle => _t('recipeKindPickTitle');
+  String get recipeKindSingleTitle => _t('recipeKindSingleTitle');
+  String get recipeKindSingleSubtitle => _t('recipeKindSingleSubtitle');
+  String get recipeKindMixTitle => _t('recipeKindMixTitle');
+  String get recipeKindMixSubtitle => _t('recipeKindMixSubtitle');
+  String get recipeSectionSingle => _t('recipeSectionSingle');
+  String get recipeSectionMix => _t('recipeSectionMix');
+  String get mixCreateTitle => _t('mixCreateTitle');
+  String get mixEditTitle => _t('mixEditTitle');
+  String get mixProductsTitle => _t('mixProductsTitle');
+  String get mixProductsHint => _t('mixProductsHint');
+  String get mixUnitTitle => _t('mixUnitTitle');
+  String get mixCopyFrom => _t('mixCopyFrom');
+  String get mixCopyConfirmTitle => _t('mixCopyConfirmTitle');
+  String get mixCopyConfirmAction => _t('mixCopyConfirmAction');
+  String get mixValidationProducts => _t('mixValidationProducts');
+  String get mixNameLabel => _t('mixNameLabel');
+  String get mixNameHint => _t('mixNameHint');
+  String get mixUnitCostTitle => _t('mixUnitCostTitle');
+  String recipeOutputsAddCount(int n) =>
+      _t('recipeOutputsAddCount').replaceAll('{n}', '$n');
+  String mixCopyConfirmBody(String name) =>
+      _t('mixCopyConfirmBody').replaceAll('{name}', name);
+  String mixBatchCost(String unit) =>
+      _t('mixBatchCost').replaceAll('{unit}', unit);
+  String get productionOutRecipeLabel => _t('productionOutRecipeLabel');
+  String get productionOutNoRecipes => _t('productionOutNoRecipes');
+  String get productionOutItemsTitle => _t('productionOutItemsTitle');
+  String get productionOutItemsHint => _t('productionOutItemsHint');
+  String get productionOutItemsReset => _t('productionOutItemsReset');
+
+  // ─── Xomashyo ombori ───
+  String get inventorySave => _t('inventorySave');
+  String get inventoryAuto => _t('inventoryAuto');
+  String get ratingYourPlace => _t('ratingYourPlace');
+  String get ratingLeaderNow => _t('ratingLeaderNow');
+  String ratingToNext(int place, int n) => _t(
+    'ratingToNext',
+  ).replaceAll('{place}', '$place').replaceAll('{n}', '$n');
+  String ratingWouldBe(int place) =>
+      _t('ratingWouldBe').replaceAll('{place}', '$place');
+  String get ratingNotListedShort => _t('ratingNotListedShort');
+  String get ratingLeaders => _t('ratingLeaders');
+  String ratingBusinessesCount(int n) =>
+      _t('ratingBusinessesCount').replaceAll('{n}', '$n');
+  String get ratingPlaceLabel => _t('ratingPlaceLabel');
+  String get ratingPointsLabel => _t('ratingPointsLabel');
+  String get ratingPreviewTitle => _t('ratingPreviewTitle');
+  String get ratingExtraInfo => _t('ratingExtraInfo');
+  String get ratingPhoneMissingTitle => _t('ratingPhoneMissingTitle');
+  String get ratingPhoneMissingBody => _t('ratingPhoneMissingBody');
+  String get ratingPhoneLink => _t('ratingPhoneLink');
+  String get linkPhoneAction => _t('linkPhoneAction');
+  String get linkPhoneTitle => _t('linkPhoneTitle');
+  String get linkPhoneNewTitle => _t('linkPhoneNewTitle');
+  String get linkPhoneSubtitle => _t('linkPhoneSubtitle');
+  String get linkPhoneSuccess => _t('linkPhoneSuccess');
+  String get imagePick => _t('imagePick');
+  String get imageChange => _t('imageChange');
+  String get imageRemove => _t('imageRemove');
+  String get ratingTitle => _t('ratingTitle');
+  String get ratingPoints => _t('ratingPoints');
+  String ratingMyRank(int rank, int total) => _t(
+    'ratingMyRank',
+  ).replaceAll('{rank}', '$rank').replaceAll('{total}', '$total');
+  String ratingPlace(int rank) =>
+      _t('ratingPlace').replaceAll('{rank}', '$rank');
+  String get ratingHistory => _t('ratingHistory');
+  String get ratingRules => _t('ratingRules');
+  String get ratingSettings => _t('ratingSettings');
+  String get ratingEmpty => _t('ratingEmpty');
+  String get ratingYou => _t('ratingYou');
+  String get ratingReasonProduction => _t('ratingReasonProduction');
+  String get ratingReasonSetup => _t('ratingReasonSetup');
+  String get ratingReasonOther => _t('ratingReasonOther');
+  String get ratingAwardTitle => _t('ratingAwardTitle');
+  String ratingAwardTotal(int n) =>
+      _t('ratingAwardTotal').replaceAll('{n}', '$n');
+  String get ratingAwardOk => _t('ratingAwardOk');
+  String get ratingRulesIntro => _t('ratingRulesIntro');
+  String get ratingRuleProductionTitle => _t('ratingRuleProductionTitle');
+  String get ratingRuleProductionDesc => _t('ratingRuleProductionDesc');
+  String get ratingRuleSetupTitle => _t('ratingRuleSetupTitle');
+  String get ratingRuleSetupDesc => _t('ratingRuleSetupDesc');
+  String get ratingRulesNoteTitle => _t('ratingRulesNoteTitle');
+  String get ratingRulesNote3 => _t('ratingRulesNote3');
+  String get ratingRulesNote4 => _t('ratingRulesNote4');
+  String get ratingSettingsAuto => _t('ratingSettingsAuto');
+  String get ratingBusinessPhoto => _t('ratingBusinessPhoto');
+  String get ratingShowPhone => _t('ratingShowPhone');
+  String get ratingShowProducts => _t('ratingShowProducts');
+  String get ratingShowProductsHint => _t('ratingShowProductsHint');
+  String get ratingShowLocation => _t('ratingShowLocation');
+  String get ratingLocationDetect => _t('ratingLocationDetect');
+  String get ratingLocationUpdate => _t('ratingLocationUpdate');
+  String get ratingLocationNone => _t('ratingLocationNone');
+  String get ratingSettingsSaved => _t('ratingSettingsSaved');
+  String get ratingCall => _t('ratingCall');
+  String get ratingOpenMap => _t('ratingOpenMap');
+  String get ratingProducts => _t('ratingProducts');
+  String get ratingNoExtraInfo => _t('ratingNoExtraInfo');
+  String get ratingHistoryEmpty => _t('ratingHistoryEmpty');
+  String get ratingNotListedTitle => _t('ratingNotListedTitle');
+  String get ratingNotListedBody => _t('ratingNotListedBody');
+  String get ratingEmptyHint => _t('ratingEmptyHint');
+  String get ratingReasonVerified => _t('ratingReasonVerified');
+  String get ratingRuleVerifiedTitle => _t('ratingRuleVerifiedTitle');
+  String get ratingRuleVerifiedDesc => _t('ratingRuleVerifiedDesc');
+  String get ratingRulesNote1 => _t('ratingRulesNote1');
+  String get ratingRulesNote2 => _t('ratingRulesNote2');
+  String get ratingTotalPoints => _t('ratingTotalPoints');
+  String get inventoryTitle => _t('inventoryTitle');
+  String get inventoryTotalValue => _t('inventoryTotalValue');
+  String inventoryLowCount(int n) =>
+      _t('inventoryLowCount').replaceAll('{n}', '$n');
+  String get inventoryEmptyTitle => _t('inventoryEmptyTitle');
+  String get inventoryEmptySubtitle => _t('inventoryEmptySubtitle');
+  String get inventoryRestock => _t('inventoryRestock');
+  String get inventoryRestockTitle => _t('inventoryRestockTitle');
+  String get inventoryHistory => _t('inventoryHistory');
+  String get inventoryLow => _t('inventoryLow');
+  String get inventoryOut => _t('inventoryOut');
+  String inventoryDaysLeft(String n) =>
+      _t('inventoryDaysLeft').replaceAll('{n}', n);
+  String get inventoryStock => _t('inventoryStock');
+  String get inventoryUnitPrice => _t('inventoryUnitPrice');
+  String get inventoryValue => _t('inventoryValue');
+  String get inventoryCount => _t('inventoryCount');
+  String get inventoryCountHint => _t('inventoryCountHint');
+  String get inventoryCountSaved => _t('inventoryCountSaved');
+  String get inventoryMinStock => _t('inventoryMinStock');
+  String get inventoryMinStockAuto => _t('inventoryMinStockAuto');
+  String get inventoryNewIngredient => _t('inventoryNewIngredient');
+  String get inventoryQuantity => _t('inventoryQuantity');
+  String get inventoryTotalAmount => _t('inventoryTotalAmount');
+  String get inventoryCashNote => _t('inventoryCashNote');
+  String get inventoryRestockSaved => _t('inventoryRestockSaved');
+  String get inventorySearchHint => _t('inventorySearchHint');
+  String get inventoryTypeAll => _t('inventoryTypeAll');
+  String get inventoryTypeConsumption => _t('inventoryTypeConsumption');
+  String get inventoryHistoryEmpty => _t('inventoryHistoryEmpty');
+  String get inventoryDeleteTitle => _t('inventoryDeleteTitle');
+  String get inventoryDeleteBody => _t('inventoryDeleteBody');
+  String inventoryLowBanner(String names) =>
+      _t('inventoryLowBanner').replaceAll('{names}', names);
+  String inventoryRemaining(String v) =>
+      _t('inventoryRemaining').replaceAll('{v}', v);
+  String get inventoryDate => _t('inventoryDate');
+  String get inventoryToday => _t('inventoryToday');
+  String get inventoryPickIngredient => _t('inventoryPickIngredient');
+  String get inventoryValidation => _t('inventoryValidation');
+  String get productionSettingsTitle => _t('productionSettingsTitle');
+  String get productionSettingWithoutRecipe =>
+      _t('productionSettingWithoutRecipe');
+  String get productionSettingWithoutRecipeDesc =>
+      _t('productionSettingWithoutRecipeDesc');
+  String get productionOutQtyTitle => _t('productionOutQtyTitle');
+  String get productionOutEnableWithoutRecipe =>
+      _t('productionOutEnableWithoutRecipe');
+  String get productionOutItemsEmpty => _t('productionOutItemsEmpty');
+  String get productionOutTotalPieces => _t('productionOutTotalPieces');
+  String get productionOutSaveChanges => _t('productionOutSaveChanges');
+  String get productionEditTitle => _t('productionEditTitle');
+  String get productionDetailProducts => _t('productionDetailProducts');
+  String get recipeOutputsAdd => _t('recipeOutputsAdd');
+  String get recipeOutputsAddHint => _t('recipeOutputsAddHint');
+  String get recipeOutputsMultiHint => _t('recipeOutputsMultiHint');
+  String get recipeOutputsPickTitle => _t('recipeOutputsPickTitle');
+  String get recipeOutputsPickEmpty => _t('recipeOutputsPickEmpty');
 
   // ─── Mahsulot turlari (bread-categories) ───
   String get productCategoriesTitle => _t('productCategoriesTitle');
@@ -706,9 +884,38 @@ class S {
   String get languageSelectTitle => _t('languageSelectTitle');
   String get languageSelectSubtitle => _t('languageSelectSubtitle');
   String get onboardingContinue => _t('onboardingContinue');
+  // ─── Biznes yaratish: nom va joylashuv ───
+  String get shopNameQuestion => _t('shopNameQuestion');
+  String get shopOptional => _t('shopOptional');
+  String get shopMyLocation => _t('shopMyLocation');
+  String get shopPickOnMap => _t('shopPickOnMap');
+  String get shopConfirmLocation => _t('shopConfirmLocation');
+  String get shopMoveMapHint => _t('shopMoveMapHint');
+  String get shopAddressLoading => _t('shopAddressLoading');
+  String get shopLocationChange => _t('shopLocationChange');
+
+  // ─── Kirish oqimi (telefon → parol yoki SMS kod → ixtiyoriy parol) ───
+  String get authPhoneTitle => _t('authPhoneTitle');
+  String get authPasswordTitle => _t('authPasswordTitle');
+  String get authLoginWithCode => _t('authLoginWithCode');
+  String get authCodeTitle => _t('authCodeTitle');
+  String authCodeSentTo(String phone) =>
+      _t('authCodeSentTo').replaceAll('{phone}', phone);
+  String get authChangeNumber => _t('authChangeNumber');
+  String get authSetPasswordSubtitle => _t('authSetPasswordSubtitle');
+  String get authRepeatPassword => _t('authRepeatPassword');
+  String get authPasswordsMismatch => _t('authPasswordsMismatch');
+  String get authSave => _t('authSave');
+  String get authLater => _t('authLater');
+
+  /// Tanishtiruv slaydidagi 3 ta qisqa band: [slide] 1..3, [point] 'a'..'c'.
+  String onboardingPoint(int slide, String point) => _t('ob$slide$point');
+
   String get authErrorGoogleNoToken => _t('authErrorGoogleNoToken');
   String get authErrorAppleNoToken => _t('authErrorAppleNoToken');
   String get authErrorGoogleUnsupported => _t('authErrorGoogleUnsupported');
+  String get verifiedAccount => _t('verifiedAccount');
+  String get verifiedAccountDesc => _t('verifiedAccountDesc');
   String get aboutApp => _t('aboutApp');
   String get aboutAppDescription => _t('aboutAppDescription');
   String get developer => _t('developer');
@@ -1171,13 +1378,215 @@ class S {
   };
 
   static const _uz = {
+    'inventorySave': 'Saqlash',
+    'inventoryAuto': 'Avtomatik',
+    'ratingYourPlace': 'Sizning o\'rningiz',
+    'ratingLeaderNow': 'Siz yetakchisiz! O\'rningizni saqlab qoling',
+    'ratingToNext': '{place}-o\'ringa chiqish uchun yana {n} ball',
+    'ratingWouldBe':
+        'Hisobingiz tasdiqlansa, hozir {place}-o\'rinda bo\'lardingiz',
+    'ratingNotListedShort':
+        'Reytingda faqat tasdiqlangan bizneslar ko\'rinadi. Ballaringiz yig\'ilib boryapti.',
+    'ratingLeaders': 'Yetakchilar',
+    'ratingBusinessesCount': '{n} ta biznes',
+    'ratingPlaceLabel': 'O\'rin',
+    'ratingPointsLabel': 'Ball',
+    'ratingPreviewTitle': 'Reytingda shunday ko\'rinasiz',
+    'ratingExtraInfo': 'Qo\'shimcha ma\'lumotlar',
+    'ratingPhoneMissingTitle': 'Telefon raqam ulanmagan',
+    'ratingPhoneMissingBody':
+        'Siz telefon raqam bilan emas, email orqali ro\'yxatdan o\'tgansiz. Reytingda raqam ko\'rinishi uchun profilingizga telefon raqamingizni ulang.',
+    'ratingPhoneLink': 'Raqam ulash',
+    'linkPhoneAction': 'Ulash',
+    'linkPhoneTitle': 'Telefon raqam ulash',
+    'linkPhoneNewTitle': 'Telefon raqamingiz',
+    'linkPhoneSubtitle':
+        'Raqamingizga tasdiqlash kodi yuboriladi. Keyin shu raqam bilan ham kira olasiz.',
+    'linkPhoneSuccess': 'Telefon raqam ulandi.',
+    'imagePick': 'Rasm tanlash',
+    'imageChange': 'Rasmni almashtirish',
+    'imageRemove': 'Rasmni o\'chirish',
+    'ratingTitle': 'Reyting',
+    'ratingPoints': 'ball',
+    'ratingMyRank': '{rank}-o\'rin · {total} ta biznes ichida',
+    'ratingPlace': '{rank}-o\'rin',
+    'ratingHistory': 'Ball tarixi',
+    'ratingRules': 'Reyting shartlari',
+    'ratingSettings': 'Reyting sozlamalari',
+    'ratingEmpty': 'Hozircha reytingda bizneslar yo\'q',
+    'ratingYou': 'siz',
+    'ratingReasonProduction': 'Mahsulot chiqargan kun uchun',
+    'ratingReasonSetup': 'Sozlamalarni to\'liq sozlagani uchun',
+    'ratingReasonOther': 'Bonus ball',
+    'ratingAwardTitle': 'Ball qo\'shildi!',
+    'ratingAwardTotal': 'Jami: {n} ball',
+    'ratingAwardOk': 'Ajoyib!',
+    'ratingRulesIntro': 'Ball qanday yig\'iladi?',
+    'ratingRuleProductionTitle': 'Har kuni mahsulot chiqarish',
+    'ratingRuleProductionDesc':
+        '"Mahsulot chiqdi" kiritgan har bir kun uchun — kuniga bir marta.',
+    'ratingRuleSetupTitle': 'Sozlamalarni to\'liq sozlash',
+    'ratingRuleSetupDesc':
+        'Mahsulot, xom ashyo va retseptni kiritganingizda — bir marta.',
+    'ratingRulesNoteTitle': 'Muhim',
+    'ratingRulesNote3':
+        'Ball teng bo\'lsa, oldinroq qo\'shilgan biznes yuqorida turadi.',
+    'ratingRulesNote4': '1, 2 va 3-o\'rinlar alohida belgilanadi.',
+    'ratingSettingsAuto':
+        'Biznes nomi, rasmi va bali reytingda avtomatik ko\'rinadi. Quyida yana nimalar ko\'rinishini tanlang.',
+    'ratingBusinessPhoto': 'Biznes rasmi',
+    'ratingShowPhone': 'Telefon raqam ko\'rinsin',
+    'ratingShowProducts': 'Mahsulotlar ko\'rinsin',
+    'ratingShowProductsHint':
+        'Mahsulot turlari rasmi bilan ko\'rinadi. Rasmlarni Sozlamalar → Mahsulotlar bo\'limida qo\'shing.',
+    'ratingShowLocation': 'Joylashuv ko\'rinsin',
+    'ratingLocationDetect': 'Aniqlash',
+    'ratingLocationUpdate': 'Yangilash',
+    'ratingLocationNone': 'Joylashuv hali aniqlanmagan',
+    'ratingSettingsSaved': 'Sozlamalar saqlandi',
+    'ratingCall': 'Qo\'ng\'iroq',
+    'ratingOpenMap': 'Xaritada',
+    'ratingProducts': 'Mahsulotlar',
+    'ratingNoExtraInfo': 'Biznes qo\'shimcha ma\'lumot ulashmagan.',
+    'ratingHistoryEmpty': 'Hozircha ball yo\'q',
+    'ratingNotListedTitle': 'Hali reytingda emassiz',
+    'ratingNotListedBody':
+        'Reytingda faqat tasdiqlangan bizneslar ko\'rinadi. Ballaringiz baribir yig\'ilib boradi — hisobingiz tasdiqlangach, darhol o\'z o\'rningizni egallaysiz.',
+    'ratingEmptyHint': 'Tasdiqlangan bizneslar shu yerda ko\'rinadi.',
+    'ratingReasonVerified': 'Hisob tasdiqlangani uchun',
+    'ratingRuleVerifiedTitle': 'Tasdiqlangan hisob',
+    'ratingRuleVerifiedDesc':
+        'Hisobingiz tasdiqlanganda — har bir muddat uchun.',
+    'ratingRulesNote1': 'Reytingda faqat tasdiqlangan bizneslar ko\'rinadi.',
+    'ratingRulesNote2':
+        'Ball hamma bizneslarga yig\'iladi — hisobingiz tasdiqlangach, to\'plagan ballaringiz bilan reytingga chiqasiz.',
+    'ratingTotalPoints': 'Jami ball',
+    'inventoryTitle': 'Xomashyo ombori',
+    'inventoryTotalValue': 'Ombordagi qiymat',
+    'inventoryLowCount': '{n} ta kam qoldi',
+    'inventoryEmptyTitle': 'Ombor hali bo‘sh',
+    'inventoryEmptySubtitle':
+        'Xom ashyo sotib olganda kirim qiling — qoldiq va narx o‘zi hisoblanadi',
+    'inventoryRestock': 'Kirim',
+    'inventoryRestockTitle': 'Xom ashyo kirimi',
+    'inventoryHistory': 'Kirim tarixi',
+    'inventoryLow': 'Kam qoldi',
+    'inventoryOut': 'Tugagan',
+    'inventoryDaysLeft': '~{n} kunga yetadi',
+    'inventoryStock': 'Qoldiq',
+    'inventoryUnitPrice': 'Birlik narxi',
+    'inventoryValue': 'Qiymati',
+    'inventoryCount': 'Sanash',
+    'inventoryCountHint': 'Omborda aslida qancha bor?',
+    'inventoryCountSaved': 'Qoldiq yangilandi',
+    'inventoryMinStock': 'Ogohlantirish chegarasi',
+    'inventoryMinStockAuto': 'Avtomatik — 2 kunga yetmasa',
+    'inventoryNewIngredient': 'Yangi xom ashyo',
+    'inventoryQuantity': 'Miqdori',
+    'inventoryTotalAmount': 'Umumiy summa',
+    'inventoryCashNote': 'Summa kassaga chiqim bo‘lib yoziladi',
+    'inventoryRestockSaved': 'Kirim saqlandi',
+    'inventorySearchHint': 'Xom ashyo yoki izoh',
+    'inventoryTypeAll': 'Hammasi',
+    'inventoryTypeConsumption': 'Sarf',
+    'inventoryHistoryEmpty': 'Hech narsa topilmadi',
+    'inventoryDeleteTitle': 'Kirimni o‘chirasizmi?',
+    'inventoryDeleteBody':
+        'Ombor qoldig‘i va kassadagi chiqim ham bekor bo‘ladi.',
+    'inventoryLowBanner': 'Kam qoldi: {names}',
+    'inventoryRemaining': 'Qoldiq: {v}',
+    'inventoryDate': 'Sana',
+    'inventoryToday': 'Bugun',
+    'inventoryPickIngredient': 'Xom ashyoni tanlang',
+    'inventoryValidation': 'Miqdor va summani kiriting',
+    'recipeKindPickTitle': 'Qanday hisoblash yaratamiz?',
+    'recipeKindSingleTitle': 'Bitta mahsulot',
+    'recipeKindSingleSubtitle': '1 partiyadan faqat bitta mahsulot chiqadi',
+    'recipeKindMixTitle': 'Aralash partiya',
+    'recipeKindMixSubtitle': '1 partiyadan bir necha xil mahsulot chiqadi',
+    'recipeSectionSingle': 'Mahsulot retseptlari',
+    'recipeSectionMix': 'Aralash partiyalar',
+    'mixCreateTitle': 'Aralash partiya',
+    'mixEditTitle': 'Aralash partiyani tahrirlash',
+    'mixProductsTitle': 'Qaysi mahsulotlar chiqadi?',
+    'mixProductsHint':
+        'Kamida 2 ta. O‘z retsepti bor mahsulotlarni ham qo‘shsa bo‘ladi.',
+    'mixUnitTitle': 'Partiya birligi',
+    'mixCopyFrom': 'Retseptdan olish:',
+    'mixCopyConfirmTitle': 'Xom ashyo almashtirilsinmi?',
+    'mixCopyConfirmAction': 'Almashtirish',
+    'mixValidationProducts': 'Kamida 2 ta mahsulot qo‘shing',
+    'mixNameLabel': 'Nomi',
+    'mixNameHint': 'Masalan: Oddiy xamir',
+    'mixUnitCostTitle': '1 dona tannarxi (sotuv qiymatiga qarab)',
+    'recipeOutputsAddCount': 'Qo‘shish ({n})',
+    'mixCopyConfirmBody':
+        'Hozirgi ro‘yxat «{name}» xom ashyosi bilan almashtiriladi.',
+    'mixBatchCost': '1 {unit} xarajati',
+    'productionOutRecipeLabel': 'Nima tayyorlandi?',
+    'productionOutNoRecipes':
+        'Hali hisoblash yo‘q. Avval «Hisoblash» bo‘limida retsept yarating.',
+    'productionOutItemsTitle': 'Nima chiqdi?',
+    'productionOutItemsHint':
+        'Odatiy taqsimotdan to‘ldirildi. Bugun boshqacha bo‘lsa — sonini o‘zgartiring.',
+    'productionOutItemsReset': 'Odatiyga qaytarish',
+    'productionSettingsTitle': 'Chiqim sozlamalari',
+    'productionSettingWithoutRecipe': 'Retseptsiz mahsulotlar',
+    'productionSettingWithoutRecipeDesc':
+        'Retsepti yo‘q mahsulotni ham chiqim qilish — faqat soni kiritiladi',
+    'productionOutQtyTitle': 'Nechta chiqdi?',
+    'productionOutEnableWithoutRecipe': 'Retseptsiz kiritishni yoqish',
+    'productionOutItemsEmpty': 'Kamida bitta mahsulot sonini kiriting',
+    'productionOutTotalPieces': 'Jami chiqdi',
+    'productionOutSaveChanges': 'O‘zgarishlarni saqlash',
+    'productionEditTitle': 'Chiqimni tahrirlash',
+    'productionDetailProducts': 'Mahsulotlar bo‘yicha',
+    'recipeOutputsAdd': 'Yana mahsulot qo‘shish',
+    'recipeOutputsAddHint': 'Bir partiyadan bir necha xil mahsulot chiqsa',
+    'recipeOutputsMultiHint':
+        'Bu odatiy taqsimot. Chiqim kiritayotganda har safar o‘zgartirsa bo‘ladi. Xarajat mahsulotlarga sotuv qiymatiga qarab bo‘linadi.',
+    'recipeOutputsPickTitle': 'Yana qaysi mahsulot chiqadi?',
+    'recipeOutputsPickEmpty':
+        'Qo‘shish uchun bo‘sh mahsulot yo‘q. Avval «Mahsulotlar» bo‘limida yangi mahsulot yarating.',
+    'shopAddressLoading': "Manzil aniqlanmoqda…",
+    // Biznes yaratish — nom va joylashuv.
+    'shopNameQuestion': "Biznesingiz nomi qanday?",
+    'shopOptional': "ixtiyoriy",
+    'shopMyLocation': "Hozirgi joyim",
+    'shopPickOnMap': "Xaritadan",
+    'shopConfirmLocation': "Shu joyni tanlash",
+    'shopMoveMapHint': "Xaritani suring — belgi aniq joyga tushsin",
+    'shopLocationChange': "O'zgartirish",
+    // Kirish oqimi va tanishtiruv (phone-first auth).
+    'authPhoneTitle': "Telefon raqamingiz",
+    'authPasswordTitle': "Parolingizni kiriting",
+    'authLoginWithCode': "Parolni unutdingizmi? SMS kod bilan kiring",
+    'authCodeTitle': "SMS kodni kiriting",
+    'authCodeSentTo': "{phone} raqamiga 4 xonali kod yuborildi",
+    'authChangeNumber': "Raqamni o'zgartirish",
+    'authSetPasswordSubtitle':
+        "Keyingi safar tez kirish uchun parol qo'ying. Buni keyinroq ham qilishingiz mumkin.",
+    'authRepeatPassword': "Parolni takrorlang",
+    'authPasswordsMismatch': "Parollar bir xil emas",
+    'authSave': "Saqlash",
+    'authLater': "Keyinroq",
+    'ob1a': "Nonvoyxona, somsaxona, shashlikxona va boshqalar",
+    'ob1b': "Bir nechta biznes bitta ilovada",
+    'ob1c': "Xodimlar bilan birga ishlash",
+    'ob2a': "Retsept bo'yicha tannarx avtomatik",
+    'ob2b': "Har bir mahsulot foydasi aniq",
+    'ob2c': "Xom ashyo sarfi hisobi",
+    'ob3a': "Kunlik ishlab chiqarish va sotuv",
+    'ob3b': "Kassa: kirim va chiqim",
+    'ob3c': "Zakazlar va do'konlar nazorati",
     'changePasswordTitle': "Parolni o'zgartirish",
     'changePasswordMenuDesc': "Kirish parolini yangilash",
     'setPasswordTitle': "Parol o'rnatish",
-    'setPasswordHint': "Tizimga kirdingiz. Endi yangi parol o'rnating — keyingi safar shu parol bilan kirasiz.",
+    'setPasswordHint':
+        "Tizimga kirdingiz. Endi yangi parol o'rnating — keyingi safar shu parol bilan kirasiz.",
     'currentPasswordHint': "Joriy parol",
     'passwordChangedSuccess': "Parol o'zgartirildi",
-    'passwordMinHint': "Kamida 6 belgi",
+    'passwordMinHint': "Kamida 8 belgi",
     'statsChartTitle': "Oxirgi 30 kun",
     'statsIncome': "Daromad",
     'statsExpense': "Xarajat",
@@ -1185,10 +1594,12 @@ class S {
     'statsTotalsTitle': "Umumiy summalar",
     'statsIngredientCost': "Xom ashyo",
     'statsExternalExpenses': "Boshqa xarajatlar",
-    'statsEmptyDesc': "Chiqim va xarajat kiritilgach, bu yerda grafik paydo bo'ladi",
+    'statsEmptyDesc':
+        "Chiqim va xarajat kiritilgach, bu yerda grafik paydo bo'ladi",
     'statsTrueCostTitle': "Mahsulot asl tannarxi",
     'statsTrueCostInfoTitle': "Asl tannarx nima?",
-    'statsTrueCostInfoBody': "Hisoblash sahifasidagi tannarx faqat xom ashyodan hisoblanadi. Lekin mahsulot ijara, yoqilg'i, ish haqi kabi boshqa xarajatlarni ham o'ziga oladi.\n\nAsl tannarx — xom ashyo ustiga shu xarajatlarning mahsulotga to'g'ri keladigan ulushi qo'shilgani.\n\nTaqsimlash daromad ulushi bo'yicha: ko'proq pul keltirgan mahsulot ko'proq xarajat ko'taradi. Masalan 300 000 so'm boshqa xarajat bo'lsa va somsa umumiy daromadning 2/3 qismini bergan bo'lsa, unga 200 000 so'm to'g'ri keladi.\n\nSotuv narxini shu raqamdan yuqori qo'ying — aks holda mahsulot zarar keltiradi.",
+    'statsTrueCostInfoBody':
+        "Hisoblash sahifasidagi tannarx faqat xom ashyodan hisoblanadi. Lekin mahsulot ijara, yoqilg'i, ish haqi kabi boshqa xarajatlarni ham o'ziga oladi.\n\nAsl tannarx — xom ashyo ustiga shu xarajatlarning mahsulotga to'g'ri keladigan ulushi qo'shilgani.\n\nTaqsimlash daromad ulushi bo'yicha: ko'proq pul keltirgan mahsulot ko'proq xarajat ko'taradi. Masalan 300 000 so'm boshqa xarajat bo'lsa va somsa umumiy daromadning 2/3 qismini bergan bo'lsa, unga 200 000 so'm to'g'ri keladi.\n\nSotuv narxini shu raqamdan yuqori qo'ying — aks holda mahsulot zarar keltiradi.",
     'notificationsTitle': "Bildirishnomalar",
     'notificationsMenuDesc': "Xabarlar va eslatmalar",
     'notificationsEmptyTitle': "Bildirishnoma yo'q",
@@ -1199,7 +1610,8 @@ class S {
     'notificationsSettings': "Bildirishnoma sozlamalari",
     'notifPrefAll': "Barcha bildirishnomalar",
     'notifPrefAllDesc': "Kunlik tilak va zakaz eslatmalarini boshqaradi",
-    'notifPrefsNote': "O'chirilsa kunlik tilak va zakaz eslatmalari kelmaydi. Xodim qo'shilishi va tizim xabarlari muhim — ular baribir yetkaziladi.",
+    'notifPrefsNote':
+        "O'chirilsa kunlik tilak va zakaz eslatmalari kelmaydi. Xodim qo'shilishi va tizim xabarlari muhim — ular baribir yetkaziladi.",
     'ordersNewTitle': 'Yangi zakaz',
     'ordersEditTitle': 'Zakazni tahrirlash',
     'ordersDetailTitle': 'Zakaz',
@@ -1298,7 +1710,8 @@ class S {
     'featureNotEnabledTitle': 'Bo\'lim yoqilmagan',
     'featureNotEnabledDesc': 'Bu bo\'lim hisobingizda hozircha yoqilmagan.',
     'telegramLinkPromptTitle': 'Telegramni ulang',
-    'telegramLinkPromptDesc': 'Muhim xabarlarni o\'z vaqtida olishingiz va kerak bo\'lganda siz bilan bog\'lana olishimiz uchun Telegram hisobingizni ulang.',
+    'telegramLinkPromptDesc':
+        'Muhim xabarlarni o\'z vaqtida olishingiz va kerak bo\'lganda siz bilan bog\'lana olishimiz uchun Telegram hisobingizni ulang.',
     'telegramLinkPromptAction': 'Ulash',
     'noPermissionDesc': 'Bu bo\'limga kirish uchun ruxsatingiz yo\'q',
     'quantityLabel': 'Miqdor',
@@ -1394,15 +1807,19 @@ class S {
     'changePhoneNotice': 'Kod tasdiqlanmaguncha eski raqamingiz o‘zgarmaydi.',
     'changePhoneSuccess': 'Telefon raqam o‘zgartirildi.',
     'updateAvailableTitle': 'Yangilanish bor',
-    'updateAvailableMessage': 'Ilovaning yangi versiyasi chiqdi. Hozir yangilaysizmi?',
-    'updateAvailableMessageVersion': 'Ilovaning yangi versiyasi chiqdi — {version}. Hozir yangilaysizmi?',
+    'updateAvailableMessage':
+        'Ilovaning yangi versiyasi chiqdi. Hozir yangilaysizmi?',
+    'updateAvailableMessageVersion':
+        'Ilovaning yangi versiyasi chiqdi — {version}. Hozir yangilaysizmi?',
     'updateNow': 'Yangilash',
     'updateLater': 'Keyinroq',
     'forgotPasswordPhoneTitle': 'Telefon raqamingiz',
-    'forgotPasswordPhoneSubtitle': "Ro'yxatdan o'tgan raqamingizni kiriting — SMS orqali kod yuboramiz.",
+    'forgotPasswordPhoneSubtitle':
+        "Ro'yxatdan o'tgan raqamingizni kiriting — SMS orqali kod yuboramiz.",
     'forgotPasswordCodeTitle': 'Tasdiqlash kodi',
     'forgotPasswordNewTitle': 'Yangi parol',
-    'forgotPasswordNewSubtitle': "Kamida 6 ta belgidan iborat yangi parol o'ylab toping.",
+    'forgotPasswordNewSubtitle':
+        "Kamida 8 ta belgidan iborat yangi parol o'ylab toping.",
     'forgotPasswordSendCode': 'Kod yuborish',
     'forgotPasswordSave': 'Saqlash va kirish',
     'newPasswordHint': 'Yangi parol',
@@ -1417,24 +1834,30 @@ class S {
     'cashCategoryRename': "Nomini o'zgartirish",
     'cashCategoryDeleteTitle': "Kategoriya o'chirilsinmi?",
     'cashCategoryInUse': 'Bu kategoriya yozuvlarda ishlatilgan',
-    'cashCreateIncomeSubtitle': 'Turini tanlang, summani kiriting — tez va tushunarli.',
+    'cashCreateIncomeSubtitle':
+        'Turini tanlang, summani kiriting — tez va tushunarli.',
     'cashNetResult': 'Sof natija',
     'cashProfit': 'Foyda',
     'cashLoss': 'Zarar',
     'cashIncome': 'Kirim',
     'cashExpense': 'Chiqim',
     'cashSettingsTitle': 'Kassa sozlamalari',
-    'cashSettingsSubtitle': "Asosiy sahifadagi amallar kassaga ko'chirilsinmi — o'zingiz tanlaysiz.",
+    'cashSettingsSubtitle':
+        "Asosiy sahifadagi amallar kassaga ko'chirilsinmi — o'zingiz tanlaysiz.",
     'cashSettingTrackProduction': 'Mahsulot chiqimi kassaga tushsin',
-    'cashSettingTrackProductionDesc': "Kunlik tushum kirim, xom ashyo qiymati chiqim bo'lib yoziladi",
+    'cashSettingTrackProductionDesc':
+        "Kunlik tushum kirim, xom ashyo qiymati chiqim bo'lib yoziladi",
     'cashSettingTrackReturns': 'Vozvrat kassaga tushsin',
-    'cashSettingTrackReturnsDesc': "Qaytarilgan mahsulot summasi chiqim bo'lib yoziladi",
-    'cashAutoEntryHint': "Bu yozuv asosiy sahifadan olingan — o'sha yerdan o'zgartiring",
+    'cashSettingTrackReturnsDesc':
+        "Qaytarilgan mahsulot summasi chiqim bo'lib yoziladi",
+    'cashAutoEntryHint':
+        "Bu yozuv asosiy sahifadan olingan — o'sha yerdan o'zgartiring",
     'cashCreateIncomeTitle': "Kirim qo'shish",
     'cashCreateExpenseTitle': "Chiqim qo'shish",
     'cashDescriptionHint': 'Ixtiyoriy izoh',
     'cashEmptyTitle': "Bu davrda harakat yo'q",
-    'cashEmptyMessage': "Kirim yoki chiqim qo'shing — davr foydasi shu yerda ko'rinadi",
+    'cashEmptyMessage':
+        "Kirim yoki chiqim qo'shing — davr foydasi shu yerda ko'rinadi",
     'cashDeleteTitle': "Yozuv o'chirilsinmi?",
     'cashDeleteMessage': "Bu amalni qaytarib bo'lmaydi.",
     'cashNet': 'Sof natija',
@@ -1580,7 +2003,8 @@ class S {
     'sectionsDrawerTitle': 'Bo‘limlar',
     'outletsBlockSubtitle': 'Kim qancha oldi, qancha to‘ladi',
     'outletsEmptyTitle': 'Do‘konlar hali yo‘q',
-    'outletsEmptySubtitle': 'Mahsulot tarqatadigan do‘konlaringizni qo‘shing — berilgan mahsulot, to‘lov va qoldiq shu yerda yuritiladi.',
+    'outletsEmptySubtitle':
+        'Mahsulot tarqatadigan do‘konlaringizni qo‘shing — berilgan mahsulot, to‘lov va qoldiq shu yerda yuritiladi.',
     'outletAdd': 'Do‘kon qo‘shish',
     'outletNew': 'Yangi do‘kon',
     'outletEdit': 'Do‘konni tahrirlash',
@@ -1596,7 +2020,8 @@ class S {
     'outletPhotoRemove': 'Rasmni olib tashlash',
     'outletSaved': 'Do‘kon saqlandi',
     'outletDeleteTitle': 'Do‘konni o‘chirish',
-    'outletDeleteBody': '«{name}» o‘chirilsinmi? Hisob-kitob tarixi saqlanib qoladi.',
+    'outletDeleteBody':
+        '«{name}» o‘chirilsinmi? Hisob-kitob tarixi saqlanib qoladi.',
     'outletDelivered': 'Berildi',
     'outletPaid': 'To‘landi',
     'outletReturned': 'Qaytdi',
@@ -1616,22 +2041,26 @@ class S {
     'outletDeliverTitle': 'Mahsulot berish',
     'outletReturnTitle': 'Mahsulot qaytarish',
     'outletPayTitle': 'To‘lov qabul qilish',
-    'outletItemsHint': 'Miqdorni kiriting — narx mahsulot narxidan olinadi, kerak bo‘lsa o‘zgartiring',
+    'outletItemsHint':
+        'Miqdorni kiriting — narx mahsulot narxidan olinadi, kerak bo‘lsa o‘zgartiring',
     'outletPaidNowLabel': 'Hozir naqd to‘landi',
     'outletPaidNowHint': '0 — nasiya',
     'outletTotalLabel': 'Jami',
     'outletAmountLabel': 'Summa',
     'outletEntrySaved': 'Yozildi',
-    'outletEntryDeleteBody': 'Bu yozuv o‘chirilsinmi? Qoldiq qayta hisoblanadi.',
+    'outletEntryDeleteBody':
+        'Bu yozuv o‘chirilsinmi? Qoldiq qayta hisoblanadi.',
     'outletValidationItems': 'Kamida bitta mahsulot miqdorini kiriting',
     'outletValidationAmount': 'Summani kiriting',
     'outletPaidExceeds': 'Naqd summa jamidan oshmasin',
     'cashSettingTrackOutlets': 'Do‘konlar hisob-kitobi',
-    'cashSettingTrackOutletsDesc': 'Nasiya berilgan mahsulot — kassadan chiqim, do‘kon to‘lovi — kirim bo‘lib yoziladi',
+    'cashSettingTrackOutletsDesc':
+        'Nasiya berilgan mahsulot — kassadan chiqim, do‘kon to‘lovi — kirim bo‘lib yoziladi',
     'dashboardOutletCredit': 'Do‘kon nasiyasi',
     'outletEdgeHint': 'Bo‘limlar',
     'recipeEditTitle': 'Hisoblashni tahrirlash',
-    'recipeEditHint': 'Xom ashyo qo‘shing yoki miqdorni o‘zgartiring — tannarx qayta hisoblanadi',
+    'recipeEditHint':
+        'Xom ashyo qo‘shing yoki miqdorni o‘zgartiring — tannarx qayta hisoblanadi',
     'recipeUpdateSuccess': 'Hisoblash yangilandi',
     'recipeEditPreviewTitle': 'Yangi hisob',
     'recipeStepMode': 'Hisob turi',
@@ -1643,7 +2072,8 @@ class S {
     'recipeSetPickTitle': 'Qaysi to‘plam siz uchun ma’qul?',
     'recipeCustomUnitAdd': 'O‘zim',
     'recipeCustomUnitTitle': 'O‘z partiya birligingiz',
-    'recipeCustomUnitSubtitle': 'Stiker tanlang va nom bering — faqat sizga ko‘rinadi',
+    'recipeCustomUnitSubtitle':
+        'Stiker tanlang va nom bering — faqat sizga ko‘rinadi',
     'recipeCustomUnitNameHint': 'Masalan: Laganda, Tandir',
     'recipeCustomUnitSaved': 'Birlik qo‘shildi',
     'recipeCustomUnitDeleteTitle': 'Birlikni o‘chirish',
@@ -1651,7 +2081,8 @@ class S {
     'recipeIngredientTapHint': 'Xom ashyoni bosing — ro‘yxatga qo‘shiladi',
     'recipeValidationQuantityMissing': 'Har bir xom ashyo miqdorini kiriting',
     'recipeSingleIngredientTitle': 'Faqat 1 ta xom ashyo',
-    'recipeSingleIngredientBody': 'Odatda mahsulot tarkibida bir nechta xom ashyo bo‘ladi. Qolganlarini ham qo‘shasizmi?',
+    'recipeSingleIngredientBody':
+        'Odatda mahsulot tarkibida bir nechta xom ashyo bo‘ladi. Qolganlarini ham qo‘shasizmi?',
     'recipeSingleIngredientAddMore': 'Yana qo‘shish',
     'recipeSingleIngredientSaveAnyway': 'Shunday saqlash',
     'recipeSingleUnitMissing': 'Bir dona hisobi uchun «Dona» birligi topilmadi',
@@ -1788,6 +2219,9 @@ class S {
     'returnValidationPrice': 'Narxni to‘g‘ri kiriting',
     'returnSuccess': 'Vozvrat qayd etildi',
     'returnPieceSuffix': 'ta',
+    'returnTotalLabel': 'Qaytgan summa',
+    'returnAddReason': 'Sabab qo\'shish',
+    'entryChange': 'O\'zgartirish',
     'productCategoriesTitle': 'Mahsulot turlari',
     'productCategoriesEmptyTitle': 'Hali mahsulot turlari yo\'q',
     'productCategoriesEmptySubtitle':
@@ -1849,6 +2283,9 @@ class S {
     'enabled': 'Yoqilgan',
     'disabled': 'O\'chirilgan',
     'language': 'Til',
+    'verifiedAccount': 'Tasdiqlangan hisob',
+    'verifiedAccountDesc':
+        'Hisobingiz tasdiqlangan. TAQSEEM\'ning barcha imkoniyatlari siz uchun ochiq.',
     'aboutApp': 'Ilova haqida',
     'aboutAppDescription':
         "TAQSEEM — kichik va o'rta ishlab chiqaruvchi bizneslar uchun tannarx, foyda va xarajatlarni aniq hisoblash ilovasi.",
@@ -2162,13 +2599,213 @@ class S {
   };
 
   static const _uzCyrl = {
+    'inventorySave': 'Сақлаш',
+    'inventoryAuto': 'Автоматик',
+    'ratingYourPlace': 'Сизнинг ўрнингиз',
+    'ratingLeaderNow': 'Сиз етакчисиз! Ўрнингизни сақлаб қолинг',
+    'ratingToNext': '{place}-ўринга чиқиш учун яна {n} балл',
+    'ratingWouldBe': 'Ҳисобингиз тасдиқланса, ҳозир {place}-ўринда бўлардингиз',
+    'ratingNotListedShort':
+        'Рейтингда фақат тасдиқланган бизнеслар кўринади. Балларингиз йиғилиб боряпти.',
+    'ratingLeaders': 'Етакчилар',
+    'ratingBusinessesCount': '{n} та бизнес',
+    'ratingPlaceLabel': 'Ўрин',
+    'ratingPointsLabel': 'Балл',
+    'ratingPreviewTitle': 'Рейтингда шундай кўринасиз',
+    'ratingExtraInfo': 'Қўшимча маълумотлар',
+    'ratingPhoneMissingTitle': 'Телефон рақам уланмаган',
+    'ratingPhoneMissingBody':
+        'Сиз телефон рақам билан эмас, эмаил орқали рўйхатдан ўтгансиз. Рейтингда рақам кўриниши учун профилингизга телефон рақамингизни уланг.',
+    'ratingPhoneLink': 'Рақам улаш',
+    'linkPhoneAction': 'Улаш',
+    'linkPhoneTitle': 'Телефон рақам улаш',
+    'linkPhoneNewTitle': 'Телефон рақамингиз',
+    'linkPhoneSubtitle':
+        'Рақамингизга тасдиқлаш коди юборилади. Кейин шу рақам билан ҳам кира оласиз.',
+    'linkPhoneSuccess': 'Телефон рақам уланди.',
+    'imagePick': 'Расм танлаш',
+    'imageChange': 'Расмни алмаштириш',
+    'imageRemove': 'Расмни ўчириш',
+    'ratingTitle': 'Рейтинг',
+    'ratingPoints': 'балл',
+    'ratingMyRank': '{rank}-ўрин · {total} та бизнес ичида',
+    'ratingPlace': '{rank}-ўрин',
+    'ratingHistory': 'Балл тарихи',
+    'ratingRules': 'Рейтинг шартлари',
+    'ratingSettings': 'Рейтинг созламалари',
+    'ratingEmpty': 'Ҳозирча рейтингда бизнеслар ёъқ',
+    'ratingYou': 'сиз',
+    'ratingReasonProduction': 'Маҳсулот чиқарган кун учун',
+    'ratingReasonSetup': 'Созламаларни тўлиқ созлагани учун',
+    'ratingReasonOther': 'Бонус балл',
+    'ratingAwardTitle': 'Балл қўшилди!',
+    'ratingAwardTotal': 'Жами: {n} балл',
+    'ratingAwardOk': 'Ажойиб!',
+    'ratingRulesIntro': 'Балл қандай йиғилади?',
+    'ratingRuleProductionTitle': 'Ҳар куни маҳсулот чиқариш',
+    'ratingRuleProductionDesc':
+        '"Маҳсулот чиқди" киритган ҳар бир кун учун — кунига бир марта.',
+    'ratingRuleSetupTitle': 'Созламаларни тўлиқ созлаш',
+    'ratingRuleSetupDesc':
+        'Маҳсулот, хом ашё ва ретсептни киритганингизда — бир марта.',
+    'ratingRulesNoteTitle': 'Муҳим',
+    'ratingRulesNote3':
+        'Балл тенг бўлса, олдинроқ қўшилган бизнес юқорида туради.',
+    'ratingRulesNote4': '1, 2 ва 3-ўринлар алоҳида белгиланади.',
+    'ratingSettingsAuto':
+        'Бизнес номи, расми ва бали рейтингда автоматик кўринади. Қуйида яна нималар кўринишини танланг.',
+    'ratingBusinessPhoto': 'Бизнес расми',
+    'ratingShowPhone': 'Телефон рақам кўринсин',
+    'ratingShowProducts': 'Маҳсулотлар кўринсин',
+    'ratingShowProductsHint':
+        'Маҳсулот турлари расми билан кўринади. Расмларни Созламалар → Маҳсулотлар бўлимида қўшинг.',
+    'ratingShowLocation': 'Жойлашув кўринсин',
+    'ratingLocationDetect': 'Аниқлаш',
+    'ratingLocationUpdate': 'Янгилаш',
+    'ratingLocationNone': 'Жойлашув ҳали аниқланмаган',
+    'ratingSettingsSaved': 'Созламалар сақланди',
+    'ratingCall': 'Қўнғироқ',
+    'ratingOpenMap': 'Харитада',
+    'ratingProducts': 'Маҳсулотлар',
+    'ratingNoExtraInfo': 'Бизнес қўшимча маълумот улашмаган.',
+    'ratingHistoryEmpty': 'Ҳозирча балл ёъқ',
+    'ratingNotListedTitle': 'Ҳали рейтингда эмассиз',
+    'ratingNotListedBody':
+        'Рейтингда фақат тасдиқланган бизнеслар кўринади. Балларингиз барибир йиғилиб боради — ҳисобингиз тасдиқлангач, дарҳол ўз ўрнингизни эгаллайсиз.',
+    'ratingEmptyHint': 'Тасдиқланган бизнеслар шу ерда кўринади.',
+    'ratingReasonVerified': 'Ҳисоб тасдиқлангани учун',
+    'ratingRuleVerifiedTitle': 'Тасдиқланган ҳисоб',
+    'ratingRuleVerifiedDesc':
+        'Ҳисобингиз тасдиқланганда — ҳар бир муддат учун.',
+    'ratingRulesNote1': 'Рейтингда фақат тасдиқланган бизнеслар кўринади.',
+    'ratingRulesNote2':
+        'Балл ҳамма бизнесларга йиғилади — ҳисобингиз тасдиқлангач, тўплаган балларингиз билан рейтингга чиқасиз.',
+    'ratingTotalPoints': 'Жами балл',
+    'inventoryTitle': 'Хомашё омбори',
+    'inventoryTotalValue': 'Омбордаги қиймат',
+    'inventoryLowCount': '{n} та кам қолди',
+    'inventoryEmptyTitle': 'Омбор ҳали бўш',
+    'inventoryEmptySubtitle':
+        'Хом ашё сотиб олганда кирим қилинг — қолдиқ ва нарх ўзи ҳисобланади',
+    'inventoryRestock': 'Кирим',
+    'inventoryRestockTitle': 'Хом ашё кирими',
+    'inventoryHistory': 'Кирим тарихи',
+    'inventoryLow': 'Кам қолди',
+    'inventoryOut': 'Тугаган',
+    'inventoryDaysLeft': '~{n} кунга етади',
+    'inventoryStock': 'Қолдиқ',
+    'inventoryUnitPrice': 'Бирлик нархи',
+    'inventoryValue': 'Қиймати',
+    'inventoryCount': 'Санаш',
+    'inventoryCountHint': 'Омборда аслида қанча бор?',
+    'inventoryCountSaved': 'Қолдиқ янгиланди',
+    'inventoryMinStock': 'Огоҳлантириш чегараси',
+    'inventoryMinStockAuto': 'Автоматик — 2 кунга етмаса',
+    'inventoryNewIngredient': 'Янги хом ашё',
+    'inventoryQuantity': 'Миқдори',
+    'inventoryTotalAmount': 'Умумий сумма',
+    'inventoryCashNote': 'Сумма кассага чиқим бўлиб ёзилади',
+    'inventoryRestockSaved': 'Кирим сақланди',
+    'inventorySearchHint': 'Хом ашё ёки изоҳ',
+    'inventoryTypeAll': 'Ҳаммаси',
+    'inventoryTypeConsumption': 'Сарф',
+    'inventoryHistoryEmpty': 'Ҳеч нарса топилмади',
+    'inventoryDeleteTitle': 'Киримни ўчирасизми?',
+    'inventoryDeleteBody': 'Омбор қолдиғи ва кассадаги чиқим ҳам бекор бўлади.',
+    'inventoryLowBanner': 'Кам қолди: {names}',
+    'inventoryRemaining': 'Қолдиқ: {v}',
+    'inventoryDate': 'Сана',
+    'inventoryToday': 'Бугун',
+    'inventoryPickIngredient': 'Хом ашёни танланг',
+    'inventoryValidation': 'Миқдор ва суммани киритинг',
+    'recipeKindPickTitle': 'Қандай ҳисоблаш яратамиз?',
+    'recipeKindSingleTitle': 'Битта маҳсулот',
+    'recipeKindSingleSubtitle': '1 партиядан фақат битта маҳсулот чиқади',
+    'recipeKindMixTitle': 'Аралаш партия',
+    'recipeKindMixSubtitle': '1 партиядан бир неча хил маҳсулот чиқади',
+    'recipeSectionSingle': 'Маҳсулот рецептлари',
+    'recipeSectionMix': 'Аралаш партиялар',
+    'mixCreateTitle': 'Аралаш партия',
+    'mixEditTitle': 'Аралаш партияни таҳрирлаш',
+    'mixProductsTitle': 'Қайси маҳсулотлар чиқади?',
+    'mixProductsHint':
+        'Камида 2 та. Ўз рецепти бор маҳсулотларни ҳам қўшса бўлади.',
+    'mixUnitTitle': 'Партия бирлиги',
+    'mixCopyFrom': 'Рецептдан олиш:',
+    'mixCopyConfirmTitle': 'Хом ашё алмаштирилсинми?',
+    'mixCopyConfirmAction': 'Алмаштириш',
+    'mixValidationProducts': 'Камида 2 та маҳсулот қўшинг',
+    'mixNameLabel': 'Номи',
+    'mixNameHint': 'Масалан: Оддий хамир',
+    'mixUnitCostTitle': '1 дона таннархи (сотув қийматига қараб)',
+    'recipeOutputsAddCount': 'Қўшиш ({n})',
+    'mixCopyConfirmBody':
+        'Ҳозирги рўйхат «{name}» хом ашёси билан алмаштирилади.',
+    'mixBatchCost': '1 {unit} харажати',
+    'productionOutRecipeLabel': 'Нима тайёрланди?',
+    'productionOutNoRecipes':
+        'Ҳали ҳисоблаш йўқ. Аввал «Ҳисоблаш» бўлимида рецепт яратинг.',
+    'productionOutItemsTitle': 'Нима чиқди?',
+    'productionOutItemsHint':
+        'Одатий тақсимотдан тўлдирилди. Бугун бошқача бўлса — сонини ўзгартиринг.',
+    'productionOutItemsReset': 'Одатийга қайтариш',
+    'productionSettingsTitle': 'Чиқим созламалари',
+    'productionSettingWithoutRecipe': 'Рецептсиз маҳсулотлар',
+    'productionSettingWithoutRecipeDesc':
+        'Рецепти йўқ маҳсулотни ҳам чиқим қилиш — фақат сони киритилади',
+    'productionOutQtyTitle': 'Нечта чиқди?',
+    'productionOutEnableWithoutRecipe': 'Рецептсиз киритишни ёқиш',
+    'productionOutItemsEmpty': 'Камида битта маҳсулот сонини киритинг',
+    'productionOutTotalPieces': 'Жами чиқди',
+    'productionOutSaveChanges': 'Ўзгаришларни сақлаш',
+    'productionEditTitle': 'Чиқимни таҳрирлаш',
+    'productionDetailProducts': 'Маҳсулотлар бўйича',
+    'recipeOutputsAdd': 'Яна маҳсулот қўшиш',
+    'recipeOutputsAddHint': 'Бир партиядан бир неча хил маҳсулот чиқса',
+    'recipeOutputsMultiHint':
+        'Бу одатий тақсимот. Чиқим киритаётганда ҳар сафар ўзгартирса бўлади. Харажат маҳсулотларга сотув қийматига қараб бўлинади.',
+    'recipeOutputsPickTitle': 'Яна қайси маҳсулот чиқади?',
+    'recipeOutputsPickEmpty':
+        'Қўшиш учун бўш маҳсулот йўқ. Аввал «Маҳсулотлар» бўлимида янги маҳсулот яратинг.',
+    'shopAddressLoading': "Манзил аниқланмоқда…",
+    // Biznes yaratish — nom va joylashuv.
+    'shopNameQuestion': "Бизнесингиз номи қандай?",
+    'shopOptional': "ихтиёрий",
+    'shopMyLocation': "Ҳозирги жойим",
+    'shopPickOnMap': "Харитадан",
+    'shopConfirmLocation': "Шу жойни танлаш",
+    'shopMoveMapHint': "Харитани суринг — белги аниқ жойга тушсин",
+    'shopLocationChange': "Ўзгартириш",
+    // Kirish oqimi va tanishtiruv (phone-first auth).
+    'authPhoneTitle': "Телефон рақамингиз",
+    'authPasswordTitle': "Паролингизни киритинг",
+    'authLoginWithCode': "Паролни унутдингизми? SMS код билан киринг",
+    'authCodeTitle': "SMS кодни киритинг",
+    'authCodeSentTo': "{phone} рақамига 4 хонали код юборилди",
+    'authChangeNumber': "Рақамни ўзгартириш",
+    'authSetPasswordSubtitle':
+        "Кейинги сафар тез кириш учун парол қўйинг. Буни кейинроқ ҳам қилишингиз мумкин.",
+    'authRepeatPassword': "Паролни такрорланг",
+    'authPasswordsMismatch': "Пароллар бир хил эмас",
+    'authSave': "Сақлаш",
+    'authLater': "Кейинроқ",
+    'ob1a': "Нонвойхона, сомсахона, шашликхона ва бошқалар",
+    'ob1b': "Бир нечта бизнес битта иловада",
+    'ob1c': "Ходимлар билан бирга ишлаш",
+    'ob2a': "Рецепт бўйича таннарх автоматик",
+    'ob2b': "Ҳар бир маҳсулот фойдаси аниқ",
+    'ob2c': "Хом ашё сарфи ҳисоби",
+    'ob3a': "Кунлик ишлаб чиқариш ва сотув",
+    'ob3b': "Касса: кирим ва чиқим",
+    'ob3c': "Заказлар ва дўконлар назорати",
     'changePasswordTitle': "Паролни ўзгартириш",
     'changePasswordMenuDesc': "Кириш паролини янгилаш",
     'setPasswordTitle': "Парол ўрнатиш",
-    'setPasswordHint': "Тизимга кирдингиз. Энди янги парол ўрнатинг — кейинги сафар шу парол билан кирасиз.",
+    'setPasswordHint':
+        "Тизимга кирдингиз. Энди янги парол ўрнатинг — кейинги сафар шу парол билан кирасиз.",
     'currentPasswordHint': "Жорий парол",
     'passwordChangedSuccess': "Парол ўзгартирилди",
-    'passwordMinHint': "Камида 6 белги",
+    'passwordMinHint': "Камида 8 белги",
     'statsChartTitle': "Охирги 30 кун",
     'statsIncome': "Даромад",
     'statsExpense': "Харажат",
@@ -2176,10 +2813,12 @@ class S {
     'statsTotalsTitle': "Умумий суммалар",
     'statsIngredientCost': "Хом ашё",
     'statsExternalExpenses': "Бошқа харажатлар",
-    'statsEmptyDesc': "Чиқим ва харажат киритилгач, бу ерда график пайдо бўлади",
+    'statsEmptyDesc':
+        "Чиқим ва харажат киритилгач, бу ерда график пайдо бўлади",
     'statsTrueCostTitle': "Маҳсулот асл таннархи",
     'statsTrueCostInfoTitle': "Асл таннарх нима?",
-    'statsTrueCostInfoBody': "Ҳисоблаш саҳифасидаги таннарх фақат хом ашёдан ҳисобланади. Лекин маҳсулот ижара, ёқилғи, иш ҳақи каби бошқа харажатларни ҳам ўзига олади.\n\nАсл таннарх — хом ашё устига шу харажатларнинг маҳсулотга тўғри келадиган улуши қўшилгани.\n\nТақсимлаш даромад улуши бўйича: кўпроқ пул келтирган маҳсулот кўпроқ харажат кўтаради. Масалан 300 000 сўм бошқа харажат бўлса ва сомса умумий даромаднинг 2/3 қисмини берган бўлса, унга 200 000 сўм тўғри келади.\n\nСотув нархини шу рақамдан юқори қўйинг — акс ҳолда маҳсулот зарар келтиради.",
+    'statsTrueCostInfoBody':
+        "Ҳисоблаш саҳифасидаги таннарх фақат хом ашёдан ҳисобланади. Лекин маҳсулот ижара, ёқилғи, иш ҳақи каби бошқа харажатларни ҳам ўзига олади.\n\nАсл таннарх — хом ашё устига шу харажатларнинг маҳсулотга тўғри келадиган улуши қўшилгани.\n\nТақсимлаш даромад улуши бўйича: кўпроқ пул келтирган маҳсулот кўпроқ харажат кўтаради. Масалан 300 000 сўм бошқа харажат бўлса ва сомса умумий даромаднинг 2/3 қисмини берган бўлса, унга 200 000 сўм тўғри келади.\n\nСотув нархини шу рақамдан юқори қўйинг — акс ҳолда маҳсулот зарар келтиради.",
     'notificationsTitle': "Билдиришномалар",
     'notificationsMenuDesc': "Хабарлар ва эслатмалар",
     'notificationsEmptyTitle': "Билдиришнома йўқ",
@@ -2190,7 +2829,8 @@ class S {
     'notificationsSettings': "Билдиришнома созламалари",
     'notifPrefAll': "Барча билдиришномалар",
     'notifPrefAllDesc': "Кунлик тилак ва заказ эслатмаларини бошқаради",
-    'notifPrefsNote': "Ўчирилса кунлик тилак ва заказ эслатмалари келмайди. Ходим қўшилиши ва тизим хабарлари муҳим — улар барибир етказилади.",
+    'notifPrefsNote':
+        "Ўчирилса кунлик тилак ва заказ эслатмалари келмайди. Ходим қўшилиши ва тизим хабарлари муҳим — улар барибир етказилади.",
     'ordersNewTitle': 'Янги заказ',
     'ordersEditTitle': 'Заказни таҳрирлаш',
     'ordersDetailTitle': 'Заказ',
@@ -2288,7 +2928,8 @@ class S {
     'featureNotEnabledTitle': 'Бўлим ёқилмаган',
     'featureNotEnabledDesc': 'Бу бўлим ҳисобингизда ҳозирча ёқилмаган.',
     'telegramLinkPromptTitle': 'Телеграмни уланг',
-    'telegramLinkPromptDesc': 'Муҳим хабарларни ўз вақтида олишингиз ва керак бўлганда сиз билан боғлана олишимиз учун Телеграм ҳисобингизни уланг.',
+    'telegramLinkPromptDesc':
+        'Муҳим хабарларни ўз вақтида олишингиз ва керак бўлганда сиз билан боғлана олишимиз учун Телеграм ҳисобингизни уланг.',
     'telegramLinkPromptAction': 'Улаш',
     'noPermissionDesc': 'Бу бўлимга рухсат берилмаган',
     'quantityLabel': 'Miqdor',
@@ -2384,15 +3025,19 @@ class S {
     'changePhoneNotice': 'Код тасдиқланмагунча эски рақамингиз ўзгармайди.',
     'changePhoneSuccess': 'Телефон рақам ўзгартирилди.',
     'updateAvailableTitle': 'Янгиланиш бор',
-    'updateAvailableMessage': 'Илованинг янги версияси чиқди. Ҳозир янгилайсизми?',
-    'updateAvailableMessageVersion': 'Илованинг янги версияси чиқди — {version}. Ҳозир янгилайсизми?',
+    'updateAvailableMessage':
+        'Илованинг янги версияси чиқди. Ҳозир янгилайсизми?',
+    'updateAvailableMessageVersion':
+        'Илованинг янги версияси чиқди — {version}. Ҳозир янгилайсизми?',
     'updateNow': 'Янгилаш',
     'updateLater': 'Кейинроқ',
     'forgotPasswordPhoneTitle': 'Телефон рақамингиз',
-    'forgotPasswordPhoneSubtitle': 'Рўйхатдан ўтган рақамингизни киритинг — SMS орқали код юборамиз.',
+    'forgotPasswordPhoneSubtitle':
+        'Рўйхатдан ўтган рақамингизни киритинг — SMS орқали код юборамиз.',
     'forgotPasswordCodeTitle': 'Тасдиқлаш коди',
     'forgotPasswordNewTitle': 'Янги парол',
-    'forgotPasswordNewSubtitle': 'Камида 6 та белгидан иборат янги парол ўйлаб топинг.',
+    'forgotPasswordNewSubtitle':
+        'Камида 8 та белгидан иборат янги парол ўйлаб топинг.',
     'forgotPasswordSendCode': 'Код юбориш',
     'forgotPasswordSave': 'Сақлаш ва кириш',
     'newPasswordHint': 'Янги парол',
@@ -2407,24 +3052,30 @@ class S {
     'cashCategoryRename': 'Номини ўзгартириш',
     'cashCategoryDeleteTitle': 'Категория ўчирилсинми?',
     'cashCategoryInUse': 'Бу категория ёзувларда ишлатилган',
-    'cashCreateIncomeSubtitle': 'Турини танланг, суммани киритинг — тез ва тушунарли.',
+    'cashCreateIncomeSubtitle':
+        'Турини танланг, суммани киритинг — тез ва тушунарли.',
     'cashNetResult': 'Соф натижа',
     'cashProfit': 'Фойда',
     'cashLoss': 'Зарар',
     'cashIncome': 'Кирим',
     'cashExpense': 'Чиқим',
     'cashSettingsTitle': 'Касса созламалари',
-    'cashSettingsSubtitle': 'Асосий саҳифадаги амаллар кассага кўчирилсинми — ўзингиз танлайсиз.',
+    'cashSettingsSubtitle':
+        'Асосий саҳифадаги амаллар кассага кўчирилсинми — ўзингиз танлайсиз.',
     'cashSettingTrackProduction': 'Маҳсулот чиқими кассага тушсин',
-    'cashSettingTrackProductionDesc': 'Кунлик тушум кирим, хом ашё қиймати чиқим бўлиб ёзилади',
+    'cashSettingTrackProductionDesc':
+        'Кунлик тушум кирим, хом ашё қиймати чиқим бўлиб ёзилади',
     'cashSettingTrackReturns': 'Возврат кассага тушсин',
-    'cashSettingTrackReturnsDesc': 'Қайтарилган маҳсулот суммаси чиқим бўлиб ёзилади',
-    'cashAutoEntryHint': 'Бу ёзув асосий саҳифадан олинган — ўша ердан ўзгартиринг',
+    'cashSettingTrackReturnsDesc':
+        'Қайтарилган маҳсулот суммаси чиқим бўлиб ёзилади',
+    'cashAutoEntryHint':
+        'Бу ёзув асосий саҳифадан олинган — ўша ердан ўзгартиринг',
     'cashCreateIncomeTitle': 'Кирим қўшиш',
     'cashCreateExpenseTitle': 'Чиқим қўшиш',
     'cashDescriptionHint': 'Ихтиёрий изоҳ',
     'cashEmptyTitle': 'Бу даврда ҳаракат йўқ',
-    'cashEmptyMessage': 'Кирим ёки чиқим қўшинг — давр фойдаси шу ерда кўринади',
+    'cashEmptyMessage':
+        'Кирим ёки чиқим қўшинг — давр фойдаси шу ерда кўринади',
     'cashDeleteTitle': 'Ёзув ўчирилсинми?',
     'cashDeleteMessage': 'Бу амални қайтариб бўлмайди.',
     'cashNet': 'Соф натижа',
@@ -2569,7 +3220,8 @@ class S {
     'sectionsDrawerTitle': 'Бўлимлар',
     'outletsBlockSubtitle': 'Ким қанча олди, қанча тўлади',
     'outletsEmptyTitle': 'Дўконлар ҳали йўқ',
-    'outletsEmptySubtitle': 'Маҳсулот тарқатадиган дўконларингизни қўшинг — берилган маҳсулот, тўлов ва қолдиқ шу ерда юритилади.',
+    'outletsEmptySubtitle':
+        'Маҳсулот тарқатадиган дўконларингизни қўшинг — берилган маҳсулот, тўлов ва қолдиқ шу ерда юритилади.',
     'outletAdd': 'Дўкон қўшиш',
     'outletNew': 'Янги дўкон',
     'outletEdit': 'Дўконни таҳрирлаш',
@@ -2585,7 +3237,8 @@ class S {
     'outletPhotoRemove': 'Расмни олиб ташлаш',
     'outletSaved': 'Дўкон сақланди',
     'outletDeleteTitle': 'Дўконни ўчириш',
-    'outletDeleteBody': '«{name}» ўчирилсинми? Ҳисоб-китоб тарихи сақланиб қолади.',
+    'outletDeleteBody':
+        '«{name}» ўчирилсинми? Ҳисоб-китоб тарихи сақланиб қолади.',
     'outletDelivered': 'Берилди',
     'outletPaid': 'Тўланди',
     'outletReturned': 'Қайтди',
@@ -2605,7 +3258,8 @@ class S {
     'outletDeliverTitle': 'Маҳсулот бериш',
     'outletReturnTitle': 'Маҳсулот қайтариш',
     'outletPayTitle': 'Тўлов қабул қилиш',
-    'outletItemsHint': 'Миқдорни киритинг — нарх маҳсулот нархидан олинади, керак бўлса ўзгартиринг',
+    'outletItemsHint':
+        'Миқдорни киритинг — нарх маҳсулот нархидан олинади, керак бўлса ўзгартиринг',
     'outletPaidNowLabel': 'Ҳозир нақд тўланди',
     'outletPaidNowHint': '0 — насия',
     'outletTotalLabel': 'Жами',
@@ -2616,11 +3270,13 @@ class S {
     'outletValidationAmount': 'Суммани киритинг',
     'outletPaidExceeds': 'Нақд сумма жамидан ошмасин',
     'cashSettingTrackOutlets': 'Дўконлар ҳисоб-китоби',
-    'cashSettingTrackOutletsDesc': 'Насия берилган маҳсулот — кассадан чиқим, дўкон тўлови — кирим бўлиб ёзилади',
+    'cashSettingTrackOutletsDesc':
+        'Насия берилган маҳсулот — кассадан чиқим, дўкон тўлови — кирим бўлиб ёзилади',
     'dashboardOutletCredit': 'Дўкон насияси',
     'outletEdgeHint': 'Бўлимлар',
     'recipeEditTitle': 'Ҳисоблашни таҳрирлаш',
-    'recipeEditHint': 'Хом ашё қўшинг ёки миқдорни ўзгартиринг — таннарх қайта ҳисобланади',
+    'recipeEditHint':
+        'Хом ашё қўшинг ёки миқдорни ўзгартиринг — таннарх қайта ҳисобланади',
     'recipeUpdateSuccess': 'Ҳисоблаш янгиланди',
     'recipeEditPreviewTitle': 'Янги ҳисоб',
     'recipeStepMode': 'Ҳисоб тури',
@@ -2632,7 +3288,8 @@ class S {
     'recipeSetPickTitle': 'Қайси тўплам сиз учун маъқул?',
     'recipeCustomUnitAdd': 'Ўзим',
     'recipeCustomUnitTitle': 'Ўз партия бирлигингиз',
-    'recipeCustomUnitSubtitle': 'Стикер танланг ва ном беринг — фақат сизга кўринади',
+    'recipeCustomUnitSubtitle':
+        'Стикер танланг ва ном беринг — фақат сизга кўринади',
     'recipeCustomUnitNameHint': 'Масалан: Лаганда, Тандир',
     'recipeCustomUnitSaved': 'Бирлик қўшилди',
     'recipeCustomUnitDeleteTitle': 'Бирликни ўчириш',
@@ -2640,7 +3297,8 @@ class S {
     'recipeIngredientTapHint': 'Хом ашёни босинг — рўйхатга қўшилади',
     'recipeValidationQuantityMissing': 'Ҳар бир хом ашё миқдорини киритинг',
     'recipeSingleIngredientTitle': 'Фақат 1 та хом ашё',
-    'recipeSingleIngredientBody': 'Одатда маҳсулот таркибида бир нечта хом ашё бўлади. Қолганларини ҳам қўшасизми?',
+    'recipeSingleIngredientBody':
+        'Одатда маҳсулот таркибида бир нечта хом ашё бўлади. Қолганларини ҳам қўшасизми?',
     'recipeSingleIngredientAddMore': 'Яна қўшиш',
     'recipeSingleIngredientSaveAnyway': 'Шундай сақлаш',
     'recipeSingleUnitMissing': 'Бир дона ҳисоби учун «Дона» бирлиги топилмади',
@@ -2774,6 +3432,9 @@ class S {
     'returnValidationPrice': 'Нархни тўғри киритинг',
     'returnSuccess': 'Возврат қайд этилди',
     'returnPieceSuffix': 'та',
+    'returnTotalLabel': 'Қайтган сумма',
+    'returnAddReason': 'Сабаб қўшиш',
+    'entryChange': 'Ўзгартириш',
     'productCategoriesTitle': 'Маҳсулот турлари',
     'productCategoriesEmptyTitle': 'Ҳали маҳсулот турлари йўқ',
     'productCategoriesEmptySubtitle':
@@ -2835,6 +3496,9 @@ class S {
     'enabled': 'Ёқилган',
     'disabled': 'Ўчирилган',
     'language': 'Тил',
+    'verifiedAccount': 'Тасдиқланган ҳисоб',
+    'verifiedAccountDesc':
+        'Ҳисобингиз тасдиқланган. TAQSEEM\'нинг барча имкониятлари сиз учун очиқ.',
     'aboutApp': 'Илова ҳақида',
     'aboutAppDescription':
         'ТАҚСЕЕМ — кичик ва ўрта ишлаб чиқарувчи бизнеслар учун таннарх, фойда ва харажатларни аниқ ҳисоблаш иловаси.',
@@ -3128,7 +3792,7 @@ class S {
     'permManageProduction': 'Ишлаб чиқариш',
     'permManageExpenses': 'Харажатлар',
     'permManageSales': 'Сотув / Қайтариш',
-    'languageSelectTitle': 'Тилни tanlang',
+    'languageSelectTitle': 'Тилни танланг',
     'languageSelectSubtitle':
         '7 та til — o\'zbek (lotin va kirill), ingliz, rus, qozoq, qirg\'iz va turk',
     'onboardingContinue': 'Давом этиш',
@@ -3141,13 +3805,211 @@ class S {
   };
 
   static const _ru = {
+    'inventorySave': 'Сохранить',
+    'inventoryAuto': 'Авто',
+    'ratingYourPlace': 'Ваше место',
+    'ratingLeaderNow': 'Вы лидер! Удержите своё место',
+    'ratingToNext': 'До {place}-го места осталось {n} баллов',
+    'ratingWouldBe': 'После подтверждения вы были бы на {place}-м месте',
+    'ratingNotListedShort':
+        'В рейтинге видны только подтверждённые бизнесы. Ваши баллы копятся.',
+    'ratingLeaders': 'Лидеры',
+    'ratingBusinessesCount': '{n} бизнесов',
+    'ratingPlaceLabel': 'Место',
+    'ratingPointsLabel': 'Баллы',
+    'ratingPreviewTitle': 'Так вас видят в рейтинге',
+    'ratingExtraInfo': 'Дополнительная информация',
+    'ratingPhoneMissingTitle': 'Номер телефона не привязан',
+    'ratingPhoneMissingBody':
+        'Вы зарегистрировались через email, а не по номеру телефона. Чтобы номер был виден в рейтинге, привяжите его в профиле.',
+    'ratingPhoneLink': 'Привязать номер',
+    'linkPhoneAction': 'Привязать',
+    'linkPhoneTitle': 'Привязка номера',
+    'linkPhoneNewTitle': 'Ваш номер телефона',
+    'linkPhoneSubtitle':
+        'На номер придёт код подтверждения. Потом вы сможете входить и по нему.',
+    'linkPhoneSuccess': 'Номер телефона привязан.',
+    'imagePick': 'Выбрать фото',
+    'imageChange': 'Заменить фото',
+    'imageRemove': 'Удалить фото',
+    'ratingTitle': 'Рейтинг',
+    'ratingPoints': 'балл',
+    'ratingMyRank': '{rank}-е место из {total}',
+    'ratingPlace': '{rank}-е место',
+    'ratingHistory': 'История баллов',
+    'ratingRules': 'Условия рейтинга',
+    'ratingSettings': 'Настройки рейтинга',
+    'ratingEmpty': 'В рейтинге пока нет бизнесов',
+    'ratingYou': 'вы',
+    'ratingReasonProduction': 'За день выпуска продукции',
+    'ratingReasonSetup': 'За полную настройку',
+    'ratingReasonOther': 'Бонусные баллы',
+    'ratingAwardTitle': 'Баллы начислены!',
+    'ratingAwardTotal': 'Всего: {n} баллов',
+    'ratingAwardOk': 'Отлично!',
+    'ratingRulesIntro': 'Как набирать баллы?',
+    'ratingRuleProductionTitle': 'Выпуск продукции каждый день',
+    'ratingRuleProductionDesc':
+        'За каждый день с записью выпуска — один раз в день.',
+    'ratingRuleSetupTitle': 'Полная настройка',
+    'ratingRuleSetupDesc':
+        'Когда добавите продукцию, сырьё и рецепт — один раз.',
+    'ratingRulesNoteTitle': 'Важно',
+    'ratingRulesNote3':
+        'При равенстве баллов выше тот, кто присоединился раньше.',
+    'ratingRulesNote4': '1, 2 и 3 места выделяются отдельно.',
+    'ratingSettingsAuto':
+        'Название, фото и баллы видны в рейтинге автоматически. Ниже выберите, что ещё показать.',
+    'ratingBusinessPhoto': 'Фото бизнеса',
+    'ratingShowPhone': 'Показывать номер телефона',
+    'ratingShowProducts': 'Показывать продукцию',
+    'ratingShowProductsHint':
+        'Виды продукции видны с фото. Фото добавляются в Настройки → Продукция.',
+    'ratingShowLocation': 'Показывать местоположение',
+    'ratingLocationDetect': 'Определить',
+    'ratingLocationUpdate': 'Обновить',
+    'ratingLocationNone': 'Местоположение ещё не определено',
+    'ratingSettingsSaved': 'Настройки сохранены',
+    'ratingCall': 'Позвонить',
+    'ratingOpenMap': 'На карте',
+    'ratingProducts': 'Продукция',
+    'ratingNoExtraInfo': 'Бизнес не поделился дополнительной информацией.',
+    'ratingHistoryEmpty': 'Баллов пока нет',
+    'ratingNotListedTitle': 'Вы пока не в рейтинге',
+    'ratingNotListedBody':
+        'В рейтинге видны только подтверждённые бизнесы. Баллы всё равно копятся — после подтверждения аккаунта вы сразу займёте своё место.',
+    'ratingEmptyHint': 'Здесь появятся подтверждённые бизнесы.',
+    'ratingReasonVerified': 'За подтверждение аккаунта',
+    'ratingRuleVerifiedTitle': 'Подтверждённый аккаунт',
+    'ratingRuleVerifiedDesc': 'Когда аккаунт подтверждён — за каждый период.',
+    'ratingRulesNote1': 'В рейтинге видны только подтверждённые бизнесы.',
+    'ratingRulesNote2':
+        'Баллы копятся у всех — после подтверждения вы попадёте в рейтинг со всеми набранными баллами.',
+    'ratingTotalPoints': 'Всего баллов',
+    'inventoryTitle': 'Склад сырья',
+    'inventoryTotalValue': 'Стоимость на складе',
+    'inventoryLowCount': 'Заканчивается: {n}',
+    'inventoryEmptyTitle': 'Склад пока пуст',
+    'inventoryEmptySubtitle':
+        'Отмечайте закупку сырья — остаток и цена посчитаются сами',
+    'inventoryRestock': 'Приход',
+    'inventoryRestockTitle': 'Приход сырья',
+    'inventoryHistory': 'История прихода',
+    'inventoryLow': 'Мало',
+    'inventoryOut': 'Закончилось',
+    'inventoryDaysLeft': 'хватит на ~{n} дн.',
+    'inventoryStock': 'Остаток',
+    'inventoryUnitPrice': 'Цена за единицу',
+    'inventoryValue': 'Стоимость',
+    'inventoryCount': 'Пересчёт',
+    'inventoryCountHint': 'Сколько на самом деле на складе?',
+    'inventoryCountSaved': 'Остаток обновлён',
+    'inventoryMinStock': 'Порог предупреждения',
+    'inventoryMinStockAuto': 'Авто — если хватит меньше чем на 2 дня',
+    'inventoryNewIngredient': 'Новое сырьё',
+    'inventoryQuantity': 'Количество',
+    'inventoryTotalAmount': 'Общая сумма',
+    'inventoryCashNote': 'Сумма запишется в кассу как расход',
+    'inventoryRestockSaved': 'Приход сохранён',
+    'inventorySearchHint': 'Сырьё или заметка',
+    'inventoryTypeAll': 'Все',
+    'inventoryTypeConsumption': 'Расход',
+    'inventoryHistoryEmpty': 'Ничего не найдено',
+    'inventoryDeleteTitle': 'Удалить приход?',
+    'inventoryDeleteBody': 'Остаток на складе и расход в кассе тоже отменятся.',
+    'inventoryLowBanner': 'Заканчивается: {names}',
+    'inventoryRemaining': 'Остаток: {v}',
+    'inventoryDate': 'Дата',
+    'inventoryToday': 'Сегодня',
+    'inventoryPickIngredient': 'Выберите сырьё',
+    'inventoryValidation': 'Введите количество и сумму',
+    'recipeKindPickTitle': 'Что создаём?',
+    'recipeKindSingleTitle': 'Один продукт',
+    'recipeKindSingleSubtitle': 'Из 1 партии выходит один продукт',
+    'recipeKindMixTitle': 'Смешанная партия',
+    'recipeKindMixSubtitle': 'Из 1 партии выходит несколько продуктов',
+    'recipeSectionSingle': 'Рецепты продуктов',
+    'recipeSectionMix': 'Смешанные партии',
+    'mixCreateTitle': 'Смешанная партия',
+    'mixEditTitle': 'Изменить смешанную партию',
+    'mixProductsTitle': 'Какие продукты выходят?',
+    'mixProductsHint':
+        'Минимум 2. Можно добавлять и продукты, у которых есть свой рецепт.',
+    'mixUnitTitle': 'Единица партии',
+    'mixCopyFrom': 'Взять из рецепта:',
+    'mixCopyConfirmTitle': 'Заменить сырьё?',
+    'mixCopyConfirmAction': 'Заменить',
+    'mixValidationProducts': 'Добавьте минимум 2 продукта',
+    'mixNameLabel': 'Название',
+    'mixNameHint': 'Например: Обычное тесто',
+    'mixUnitCostTitle': 'Себестоимость 1 шт (по стоимости продаж)',
+    'recipeOutputsAddCount': 'Добавить ({n})',
+    'mixCopyConfirmBody': 'Текущий список будет заменён сырьём из «{name}».',
+    'mixBatchCost': 'Затраты на 1 {unit}',
+    'productionOutRecipeLabel': 'Что приготовили?',
+    'productionOutNoRecipes':
+        'Пока нет расчётов. Сначала создайте рецепт в разделе «Расчёт».',
+    'productionOutItemsTitle': 'Что получилось?',
+    'productionOutItemsHint':
+        'Заполнено по обычному распределению. Если сегодня иначе — измените количество.',
+    'productionOutItemsReset': 'Как обычно',
+    'productionSettingsTitle': 'Настройки выпуска',
+    'productionSettingWithoutRecipe': 'Товары без рецепта',
+    'productionSettingWithoutRecipeDesc':
+        'Отмечать выпуск товаров без рецепта — вводится только количество',
+    'productionOutQtyTitle': 'Сколько вышло?',
+    'productionOutEnableWithoutRecipe': 'Включить ввод без рецепта',
+    'productionOutItemsEmpty': 'Укажите количество хотя бы одного продукта',
+    'productionOutTotalPieces': 'Всего вышло',
+    'productionOutSaveChanges': 'Сохранить изменения',
+    'productionEditTitle': 'Изменить выпуск',
+    'productionDetailProducts': 'По продуктам',
+    'recipeOutputsAdd': 'Добавить ещё продукт',
+    'recipeOutputsAddHint': 'Если из одной партии выходит несколько продуктов',
+    'recipeOutputsMultiHint':
+        'Это обычное распределение — при вводе выпуска его можно менять. Затраты делятся между продуктами по стоимости продаж.',
+    'recipeOutputsPickTitle': 'Какой ещё продукт выходит?',
+    'recipeOutputsPickEmpty':
+        'Нет свободных продуктов. Сначала создайте новый продукт в разделе «Продукты».',
+    'shopAddressLoading': "Определяем адрес…",
+    // Biznes yaratish — nom va joylashuv.
+    'shopNameQuestion': "Как называется ваш бизнес?",
+    'shopOptional': "необязательно",
+    'shopMyLocation': "Моё местоположение",
+    'shopPickOnMap': "На карте",
+    'shopConfirmLocation': "Выбрать это место",
+    'shopMoveMapHint': "Двигайте карту — метка должна указывать точное место",
+    'shopLocationChange': "Изменить",
+    // Kirish oqimi va tanishtiruv (phone-first auth).
+    'authPhoneTitle': "Ваш номер телефона",
+    'authPasswordTitle': "Введите пароль",
+    'authLoginWithCode': "Забыли пароль? Войдите по SMS-коду",
+    'authCodeTitle': "Введите код из SMS",
+    'authCodeSentTo': "4-значный код отправлен на {phone}",
+    'authChangeNumber': "Изменить номер",
+    'authSetPasswordSubtitle':
+        "Задайте пароль для быстрого входа. Это можно сделать и позже.",
+    'authRepeatPassword': "Повторите пароль",
+    'authPasswordsMismatch': "Пароли не совпадают",
+    'authSave': "Сохранить",
+    'authLater': "Позже",
+    'ob1a': "Пекарня, самсахана, шашлычная и другие",
+    'ob1b': "Несколько бизнесов в одном приложении",
+    'ob1c': "Совместная работа с сотрудниками",
+    'ob2a': "Себестоимость по рецепту — автоматически",
+    'ob2b': "Точная прибыль по каждому товару",
+    'ob2c': "Учёт расхода сырья",
+    'ob3a': "Ежедневное производство и продажи",
+    'ob3b': "Касса: приход и расход",
+    'ob3c': "Контроль заказов и магазинов",
     'changePasswordTitle': "Смена пароля",
     'changePasswordMenuDesc': "Обновить пароль для входа",
     'setPasswordTitle': "Установка пароля",
-    'setPasswordHint': "Вы вошли в систему. Теперь задайте новый пароль — в следующий раз входите с ним.",
+    'setPasswordHint':
+        "Вы вошли в систему. Теперь задайте новый пароль — в следующий раз входите с ним.",
     'currentPasswordHint': "Текущий пароль",
     'passwordChangedSuccess': "Пароль изменён",
-    'passwordMinHint': "Минимум 6 символов",
+    'passwordMinHint': "Минимум 8 символов",
     'statsChartTitle': "Последние 30 дней",
     'statsIncome': "Доход",
     'statsExpense': "Расход",
@@ -3155,10 +4017,12 @@ class S {
     'statsTotalsTitle': "Итого",
     'statsIngredientCost': "Сырьё",
     'statsExternalExpenses': "Прочие расходы",
-    'statsEmptyDesc': "График появится после того, как вы внесёте выпуск и расходы",
+    'statsEmptyDesc':
+        "График появится после того, как вы внесёте выпуск и расходы",
     'statsTrueCostTitle': "Реальная себестоимость",
     'statsTrueCostInfoTitle': "Что такое реальная себестоимость?",
-    'statsTrueCostInfoBody': "Себестоимость на странице расчёта считается только по сырью. Но продукт несёт и другие расходы — аренда, топливо, зарплата.\n\nРеальная себестоимость — это сырьё плюс доля этих расходов, приходящаяся на продукт.\n\nРаспределение по доле дохода: продукт, принёсший больше денег, несёт больше расходов. Например, если прочих расходов 300 000 сум, а самса дала 2/3 общего дохода, на неё приходится 200 000 сум.\n\nСтавьте цену продажи выше этой суммы — иначе продукт приносит убыток.",
+    'statsTrueCostInfoBody':
+        "Себестоимость на странице расчёта считается только по сырью. Но продукт несёт и другие расходы — аренда, топливо, зарплата.\n\nРеальная себестоимость — это сырьё плюс доля этих расходов, приходящаяся на продукт.\n\nРаспределение по доле дохода: продукт, принёсший больше денег, несёт больше расходов. Например, если прочих расходов 300 000 сум, а самса дала 2/3 общего дохода, на неё приходится 200 000 сум.\n\nСтавьте цену продажи выше этой суммы — иначе продукт приносит убыток.",
     'notificationsTitle': "Уведомления",
     'notificationsMenuDesc': "Сообщения и напоминания",
     'notificationsEmptyTitle': "Уведомлений нет",
@@ -3168,8 +4032,10 @@ class S {
     'notificationsDeleted': "Уведомление удалено",
     'notificationsSettings': "Настройки уведомлений",
     'notifPrefAll': "Все уведомления",
-    'notifPrefAllDesc': "Управляет утренними пожеланиями и напоминаниями о заказах",
-    'notifPrefsNote': "Если выключить, утренние пожелания и напоминания о заказах приходить не будут. Добавление сотрудника и системные сообщения важны — они придут в любом случае.",
+    'notifPrefAllDesc':
+        "Управляет утренними пожеланиями и напоминаниями о заказах",
+    'notifPrefsNote':
+        "Если выключить, утренние пожелания и напоминания о заказах приходить не будут. Добавление сотрудника и системные сообщения важны — они придут в любом случае.",
     'ordersNewTitle': 'Новый заказ',
     'ordersEditTitle': 'Редактировать заказ',
     'ordersDetailTitle': 'Заказ',
@@ -3267,7 +4133,8 @@ class S {
     'featureNotEnabledTitle': 'Раздел не подключён',
     'featureNotEnabledDesc': 'Этот раздел пока не подключён к вашему аккаунту.',
     'telegramLinkPromptTitle': 'Подключите Telegram',
-    'telegramLinkPromptDesc': 'Подключите аккаунт Telegram, чтобы вовремя получать важные сообщения и чтобы мы могли связаться с вами при необходимости.',
+    'telegramLinkPromptDesc':
+        'Подключите аккаунт Telegram, чтобы вовремя получать важные сообщения и чтобы мы могли связаться с вами при необходимости.',
     'telegramLinkPromptAction': 'Подключить',
     'noPermissionDesc': 'У вас нет доступа к этому разделу',
     'quantityLabel': 'Количество',
@@ -3359,18 +4226,22 @@ class S {
     'changePhoneCodeTitle': 'Подтвердите номер',
     'changePhoneSendCode': 'Отправить код',
     'changePhoneConfirm': 'Подтвердить и сохранить',
-    'changePhoneNotice': 'Пока код не подтверждён, старый номер остаётся прежним.',
+    'changePhoneNotice':
+        'Пока код не подтверждён, старый номер остаётся прежним.',
     'changePhoneSuccess': 'Номер телефона изменён.',
     'updateAvailableTitle': 'Доступно обновление',
     'updateAvailableMessage': 'Вышла новая версия приложения. Обновить сейчас?',
-    'updateAvailableMessageVersion': 'Вышла новая версия приложения — {version}. Обновить сейчас?',
+    'updateAvailableMessageVersion':
+        'Вышла новая версия приложения — {version}. Обновить сейчас?',
     'updateNow': 'Обновить',
     'updateLater': 'Позже',
     'forgotPasswordPhoneTitle': 'Ваш номер телефона',
-    'forgotPasswordPhoneSubtitle': 'Введите номер, на который зарегистрирован аккаунт — отправим код по SMS.',
+    'forgotPasswordPhoneSubtitle':
+        'Введите номер, на который зарегистрирован аккаунт — отправим код по SMS.',
     'forgotPasswordCodeTitle': 'Код подтверждения',
     'forgotPasswordNewTitle': 'Новый пароль',
-    'forgotPasswordNewSubtitle': 'Придумайте новый пароль — не короче 6 символов.',
+    'forgotPasswordNewSubtitle':
+        'Придумайте новый пароль — не короче 8 символов.',
     'forgotPasswordSendCode': 'Отправить код',
     'forgotPasswordSave': 'Сохранить и войти',
     'newPasswordHint': 'Новый пароль',
@@ -3385,19 +4256,24 @@ class S {
     'cashCategoryRename': 'Переименовать',
     'cashCategoryDeleteTitle': 'Удалить категорию?',
     'cashCategoryInUse': 'Эта категория используется в записях',
-    'cashCreateIncomeSubtitle': 'Выберите тип и введите сумму — быстро и понятно.',
+    'cashCreateIncomeSubtitle':
+        'Выберите тип и введите сумму — быстро и понятно.',
     'cashNetResult': 'Чистый результат',
     'cashProfit': 'Прибыль',
     'cashLoss': 'Убыток',
     'cashIncome': 'Приход',
     'cashExpense': 'Расход',
     'cashSettingsTitle': 'Настройки кассы',
-    'cashSettingsSubtitle': 'Переносить ли операции с главной страницы в кассу — решайте сами.',
+    'cashSettingsSubtitle':
+        'Переносить ли операции с главной страницы в кассу — решайте сами.',
     'cashSettingTrackProduction': 'Выпуск продукции в кассу',
-    'cashSettingTrackProductionDesc': 'Дневная выручка как приход, стоимость сырья как расход',
+    'cashSettingTrackProductionDesc':
+        'Дневная выручка как приход, стоимость сырья как расход',
     'cashSettingTrackReturns': 'Возвраты в кассу',
-    'cashSettingTrackReturnsDesc': 'Сумма возвращённой продукции записывается как расход',
-    'cashAutoEntryHint': 'Эта запись создана на главной странице — измените её там',
+    'cashSettingTrackReturnsDesc':
+        'Сумма возвращённой продукции записывается как расход',
+    'cashAutoEntryHint':
+        'Эта запись создана на главной странице — измените её там',
     'cashCreateIncomeTitle': 'Добавить приход',
     'cashCreateExpenseTitle': 'Добавить расход',
     'cashDescriptionHint': 'Необязательный комментарий',
@@ -3546,7 +4422,8 @@ class S {
     'sectionsDrawerTitle': 'Разделы',
     'outletsBlockSubtitle': 'Кто сколько взял и заплатил',
     'outletsEmptyTitle': 'Магазинов пока нет',
-    'outletsEmptySubtitle': 'Добавьте магазины, куда отдаёте продукцию — выдачи, оплаты и остаток ведутся здесь.',
+    'outletsEmptySubtitle':
+        'Добавьте магазины, куда отдаёте продукцию — выдачи, оплаты и остаток ведутся здесь.',
     'outletAdd': 'Добавить магазин',
     'outletNew': 'Новый магазин',
     'outletEdit': 'Изменить магазин',
@@ -3582,7 +4459,8 @@ class S {
     'outletDeliverTitle': 'Выдать продукцию',
     'outletReturnTitle': 'Возврат продукции',
     'outletPayTitle': 'Принять оплату',
-    'outletItemsHint': 'Введите количество — цена берётся из продукта, при необходимости измените',
+    'outletItemsHint':
+        'Введите количество — цена берётся из продукта, при необходимости измените',
     'outletPaidNowLabel': 'Оплачено сейчас наличными',
     'outletPaidNowHint': '0 — в долг',
     'outletTotalLabel': 'Итого',
@@ -3593,11 +4471,13 @@ class S {
     'outletValidationAmount': 'Введите сумму',
     'outletPaidExceeds': 'Наличные не могут превышать итог',
     'cashSettingTrackOutlets': 'Расчёты с магазинами',
-    'cashSettingTrackOutletsDesc': 'Продукция в долг — расход из кассы, оплата магазина — приход',
+    'cashSettingTrackOutletsDesc':
+        'Продукция в долг — расход из кассы, оплата магазина — приход',
     'dashboardOutletCredit': 'В долг магазинам',
     'outletEdgeHint': 'Разделы',
     'recipeEditTitle': 'Изменить расчёт',
-    'recipeEditHint': 'Добавьте сырьё или измените количество — себестоимость пересчитается',
+    'recipeEditHint':
+        'Добавьте сырьё или измените количество — себестоимость пересчитается',
     'recipeUpdateSuccess': 'Расчёт обновлён',
     'recipeEditPreviewTitle': 'Новый расчёт',
     'recipeStepMode': 'Тип расчёта',
@@ -3617,7 +4497,8 @@ class S {
     'recipeIngredientTapHint': 'Нажмите на сырьё — оно добавится в список',
     'recipeValidationQuantityMissing': 'Укажите количество для каждого сырья',
     'recipeSingleIngredientTitle': 'Только 1 сырьё',
-    'recipeSingleIngredientBody': 'Обычно в составе продукта несколько видов сырья. Добавить остальные?',
+    'recipeSingleIngredientBody':
+        'Обычно в составе продукта несколько видов сырья. Добавить остальные?',
     'recipeSingleIngredientAddMore': 'Добавить ещё',
     'recipeSingleIngredientSaveAnyway': 'Сохранить так',
     'recipeSingleUnitMissing': 'Единица «Штука» для расчёта не найдена',
@@ -3751,6 +4632,9 @@ class S {
     'returnValidationPrice': 'Введите корректную цену',
     'returnSuccess': 'Возврат записан',
     'returnPieceSuffix': 'шт.',
+    'returnTotalLabel': 'Сумма возврата',
+    'returnAddReason': 'Добавить причину',
+    'entryChange': 'Изменить',
     'productCategoriesTitle': 'Типы продукции',
     'productCategoriesEmptyTitle': 'Пока нет типов продукции',
     'productCategoriesEmptySubtitle':
@@ -3812,6 +4696,9 @@ class S {
     'enabled': 'Включено',
     'disabled': 'Выключено',
     'language': 'Язык',
+    'verifiedAccount': 'Подтверждённый аккаунт',
+    'verifiedAccountDesc':
+        'Ваш аккаунт подтверждён. Все возможности TAQSEEM открыты для вас.',
     'aboutApp': 'О приложении',
     'aboutAppDescription':
         'TAQSEEM — приложение для точного расчёта себестоимости, прибыли и расходов малого и среднего производственного бизнеса.',
@@ -4118,13 +5005,209 @@ class S {
   };
 
   static const _kk = {
+    'inventorySave': 'Сақтау',
+    'inventoryAuto': 'Автоматты',
+    'ratingYourPlace': 'Сіздің орныңыз',
+    'ratingLeaderNow': 'Сіз көшбасшысыз! Орныңызды сақтаңыз',
+    'ratingToNext': '{place}-орынға шығу үшін тағы {n} ұпай',
+    'ratingWouldBe': 'Аккаунт расталса, қазір {place}-орында болар едіңіз',
+    'ratingNotListedShort':
+        'Рейтингте тек расталған бизнестер көрінеді. Ұпайларыңыз жиналып жатыр.',
+    'ratingLeaders': 'Көшбасшылар',
+    'ratingBusinessesCount': '{n} бизнес',
+    'ratingPlaceLabel': 'Орын',
+    'ratingPointsLabel': 'Ұпай',
+    'ratingPreviewTitle': 'Рейтингте осылай көрінесіз',
+    'ratingExtraInfo': 'Қосымша ақпарат',
+    'ratingPhoneMissingTitle': 'Телефон нөмірі қосылмаған',
+    'ratingPhoneMissingBody':
+        'Сіз телефон нөмірімен емес, email арқылы тіркелгенсіз. Рейтингте нөмір көрінуі үшін профиліңізге телефон нөміріңізді қосыңыз.',
+    'ratingPhoneLink': 'Нөмір қосу',
+    'linkPhoneAction': 'Қосу',
+    'linkPhoneTitle': 'Телефон нөмірін қосу',
+    'linkPhoneNewTitle': 'Телефон нөміріңіз',
+    'linkPhoneSubtitle':
+        'Нөміріңізге растау коды жіберіледі. Кейін осы нөмірмен де кіре аласыз.',
+    'linkPhoneSuccess': 'Телефон нөмірі қосылды.',
+    'imagePick': 'Сурет таңдау',
+    'imageChange': 'Суретті ауыстыру',
+    'imageRemove': 'Суретті өшіру',
+    'ratingTitle': 'Рейтинг',
+    'ratingPoints': 'ұпай',
+    'ratingMyRank': '{total} бизнестің ішінде {rank}-орын',
+    'ratingPlace': '{rank}-орын',
+    'ratingHistory': 'Ұпай тарихы',
+    'ratingRules': 'Рейтинг шарттары',
+    'ratingSettings': 'Рейтинг баптаулары',
+    'ratingEmpty': 'Рейтингте әзірге бизнес жоқ',
+    'ratingYou': 'сіз',
+    'ratingReasonProduction': 'Өнім шығарған күн үшін',
+    'ratingReasonSetup': 'Баптауларды толық орнатқаны үшін',
+    'ratingReasonOther': 'Бонус ұпай',
+    'ratingAwardTitle': 'Ұпай қосылды!',
+    'ratingAwardTotal': 'Барлығы: {n} ұпай',
+    'ratingAwardOk': 'Керемет!',
+    'ratingRulesIntro': 'Ұпай қалай жиналады?',
+    'ratingRuleProductionTitle': 'Күн сайын өнім шығару',
+    'ratingRuleProductionDesc':
+        'Өнім шығуын енгізген әр күн үшін — күніне бір рет.',
+    'ratingRuleSetupTitle': 'Баптауларды толық орнату',
+    'ratingRuleSetupDesc': 'Өнім, шикізат және рецептті енгізгенде — бір рет.',
+    'ratingRulesNoteTitle': 'Маңызды',
+    'ratingRulesNote3':
+        'Ұпай тең болса, ертерек қосылған бизнес жоғары тұрады.',
+    'ratingRulesNote4': '1, 2 және 3-орындар бөлек белгіленеді.',
+    'ratingSettingsAuto':
+        'Бизнес атауы, суреті және ұпайы рейтингте автоматты көрінеді. Төменде тағы не көрінетінін таңдаңыз.',
+    'ratingBusinessPhoto': 'Бизнес суреті',
+    'ratingShowPhone': 'Телефон нөмірі көрінсін',
+    'ratingShowProducts': 'Өнімдер көрінсін',
+    'ratingShowProductsHint':
+        'Өнім түрлері суретімен көрінеді. Суреттерді Баптаулар → Өнімдер бөлімінде қосыңыз.',
+    'ratingShowLocation': 'Орналасқан жері көрінсін',
+    'ratingLocationDetect': 'Анықтау',
+    'ratingLocationUpdate': 'Жаңарту',
+    'ratingLocationNone': 'Орналасқан жер әлі анықталмаған',
+    'ratingSettingsSaved': 'Баптаулар сақталды',
+    'ratingCall': 'Қоңырау шалу',
+    'ratingOpenMap': 'Картада',
+    'ratingProducts': 'Өнімдер',
+    'ratingNoExtraInfo': 'Бизнес қосымша ақпарат бөліспеген.',
+    'ratingHistoryEmpty': 'Әзірге ұпай жоқ',
+    'ratingNotListedTitle': 'Сіз әлі рейтингте жоқсыз',
+    'ratingNotListedBody':
+        'Рейтингте тек расталған бизнестер көрінеді. Ұпайларыңыз бәрібір жиналады — аккаунтыңыз расталғаннан кейін бірден өз орныңызды аласыз.',
+    'ratingEmptyHint': 'Мұнда расталған бизнестер көрінеді.',
+    'ratingReasonVerified': 'Аккаунт расталғаны үшін',
+    'ratingRuleVerifiedTitle': 'Расталған аккаунт',
+    'ratingRuleVerifiedDesc': 'Аккаунтыңыз расталғанда — әр кезең үшін.',
+    'ratingRulesNote1': 'Рейтингте тек расталған бизнестер көрінеді.',
+    'ratingRulesNote2':
+        'Ұпай барлық бизнестерге жиналады — расталғаннан кейін жинаған ұпайларыңызбен рейтингке шығасыз.',
+    'ratingTotalPoints': 'Барлық ұпай',
+    'inventoryTitle': 'Шикізат қоймасы',
+    'inventoryTotalValue': 'Қоймадағы құн',
+    'inventoryLowCount': '{n} аз қалды',
+    'inventoryEmptyTitle': 'Қойма әзірге бос',
+    'inventoryEmptySubtitle':
+        'Шикізат сатып алғанда кіріс жасаңыз — қалдық пен баға өзі есептеледі',
+    'inventoryRestock': 'Кіріс',
+    'inventoryRestockTitle': 'Шикізат кірісі',
+    'inventoryHistory': 'Кіріс тарихы',
+    'inventoryLow': 'Аз қалды',
+    'inventoryOut': 'Таусылды',
+    'inventoryDaysLeft': '~{n} күнге жетеді',
+    'inventoryStock': 'Қалдық',
+    'inventoryUnitPrice': 'Бірлік бағасы',
+    'inventoryValue': 'Құны',
+    'inventoryCount': 'Санау',
+    'inventoryCountHint': 'Қоймада шын мәнінде қанша бар?',
+    'inventoryCountSaved': 'Қалдық жаңартылды',
+    'inventoryMinStock': 'Ескерту шегі',
+    'inventoryMinStockAuto': 'Автоматты — 2 күнге жетпесе',
+    'inventoryNewIngredient': 'Жаңа шикізат',
+    'inventoryQuantity': 'Мөлшері',
+    'inventoryTotalAmount': 'Жалпы сома',
+    'inventoryCashNote': 'Сома кассаға шығыс болып жазылады',
+    'inventoryRestockSaved': 'Кіріс сақталды',
+    'inventorySearchHint': 'Шикізат немесе ескертпе',
+    'inventoryTypeAll': 'Барлығы',
+    'inventoryTypeConsumption': 'Шығын',
+    'inventoryHistoryEmpty': 'Ештеңе табылмады',
+    'inventoryDeleteTitle': 'Кірісті өшіресіз бе?',
+    'inventoryDeleteBody': 'Қойма қалдығы мен кассадағы шығыс та жойылады.',
+    'inventoryLowBanner': 'Аз қалды: {names}',
+    'inventoryRemaining': 'Қалдық: {v}',
+    'inventoryDate': 'Күні',
+    'inventoryToday': 'Бүгін',
+    'inventoryPickIngredient': 'Шикізатты таңдаңыз',
+    'inventoryValidation': 'Мөлшер мен соманы енгізіңіз',
+    'recipeKindPickTitle': 'Қандай есептеу жасаймыз?',
+    'recipeKindSingleTitle': 'Бір өнім',
+    'recipeKindSingleSubtitle': '1 партиядан бір ғана өнім шығады',
+    'recipeKindMixTitle': 'Аралас партия',
+    'recipeKindMixSubtitle': '1 партиядан бірнеше өнім шығады',
+    'recipeSectionSingle': 'Өнім рецептері',
+    'recipeSectionMix': 'Аралас партиялар',
+    'mixCreateTitle': 'Аралас партия',
+    'mixEditTitle': 'Аралас партияны өңдеу',
+    'mixProductsTitle': 'Қандай өнімдер шығады?',
+    'mixProductsHint': 'Кемінде 2. Өз рецепті бар өнімдерді де қосуға болады.',
+    'mixUnitTitle': 'Партия бірлігі',
+    'mixCopyFrom': 'Рецептен алу:',
+    'mixCopyConfirmTitle': 'Шикізат ауыстырылсын ба?',
+    'mixCopyConfirmAction': 'Ауыстыру',
+    'mixValidationProducts': 'Кемінде 2 өнім қосыңыз',
+    'mixNameLabel': 'Атауы',
+    'mixNameHint': 'Мысалы: Қарапайым қамыр',
+    'mixUnitCostTitle': '1 дана өзіндік құны (сату құнына қарай)',
+    'recipeOutputsAddCount': 'Қосу ({n})',
+    'mixCopyConfirmBody': 'Ағымдағы тізім «{name}» шикізатымен ауыстырылады.',
+    'mixBatchCost': '1 {unit} шығыны',
+    'productionOutRecipeLabel': 'Не дайындалды?',
+    'productionOutNoRecipes':
+        'Әзірге есептеу жоқ. Алдымен «Есептеу» бөлімінде рецепт жасаңыз.',
+    'productionOutItemsTitle': 'Не шықты?',
+    'productionOutItemsHint':
+        'Әдеттегі бөлуден толтырылды. Бүгін басқаша болса — санын өзгертіңіз.',
+    'productionOutItemsReset': 'Әдеттегідей',
+    'productionSettingsTitle': 'Шығару баптаулары',
+    'productionSettingWithoutRecipe': 'Рецептсіз өнімдер',
+    'productionSettingWithoutRecipeDesc':
+        'Рецепті жоқ өнімді де шығару — тек саны енгізіледі',
+    'productionOutQtyTitle': 'Қанша шықты?',
+    'productionOutEnableWithoutRecipe': 'Рецептсіз енгізуді қосу',
+    'productionOutItemsEmpty': 'Кемінде бір өнімнің санын енгізіңіз',
+    'productionOutTotalPieces': 'Барлығы шықты',
+    'productionOutSaveChanges': 'Өзгерістерді сақтау',
+    'productionEditTitle': 'Шығарылымды өңдеу',
+    'productionDetailProducts': 'Өнімдер бойынша',
+    'recipeOutputsAdd': 'Тағы өнім қосу',
+    'recipeOutputsAddHint': 'Бір партиядан бірнеше өнім шықса',
+    'recipeOutputsMultiHint':
+        'Бұл әдеттегі бөлу — шығарылымды енгізгенде өзгертуге болады. Шығын өнімдерге сату құнына қарай бөлінеді.',
+    'recipeOutputsPickTitle': 'Тағы қандай өнім шығады?',
+    'recipeOutputsPickEmpty':
+        'Қосуға бос өнім жоқ. Алдымен «Өнімдер» бөлімінде жаңа өнім жасаңыз.',
+    'shopAddressLoading': "Мекенжай анықталуда…",
+    // Biznes yaratish — nom va joylashuv.
+    'shopNameQuestion': "Бизнесіңіздің атауы қандай?",
+    'shopOptional': "міндетті емес",
+    'shopMyLocation': "Қазіргі орным",
+    'shopPickOnMap': "Картадан",
+    'shopConfirmLocation': "Осы орынды таңдау",
+    'shopMoveMapHint': "Картаны жылжытыңыз — белгі нақты орынға түссін",
+    'shopLocationChange': "Өзгерту",
+    // Kirish oqimi va tanishtiruv (phone-first auth).
+    'authPhoneTitle': "Телефон нөміріңіз",
+    'authPasswordTitle': "Құпиясөзді енгізіңіз",
+    'authLoginWithCode': "Құпиясөзді ұмыттыңыз ба? SMS кодпен кіріңіз",
+    'authCodeTitle': "SMS кодты енгізіңіз",
+    'authCodeSentTo': "{phone} нөміріне 4 таңбалы код жіберілді",
+    'authChangeNumber': "Нөмірді өзгерту",
+    'authSetPasswordSubtitle':
+        "Келесі жолы жылдам кіру үшін құпиясөз орнатыңыз. Мұны кейін де жасауға болады.",
+    'authRepeatPassword': "Құпиясөзді қайталаңыз",
+    'authPasswordsMismatch': "Құпиясөздер сәйкес емес",
+    'authSave': "Сақтау",
+    'authLater': "Кейінірек",
+    'ob1a': "Наубайхана, самсахана, шашлықхана және басқалар",
+    'ob1b': "Бірнеше бизнес бір қосымшада",
+    'ob1c': "Қызметкерлермен бірге жұмыс",
+    'ob2a': "Рецепт бойынша өзіндік құн — автоматты",
+    'ob2b': "Әр өнімнің нақты пайдасы",
+    'ob2c': "Шикізат шығынын есепке алу",
+    'ob3a': "Күнделікті өндіріс пен сату",
+    'ob3b': "Касса: кіріс пен шығыс",
+    'ob3c': "Тапсырыстар мен дүкендерді бақылау",
     'changePasswordTitle': "Құпия сөзді өзгерту",
     'changePasswordMenuDesc': "Кіру құпия сөзін жаңарту",
     'setPasswordTitle': "Құпия сөз орнату",
-    'setPasswordHint': "Жүйеге кірдіңіз. Енді жаңа құпия сөз орнатыңыз — келесі жолы сонымен кіресіз.",
+    'setPasswordHint':
+        "Жүйеге кірдіңіз. Енді жаңа құпия сөз орнатыңыз — келесі жолы сонымен кіресіз.",
     'currentPasswordHint': "Ағымдағы құпия сөз",
     'passwordChangedSuccess': "Құпия сөз өзгертілді",
-    'passwordMinHint': "Кемінде 6 таңба",
+    'passwordMinHint': "Кемінде 8 таңба",
     'statsChartTitle': "Соңғы 30 күн",
     'statsIncome': "Табыс",
     'statsExpense': "Шығыс",
@@ -4132,10 +5215,12 @@ class S {
     'statsTotalsTitle': "Жиыны",
     'statsIngredientCost': "Шикізат",
     'statsExternalExpenses': "Басқа шығыстар",
-    'statsEmptyDesc': "Шығарылым мен шығыс енгізілгеннен кейін мұнда график шығады",
+    'statsEmptyDesc':
+        "Шығарылым мен шығыс енгізілгеннен кейін мұнда график шығады",
     'statsTrueCostTitle': "Өнімнің нақты өзіндік құны",
     'statsTrueCostInfoTitle': "Нақты өзіндік құн дегеніміз не?",
-    'statsTrueCostInfoBody': "Есептеу бетіндегі өзіндік құн тек шикізат бойынша есептеледі. Бірақ өнім жалдау, отын, жалақы сияқты басқа шығыстарды да көтереді.\n\nНақты өзіндік құн — шикізат үстіне сол шығыстардың өнімге тиесілі үлесі қосылғаны.\n\nБөлу табыс үлесі бойынша: көбірек ақша әкелген өнім көбірек шығыс көтереді. Мысалы, басқа шығыс 300 000 сом болса және самса жалпы табыстың 2/3 бөлігін берсе, оған 200 000 сом тиеді.\n\nСату бағасын осы сомадан жоғары қойыңыз — әйтпесе өнім зиян әкеледі.",
+    'statsTrueCostInfoBody':
+        "Есептеу бетіндегі өзіндік құн тек шикізат бойынша есептеледі. Бірақ өнім жалдау, отын, жалақы сияқты басқа шығыстарды да көтереді.\n\nНақты өзіндік құн — шикізат үстіне сол шығыстардың өнімге тиесілі үлесі қосылғаны.\n\nБөлу табыс үлесі бойынша: көбірек ақша әкелген өнім көбірек шығыс көтереді. Мысалы, басқа шығыс 300 000 сом болса және самса жалпы табыстың 2/3 бөлігін берсе, оған 200 000 сом тиеді.\n\nСату бағасын осы сомадан жоғары қойыңыз — әйтпесе өнім зиян әкеледі.",
     'notificationsTitle': "Хабарламалар",
     'notificationsMenuDesc': "Хабарлар мен еске салулар",
     'notificationsEmptyTitle': "Хабарлама жоқ",
@@ -4145,8 +5230,10 @@ class S {
     'notificationsDeleted': "Хабарлама өшірілді",
     'notificationsSettings': "Хабарлама параметрлері",
     'notifPrefAll': "Барлық хабарламалар",
-    'notifPrefAllDesc': "Күнделікті тілек пен тапсырыс еске салуларын басқарады",
-    'notifPrefsNote': "Өшірілсе күнделікті тілек пен тапсырыс еске салулары келмейді. Қызметкер қосу және жүйелік хабарлар маңызды — олар бәрібір жеткізіледі.",
+    'notifPrefAllDesc':
+        "Күнделікті тілек пен тапсырыс еске салуларын басқарады",
+    'notifPrefsNote':
+        "Өшірілсе күнделікті тілек пен тапсырыс еске салулары келмейді. Қызметкер қосу және жүйелік хабарлар маңызды — олар бәрібір жеткізіледі.",
     'ordersNewTitle': 'Жаңа тапсырыс',
     'ordersEditTitle': 'Тапсырысты өңдеу',
     'ordersDetailTitle': 'Тапсырыс',
@@ -4244,7 +5331,8 @@ class S {
     'featureNotEnabledTitle': 'Бөлім қосылмаған',
     'featureNotEnabledDesc': 'Бұл бөлім аккаунтыңызда әзірге қосылмаған.',
     'telegramLinkPromptTitle': 'Telegram-ды қосыңыз',
-    'telegramLinkPromptDesc': 'Маңызды хабарламаларды уақытында алу үшін және қажет болғанда сізбен байланыса алуымыз үшін Telegram аккаунтыңызды қосыңыз.',
+    'telegramLinkPromptDesc':
+        'Маңызды хабарламаларды уақытында алу үшін және қажет болғанда сізбен байланыса алуымыз үшін Telegram аккаунтыңызды қосыңыз.',
     'telegramLinkPromptAction': 'Қосу',
     'noPermissionDesc': 'Бұл бөлімге рұқсат жоқ',
     'quantityLabel': 'San',
@@ -4340,15 +5428,19 @@ class S {
     'changePhoneNotice': 'Код расталмайынша, ескі нөміріңіз өзгермейді.',
     'changePhoneSuccess': 'Телефон нөмірі өзгертілді.',
     'updateAvailableTitle': 'Жаңарту бар',
-    'updateAvailableMessage': 'Қолданбаның жаңа нұсқасы шықты. Қазір жаңартасыз ба?',
-    'updateAvailableMessageVersion': 'Қолданбаның жаңа нұсқасы шықты — {version}. Қазір жаңартасыз ба?',
+    'updateAvailableMessage':
+        'Қолданбаның жаңа нұсқасы шықты. Қазір жаңартасыз ба?',
+    'updateAvailableMessageVersion':
+        'Қолданбаның жаңа нұсқасы шықты — {version}. Қазір жаңартасыз ба?',
     'updateNow': 'Жаңарту',
     'updateLater': 'Кейінірек',
     'forgotPasswordPhoneTitle': 'Телефон нөміріңіз',
-    'forgotPasswordPhoneSubtitle': 'Тіркелген нөміріңізді енгізіңіз — SMS арқылы код жібереміз.',
+    'forgotPasswordPhoneSubtitle':
+        'Тіркелген нөміріңізді енгізіңіз — SMS арқылы код жібереміз.',
     'forgotPasswordCodeTitle': 'Растау коды',
     'forgotPasswordNewTitle': 'Жаңа құпия сөз',
-    'forgotPasswordNewSubtitle': 'Кемінде 6 таңбадан тұратын жаңа құпия сөз ойлап табыңыз.',
+    'forgotPasswordNewSubtitle':
+        'Кемінде 8 таңбадан тұратын жаңа құпия сөз ойлап табыңыз.',
     'forgotPasswordSendCode': 'Код жіберу',
     'forgotPasswordSave': 'Сақтап кіру',
     'newPasswordHint': 'Жаңа құпия сөз',
@@ -4363,19 +5455,24 @@ class S {
     'cashCategoryRename': 'Атын өзгерту',
     'cashCategoryDeleteTitle': 'Санат жойылсын ба?',
     'cashCategoryInUse': 'Бұл санат жазбаларда қолданылған',
-    'cashCreateIncomeSubtitle': 'Түрін таңдап, соманы енгізіңіз — жылдам әрі түсінікті.',
+    'cashCreateIncomeSubtitle':
+        'Түрін таңдап, соманы енгізіңіз — жылдам әрі түсінікті.',
     'cashNetResult': 'Таза нәтиже',
     'cashProfit': 'Пайда',
     'cashLoss': 'Шығын',
     'cashIncome': 'Кіріс',
     'cashExpense': 'Шығыс',
     'cashSettingsTitle': 'Касса параметрлері',
-    'cashSettingsSubtitle': 'Басты беттегі операциялар кассаға көшірілсін бе — өзіңіз шешесіз.',
+    'cashSettingsSubtitle':
+        'Басты беттегі операциялар кассаға көшірілсін бе — өзіңіз шешесіз.',
     'cashSettingTrackProduction': 'Өнім шығысы кассаға түссін',
-    'cashSettingTrackProductionDesc': 'Күндік түсім кіріс, шикізат құны шығыс болып жазылады',
+    'cashSettingTrackProductionDesc':
+        'Күндік түсім кіріс, шикізат құны шығыс болып жазылады',
     'cashSettingTrackReturns': 'Қайтарым кассаға түссін',
-    'cashSettingTrackReturnsDesc': 'Қайтарылған өнім сомасы шығыс болып жазылады',
-    'cashAutoEntryHint': 'Бұл жазба басты беттен алынған — соны жерден өзгертіңіз',
+    'cashSettingTrackReturnsDesc':
+        'Қайтарылған өнім сомасы шығыс болып жазылады',
+    'cashAutoEntryHint':
+        'Бұл жазба басты беттен алынған — соны жерден өзгертіңіз',
     'cashCreateIncomeTitle': 'Кіріс қосу',
     'cashCreateExpenseTitle': 'Шығыс қосу',
     'cashDescriptionHint': 'Қосымша түсініктеме',
@@ -4524,7 +5621,8 @@ class S {
     'sectionsDrawerTitle': 'Бөлімдер',
     'outletsBlockSubtitle': 'Кім қанша алды, қанша төледі',
     'outletsEmptyTitle': 'Дүкендер әзірге жоқ',
-    'outletsEmptySubtitle': 'Өнім тарататын дүкендеріңізді қосыңыз — берілген өнім, төлем және қалдық осында жүргізіледі.',
+    'outletsEmptySubtitle':
+        'Өнім тарататын дүкендеріңізді қосыңыз — берілген өнім, төлем және қалдық осында жүргізіледі.',
     'outletAdd': 'Дүкен қосу',
     'outletNew': 'Жаңа дүкен',
     'outletEdit': 'Дүкенді өңдеу',
@@ -4560,7 +5658,8 @@ class S {
     'outletDeliverTitle': 'Өнім беру',
     'outletReturnTitle': 'Өнім қайтару',
     'outletPayTitle': 'Төлем қабылдау',
-    'outletItemsHint': 'Мөлшерін енгізіңіз — баға өнімнен алынады, қажет болса өзгертіңіз',
+    'outletItemsHint':
+        'Мөлшерін енгізіңіз — баға өнімнен алынады, қажет болса өзгертіңіз',
     'outletPaidNowLabel': 'Қазір қолма-қол төленді',
     'outletPaidNowHint': '0 — қарызға',
     'outletTotalLabel': 'Барлығы',
@@ -4571,11 +5670,13 @@ class S {
     'outletValidationAmount': 'Соманы енгізіңіз',
     'outletPaidExceeds': 'Қолма-қол сома жалпыдан аспауы керек',
     'cashSettingTrackOutlets': 'Дүкендермен есеп',
-    'cashSettingTrackOutletsDesc': 'Қарызға берілген өнім — кассадан шығыс, дүкен төлемі — кіріс',
+    'cashSettingTrackOutletsDesc':
+        'Қарызға берілген өнім — кассадан шығыс, дүкен төлемі — кіріс',
     'dashboardOutletCredit': 'Дүкен қарызы',
     'outletEdgeHint': 'Бөлімдер',
     'recipeEditTitle': 'Есепті өңдеу',
-    'recipeEditHint': 'Шикізат қосыңыз немесе мөлшерін өзгертіңіз — өзіндік құн қайта есептеледі',
+    'recipeEditHint':
+        'Шикізат қосыңыз немесе мөлшерін өзгертіңіз — өзіндік құн қайта есептеледі',
     'recipeUpdateSuccess': 'Есеп жаңартылды',
     'recipeEditPreviewTitle': 'Жаңа есеп',
     'recipeStepMode': 'Есеп түрі',
@@ -4587,7 +5688,8 @@ class S {
     'recipeSetPickTitle': 'Сізге қай партия ыңғайлы?',
     'recipeCustomUnitAdd': 'Өзім',
     'recipeCustomUnitTitle': 'Өз партия бірлігіңіз',
-    'recipeCustomUnitSubtitle': 'Стикер таңдап, атау беріңіз — тек сізге көрінеді',
+    'recipeCustomUnitSubtitle':
+        'Стикер таңдап, атау беріңіз — тек сізге көрінеді',
     'recipeCustomUnitNameHint': 'Мысалы: Табақ, Тандыр',
     'recipeCustomUnitSaved': 'Бірлік қосылды',
     'recipeCustomUnitDeleteTitle': 'Бірлікті өшіру',
@@ -4595,7 +5697,8 @@ class S {
     'recipeIngredientTapHint': 'Шикізатты басыңыз — тізімге қосылады',
     'recipeValidationQuantityMissing': 'Әр шикізаттың мөлшерін енгізіңіз',
     'recipeSingleIngredientTitle': 'Тек 1 шикізат',
-    'recipeSingleIngredientBody': 'Әдетте өнім құрамында бірнеше шикізат болады. Қалғандарын да қосасыз ба?',
+    'recipeSingleIngredientBody':
+        'Әдетте өнім құрамында бірнеше шикізат болады. Қалғандарын да қосасыз ба?',
     'recipeSingleIngredientAddMore': 'Тағы қосу',
     'recipeSingleIngredientSaveAnyway': 'Осылай сақтау',
     'recipeSingleUnitMissing': 'Бір дана есебі үшін «Дана» бірлігі табылмады',
@@ -4728,6 +5831,9 @@ class S {
     'returnValidationPrice': 'Бағаны дұрыс енгізіңіз',
     'returnSuccess': 'Қайтару тіркелді',
     'returnPieceSuffix': 'дана',
+    'returnTotalLabel': 'Қайтарым сомасы',
+    'returnAddReason': 'Себеп қосу',
+    'entryChange': 'Өзгерту',
     'productCategoriesTitle': 'Өнім түрлері',
     'productCategoriesEmptyTitle': 'Әлі өнім түрлері жоқ',
     'productCategoriesEmptySubtitle':
@@ -4789,6 +5895,9 @@ class S {
     'enabled': 'Қосылған',
     'disabled': 'Өшірілген',
     'language': 'Тіл',
+    'verifiedAccount': 'Расталған есептік жазба',
+    'verifiedAccountDesc':
+        'Есептік жазбаңыз расталған. TAQSEEM-нің барлық мүмкіндіктері сізге ашық.',
     'aboutApp': 'Қолданба туралы',
     'aboutAppDescription':
         'TAQSEEM — шағын және орта өндірістік бизнестердің өзіндік құнын, пайдасын және шығындарын дәл есептеу қолданбасы.',
@@ -5092,13 +6201,212 @@ class S {
   };
 
   static const _ky = {
+    'inventorySave': 'Сактоо',
+    'inventoryAuto': 'Автоматтык',
+    'ratingYourPlace': 'Сиздин ордуңуз',
+    'ratingLeaderNow': 'Сиз лидерсиз! Ордуңузду сактаңыз',
+    'ratingToNext': '{place}-орунга чыгуу үчүн дагы {n} упай',
+    'ratingWouldBe': 'Аккаунт ырасталса, азыр {place}-орунда болмоксуз',
+    'ratingNotListedShort':
+        'Рейтингде ырасталган бизнестер гана көрүнөт. Упайларыңыз топтолуп жатат.',
+    'ratingLeaders': 'Лидерлер',
+    'ratingBusinessesCount': '{n} бизнес',
+    'ratingPlaceLabel': 'Орун',
+    'ratingPointsLabel': 'Упай',
+    'ratingPreviewTitle': 'Рейтингде ушундай көрүнөсүз',
+    'ratingExtraInfo': 'Кошумча маалымат',
+    'ratingPhoneMissingTitle': 'Телефон номери байланган эмес',
+    'ratingPhoneMissingBody':
+        'Сиз телефон номери менен эмес, email аркылуу катталгансыз. Рейтингде номер көрүнүшү үчүн профилиңизге телефон номериңизди байлаңыз.',
+    'ratingPhoneLink': 'Номер байлоо',
+    'linkPhoneAction': 'Байлоо',
+    'linkPhoneTitle': 'Телефон номерин байлоо',
+    'linkPhoneNewTitle': 'Телефон номериңиз',
+    'linkPhoneSubtitle':
+        'Номериңизге ырастоо коду жөнөтүлөт. Кийин бул номер менен да кире аласыз.',
+    'linkPhoneSuccess': 'Телефон номери байланды.',
+    'imagePick': 'Сүрөт тандоо',
+    'imageChange': 'Сүрөттү алмаштыруу',
+    'imageRemove': 'Сүрөттү өчүрүү',
+    'ratingTitle': 'Рейтинг',
+    'ratingPoints': 'упай',
+    'ratingMyRank': '{total} бизнестин ичинен {rank}-орун',
+    'ratingPlace': '{rank}-орун',
+    'ratingHistory': 'Упай тарыхы',
+    'ratingRules': 'Рейтинг шарттары',
+    'ratingSettings': 'Рейтинг жөндөөлөрү',
+    'ratingEmpty': 'Рейтингде азырынча бизнес жок',
+    'ratingYou': 'сиз',
+    'ratingReasonProduction': 'Продукция чыгарган күн үчүн',
+    'ratingReasonSetup': 'Жөндөөлөрдү толук жөндөгөнү үчүн',
+    'ratingReasonOther': 'Бонус упай',
+    'ratingAwardTitle': 'Упай кошулду!',
+    'ratingAwardTotal': 'Бардыгы: {n} упай',
+    'ratingAwardOk': 'Сонун!',
+    'ratingRulesIntro': 'Упай кантип топтолот?',
+    'ratingRuleProductionTitle': 'Күн сайын продукция чыгаруу',
+    'ratingRuleProductionDesc':
+        'Продукция чыгышын киргизген ар бир күн үчүн — күнүнө бир жолу.',
+    'ratingRuleSetupTitle': 'Жөндөөлөрдү толук жөндөө',
+    'ratingRuleSetupDesc':
+        'Продукция, чийки зат жана рецептти киргизгенде — бир жолу.',
+    'ratingRulesNoteTitle': 'Маанилүү',
+    'ratingRulesNote3':
+        'Упай бирдей болсо, эртерээк кошулган бизнес жогору турат.',
+    'ratingRulesNote4': '1, 2 жана 3-орундар өзгөчө белгиленет.',
+    'ratingSettingsAuto':
+        'Бизнестин аталышы, сүрөтү жана упайы рейтингде автоматтык көрүнөт. Төмөндө дагы эмне көрүнөрүн тандаңыз.',
+    'ratingBusinessPhoto': 'Бизнес сүрөтү',
+    'ratingShowPhone': 'Телефон номери көрүнсүн',
+    'ratingShowProducts': 'Продукциялар көрүнсүн',
+    'ratingShowProductsHint':
+        'Продукция түрлөрү сүрөтү менен көрүнөт. Сүрөттөрдү Жөндөөлөр → Продукциялар бөлүмүндө кошуңуз.',
+    'ratingShowLocation': 'Жайгашкан жери көрүнсүн',
+    'ratingLocationDetect': 'Аныктоо',
+    'ratingLocationUpdate': 'Жаңыртуу',
+    'ratingLocationNone': 'Жайгашкан жер азырынча аныкталган жок',
+    'ratingSettingsSaved': 'Жөндөөлөр сакталды',
+    'ratingCall': 'Чалуу',
+    'ratingOpenMap': 'Картада',
+    'ratingProducts': 'Продукциялар',
+    'ratingNoExtraInfo': 'Бизнес кошумча маалымат бөлүшкөн жок.',
+    'ratingHistoryEmpty': 'Азырынча упай жок',
+    'ratingNotListedTitle': 'Сиз азырынча рейтингде жоксуз',
+    'ratingNotListedBody':
+        'Рейтингде ырасталган бизнестер гана көрүнөт. Упайларыңыз баары бир топтолот — аккаунтуңуз ырасталгандан кийин дароо өз ордуңузду ээлейсиз.',
+    'ratingEmptyHint': 'Бул жерде ырасталган бизнестер көрүнөт.',
+    'ratingReasonVerified': 'Аккаунт ырасталганы үчүн',
+    'ratingRuleVerifiedTitle': 'Ырасталган аккаунт',
+    'ratingRuleVerifiedDesc': 'Аккаунтуңуз ырасталганда — ар бир мөөнөт үчүн.',
+    'ratingRulesNote1': 'Рейтингде ырасталган бизнестер гана көрүнөт.',
+    'ratingRulesNote2':
+        'Упай бардык бизнестерге топтолот — ырасталгандан кийин топтогон упайларыңыз менен рейтингге чыгасыз.',
+    'ratingTotalPoints': 'Бардык упай',
+    'inventoryTitle': 'Чийки зат кампасы',
+    'inventoryTotalValue': 'Кампадагы нарк',
+    'inventoryLowCount': '{n} аз калды',
+    'inventoryEmptyTitle': 'Кампа азырынча бош',
+    'inventoryEmptySubtitle':
+        'Чийки зат сатып алганда кирим кылыңыз — калдык жана баа өзү эсептелет',
+    'inventoryRestock': 'Кирим',
+    'inventoryRestockTitle': 'Чийки зат кирими',
+    'inventoryHistory': 'Кирим тарыхы',
+    'inventoryLow': 'Аз калды',
+    'inventoryOut': 'Түгөндү',
+    'inventoryDaysLeft': '~{n} күнгө жетет',
+    'inventoryStock': 'Калдык',
+    'inventoryUnitPrice': 'Бирдик баасы',
+    'inventoryValue': 'Наркы',
+    'inventoryCount': 'Саноо',
+    'inventoryCountHint': 'Кампада чындыгында канча бар?',
+    'inventoryCountSaved': 'Калдык жаңыртылды',
+    'inventoryMinStock': 'Эскертүү чеги',
+    'inventoryMinStockAuto': 'Автоматтык — 2 күнгө жетпесе',
+    'inventoryNewIngredient': 'Жаңы чийки зат',
+    'inventoryQuantity': 'Саны',
+    'inventoryTotalAmount': 'Жалпы сумма',
+    'inventoryCashNote': 'Сумма кассага чыгым болуп жазылат',
+    'inventoryRestockSaved': 'Кирим сакталды',
+    'inventorySearchHint': 'Чийки зат же эскертүү',
+    'inventoryTypeAll': 'Баары',
+    'inventoryTypeConsumption': 'Чыгым',
+    'inventoryHistoryEmpty': 'Эч нерсе табылган жок',
+    'inventoryDeleteTitle': 'Киримди өчүрөсүзбү?',
+    'inventoryDeleteBody': 'Кампа калдыгы жана кассадагы чыгым да жокко чыгат.',
+    'inventoryLowBanner': 'Аз калды: {names}',
+    'inventoryRemaining': 'Калдык: {v}',
+    'inventoryDate': 'Күнү',
+    'inventoryToday': 'Бүгүн',
+    'inventoryPickIngredient': 'Чийки затты тандаңыз',
+    'inventoryValidation': 'Сан жана сумманы киргизиңиз',
+    'recipeKindPickTitle': 'Кандай эсептөө түзөбүз?',
+    'recipeKindSingleTitle': 'Бир продукция',
+    'recipeKindSingleSubtitle': '1 партиядан бир гана продукция чыгат',
+    'recipeKindMixTitle': 'Аралаш партия',
+    'recipeKindMixSubtitle': '1 партиядан бир нече продукция чыгат',
+    'recipeSectionSingle': 'Продукция рецепттери',
+    'recipeSectionMix': 'Аралаш партиялар',
+    'mixCreateTitle': 'Аралаш партия',
+    'mixEditTitle': 'Аралаш партияны түзөтүү',
+    'mixProductsTitle': 'Кайсы продукциялар чыгат?',
+    'mixProductsHint':
+        'Жок дегенде 2. Өз рецепти бар продукцияларды да кошсо болот.',
+    'mixUnitTitle': 'Партия бирдиги',
+    'mixCopyFrom': 'Рецепттен алуу:',
+    'mixCopyConfirmTitle': 'Чийки зат алмаштырылсынбы?',
+    'mixCopyConfirmAction': 'Алмаштыруу',
+    'mixValidationProducts': 'Жок дегенде 2 продукция кошуңуз',
+    'mixNameLabel': 'Аталышы',
+    'mixNameHint': 'Мисалы: Жөнөкөй камыр',
+    'mixUnitCostTitle': '1 даана өздүк наркы (сатуу наркына жараша)',
+    'recipeOutputsAddCount': 'Кошуу ({n})',
+    'mixCopyConfirmBody':
+        'Учурдагы тизме «{name}» чийки заты менен алмаштырылат.',
+    'mixBatchCost': '1 {unit} чыгымы',
+    'productionOutRecipeLabel': 'Эмне даярдалды?',
+    'productionOutNoRecipes':
+        'Азырынча эсептөө жок. Адегенде «Эсептөө» бөлүмүндө рецепт түзүңүз.',
+    'productionOutItemsTitle': 'Эмне чыкты?',
+    'productionOutItemsHint':
+        'Адаттагы бөлүштүрүүдөн толтурулду. Бүгүн башкача болсо — санын өзгөртүңүз.',
+    'productionOutItemsReset': 'Адаттагыдай',
+    'productionSettingsTitle': 'Чыгаруу жөндөөлөрү',
+    'productionSettingWithoutRecipe': 'Рецептсиз продукциялар',
+    'productionSettingWithoutRecipeDesc':
+        'Рецепти жок продукцияны да чыгаруу — саны гана киргизилет',
+    'productionOutQtyTitle': 'Канча чыкты?',
+    'productionOutEnableWithoutRecipe': 'Рецептсиз киргизүүнү күйгүзүү',
+    'productionOutItemsEmpty': 'Жок дегенде бир продукциянын санын киргизиңиз',
+    'productionOutTotalPieces': 'Баары чыкты',
+    'productionOutSaveChanges': 'Өзгөрүүлөрдү сактоо',
+    'productionEditTitle': 'Чыгарууну түзөтүү',
+    'productionDetailProducts': 'Продукциялар боюнча',
+    'recipeOutputsAdd': 'Дагы продукция кошуу',
+    'recipeOutputsAddHint': 'Бир партиядан бир нече продукция чыкса',
+    'recipeOutputsMultiHint':
+        'Бул адаттагы бөлүштүрүү — чыгарууну киргизгенде өзгөртсө болот. Чыгым продукцияларга сатуу наркына жараша бөлүнөт.',
+    'recipeOutputsPickTitle': 'Дагы кайсы продукция чыгат?',
+    'recipeOutputsPickEmpty':
+        'Кошууга бош продукция жок. Адегенде «Продукциялар» бөлүмүндө жаңы продукция түзүңүз.',
+    'shopAddressLoading': "Дарек аныкталууда…",
+    // Biznes yaratish — nom va joylashuv.
+    'shopNameQuestion': "Бизнесиңиздин аталышы кандай?",
+    'shopOptional': "милдеттүү эмес",
+    'shopMyLocation': "Азыркы жайым",
+    'shopPickOnMap': "Картадан",
+    'shopConfirmLocation': "Ушул жерди тандоо",
+    'shopMoveMapHint': "Картаны жылдырыңыз — белги так жерге түшсүн",
+    'shopLocationChange': "Өзгөртүү",
+    // Kirish oqimi va tanishtiruv (phone-first auth).
+    'authPhoneTitle': "Телефон номериңиз",
+    'authPasswordTitle': "Сырсөзүңүздү жазыңыз",
+    'authLoginWithCode': "Сырсөздү унуттуңузбу? SMS код менен кириңиз",
+    'authCodeTitle': "SMS кодду жазыңыз",
+    'authCodeSentTo': "{phone} номерине 4 сандуу код жөнөтүлдү",
+    'authChangeNumber': "Номерди өзгөртүү",
+    'authSetPasswordSubtitle':
+        "Кийинки жолу тез кирүү үчүн сырсөз коюңуз. Муну кийин да кылсаңыз болот.",
+    'authRepeatPassword': "Сырсөздү кайталаңыз",
+    'authPasswordsMismatch': "Сырсөздөр дал келбейт",
+    'authSave': "Сактоо",
+    'authLater': "Кийинчерээк",
+    'ob1a': "Нан бышыруучу жай, самсакана, шашлыкана жана башкалар",
+    'ob1b': "Бир нече бизнес бир тиркемеде",
+    'ob1c': "Кызматкерлер менен бирге иштөө",
+    'ob2a': "Рецепт боюнча өздүк нарк — автоматтык",
+    'ob2b': "Ар бир товардын так пайдасы",
+    'ob2c': "Чийки зат чыгымынын эсеби",
+    'ob3a': "Күнүмдүк өндүрүш жана сатуу",
+    'ob3b': "Касса: киреше жана чыгаша",
+    'ob3c': "Буйрутмаларды жана дүкөндөрдү көзөмөлдөө",
     'changePasswordTitle': "Сырсөздү өзгөртүү",
     'changePasswordMenuDesc': "Кирүү сырсөзүн жаңылоо",
     'setPasswordTitle': "Сырсөз коюу",
-    'setPasswordHint': "Тутумга кирдиңиз. Эми жаңы сырсөз коюңуз — кийинки жолу ошону менен кирesiз.",
+    'setPasswordHint':
+        "Тутумга кирдиңиз. Эми жаңы сырсөз коюңуз — кийинки жолу ошону менен кирesiз.",
     'currentPasswordHint': "Учурдагы сырсөз",
     'passwordChangedSuccess': "Сырсөз өзгөртүлдү",
-    'passwordMinHint': "Эң аз дегенде 6 белги",
+    'passwordMinHint': "Эң аз дегенде 8 белги",
     'statsChartTitle': "Акыркы 30 күн",
     'statsIncome': "Киреше",
     'statsExpense': "Чыгаша",
@@ -5106,10 +6414,12 @@ class S {
     'statsTotalsTitle': "Жалпы",
     'statsIngredientCost': "Чийки зат",
     'statsExternalExpenses': "Башка чыгашалар",
-    'statsEmptyDesc': "Чыгарылыш жана чыгаша киргизилгенден кийин бул жерде график чыгат",
+    'statsEmptyDesc':
+        "Чыгарылыш жана чыгаша киргизилгенден кийин бул жерде график чыгат",
     'statsTrueCostTitle': "Продукциянын чыныгы өздүк наркы",
     'statsTrueCostInfoTitle': "Чыныгы өздүк нарк деген эмне?",
-    'statsTrueCostInfoBody': "Эсептөө бетиндеги өздүк нарк чийки заттан гана эсептелет. Бирок продукция ижара, күйүүчү май, эмгек акы сыяктуу башка чыгашаларды да көтөрөт.\n\nЧыныгы өздүк нарк — чийки заттын үстүнө ошол чыгашалардын продукцияга тиешелүү үлүшү кошулганы.\n\nБөлүштүрүү киреше үлүшү боюнча: көбүрөөк акча алып келген продукция көбүрөөк чыгаша көтөрөт. Мисалы, башка чыгаша 300 000 сом болсо жана самса жалпы кирешенин 2/3 бөлүгүн берсе, ага 200 000 сом туура келет.\n\nСатуу баасын ушул сумманын үстүнө коюңуз — болбосо продукция зыян алып келет.",
+    'statsTrueCostInfoBody':
+        "Эсептөө бетиндеги өздүк нарк чийки заттан гана эсептелет. Бирок продукция ижара, күйүүчү май, эмгек акы сыяктуу башка чыгашаларды да көтөрөт.\n\nЧыныгы өздүк нарк — чийки заттын үстүнө ошол чыгашалардын продукцияга тиешелүү үлүшү кошулганы.\n\nБөлүштүрүү киреше үлүшү боюнча: көбүрөөк акча алып келген продукция көбүрөөк чыгаша көтөрөт. Мисалы, башка чыгаша 300 000 сом болсо жана самса жалпы кирешенин 2/3 бөлүгүн берсе, ага 200 000 сом туура келет.\n\nСатуу баасын ушул сумманын үстүнө коюңуз — болбосо продукция зыян алып келет.",
     'notificationsTitle': "Билдирүүлөр",
     'notificationsMenuDesc': "Кабарлар жана эскертүүлөр",
     'notificationsEmptyTitle': "Билдирүү жок",
@@ -5120,7 +6430,8 @@ class S {
     'notificationsSettings': "Билдирүү жөндөөлөрү",
     'notifPrefAll': "Бардык билдирүүлөр",
     'notifPrefAllDesc': "Күнүмдүк каалоо жана заказ эскертүүлөрүн башкарат",
-    'notifPrefsNote': "Өчүрүлсө күнүмдүк каалоо жана заказ эскертүүлөрү келбейт. Кызматкер кошуу жана тутум кабарлары маанилүү — алар баары бир жеткирилет.",
+    'notifPrefsNote':
+        "Өчүрүлсө күнүмдүк каалоо жана заказ эскертүүлөрү келбейт. Кызматкер кошуу жана тутум кабарлары маанилүү — алар баары бир жеткирилет.",
     'ordersNewTitle': 'Жаңы заказ',
     'ordersEditTitle': 'Заказды оңдоо',
     'ordersDetailTitle': 'Заказ',
@@ -5216,9 +6527,11 @@ class S {
     'permManageOrdersDesc': 'Кардарлар менен Заказдар башкаруу',
     'noPermissionTitle': 'Уруксат жок',
     'featureNotEnabledTitle': 'Бөлүм күйгүзүлгөн эмес',
-    'featureNotEnabledDesc': 'Бул бөлүм аккаунтуңузда азырынча күйгүзүлгөн эмес.',
+    'featureNotEnabledDesc':
+        'Бул бөлүм аккаунтуңузда азырынча күйгүзүлгөн эмес.',
     'telegramLinkPromptTitle': 'Telegram\'ды туташтырыңыз',
-    'telegramLinkPromptDesc': 'Маанилүү билдирүүлөрдү өз убагында алуу үчүн жана керек болгондо сиз менен байланыша алуубуз үчүн Telegram аккаунтуңузду туташтырыңыз.',
+    'telegramLinkPromptDesc':
+        'Маанилүү билдирүүлөрдү өз убагында алуу үчүн жана керек болгондо сиз менен байланыша алуубуз үчүн Telegram аккаунтуңузду туташтырыңыз.',
     'telegramLinkPromptAction': 'Туташтыруу',
     'noPermissionDesc': 'Бул бөлүмгө уруксат берилген эмес',
     'quantityLabel': 'Sany',
@@ -5314,15 +6627,19 @@ class S {
     'changePhoneNotice': 'Код ырасталмайынча, эски номериңиз өзгөрбөйт.',
     'changePhoneSuccess': 'Телефон номери өзгөртүлдү.',
     'updateAvailableTitle': 'Жаңыртуу бар',
-    'updateAvailableMessage': 'Колдонмонун жаңы версиясы чыкты. Азыр жаңыртасызбы?',
-    'updateAvailableMessageVersion': 'Колдонмонун жаңы версиясы чыкты — {version}. Азыр жаңыртасызбы?',
+    'updateAvailableMessage':
+        'Колдонмонун жаңы версиясы чыкты. Азыр жаңыртасызбы?',
+    'updateAvailableMessageVersion':
+        'Колдонмонун жаңы версиясы чыкты — {version}. Азыр жаңыртасызбы?',
     'updateNow': 'Жаңыртуу',
     'updateLater': 'Кийинчерээк',
     'forgotPasswordPhoneTitle': 'Телефон номериңиз',
-    'forgotPasswordPhoneSubtitle': 'Катталган номериңизди киргизиңиз — SMS аркылуу код жөнөтөбүз.',
+    'forgotPasswordPhoneSubtitle':
+        'Катталган номериңизди киргизиңиз — SMS аркылуу код жөнөтөбүз.',
     'forgotPasswordCodeTitle': 'Ырастоо коду',
     'forgotPasswordNewTitle': 'Жаңы сырсөз',
-    'forgotPasswordNewSubtitle': 'Жок дегенде 6 белгиден турган жаңы сырсөз ойлоп табыңыз.',
+    'forgotPasswordNewSubtitle':
+        'Жок дегенде 8 белгиден турган жаңы сырсөз ойлоп табыңыз.',
     'forgotPasswordSendCode': 'Код жөнөтүү',
     'forgotPasswordSave': 'Сактап кирүү',
     'newPasswordHint': 'Жаңы сырсөз',
@@ -5337,24 +6654,30 @@ class S {
     'cashCategoryRename': 'Атын өзгөртүү',
     'cashCategoryDeleteTitle': 'Категория өчүрүлсүнбү?',
     'cashCategoryInUse': 'Бул категория жазууларда колдонулган',
-    'cashCreateIncomeSubtitle': 'Түрүн тандап, сумманы киргизиңиз — тез жана түшүнүктүү.',
+    'cashCreateIncomeSubtitle':
+        'Түрүн тандап, сумманы киргизиңиз — тез жана түшүнүктүү.',
     'cashNetResult': 'Таза жыйынтык',
     'cashProfit': 'Пайда',
     'cashLoss': 'Зыян',
     'cashIncome': 'Киреше',
     'cashExpense': 'Чыгаша',
     'cashSettingsTitle': 'Касса жөндөөлөрү',
-    'cashSettingsSubtitle': 'Башкы беттеги операциялар кассага көчүрүлсүнбү — өзүңүз чечесиз.',
+    'cashSettingsSubtitle':
+        'Башкы беттеги операциялар кассага көчүрүлсүнбү — өзүңүз чечесиз.',
     'cashSettingTrackProduction': 'Продукция чыгымы кассага түшсүн',
-    'cashSettingTrackProductionDesc': 'Күндүк түшүм киреше, чийки зат наркы чыгаша болуп жазылат',
+    'cashSettingTrackProductionDesc':
+        'Күндүк түшүм киреше, чийки зат наркы чыгаша болуп жазылат',
     'cashSettingTrackReturns': 'Кайтарым кассага түшсүн',
-    'cashSettingTrackReturnsDesc': 'Кайтарылган продукция суммасы чыгаша болуп жазылат',
-    'cashAutoEntryHint': 'Бул жазуу башкы беттен алынган — ошол жерден өзгөртүңүз',
+    'cashSettingTrackReturnsDesc':
+        'Кайтарылган продукция суммасы чыгаша болуп жазылат',
+    'cashAutoEntryHint':
+        'Бул жазуу башкы беттен алынган — ошол жерден өзгөртүңүз',
     'cashCreateIncomeTitle': 'Киреше кошуу',
     'cashCreateExpenseTitle': 'Чыгаша кошуу',
     'cashDescriptionHint': 'Милдеттүү эмес түшүндүрмө',
     'cashEmptyTitle': 'Бул мезгилде кыймыл жок',
-    'cashEmptyMessage': 'Киреше же чыгаша кошуңуз — жыйынтык ушул жерде көрүнөт',
+    'cashEmptyMessage':
+        'Киреше же чыгаша кошуңуз — жыйынтык ушул жерде көрүнөт',
     'cashDeleteTitle': 'Жазуу өчүрүлсүнбү?',
     'cashDeleteMessage': 'Бул аракетти кайтарууга болбойт.',
     'cashNet': 'Таза жыйынтык',
@@ -5498,7 +6821,8 @@ class S {
     'sectionsDrawerTitle': 'Бөлүмдөр',
     'outletsBlockSubtitle': 'Ким канча алды, канча төлөдү',
     'outletsEmptyTitle': 'Дүкөндөр азырынча жок',
-    'outletsEmptySubtitle': 'Продукт тараткан дүкөндөрүңүздү кошуңуз — берилген продукт, төлөм жана калдык ушул жерде жүргүзүлөт.',
+    'outletsEmptySubtitle':
+        'Продукт тараткан дүкөндөрүңүздү кошуңуз — берилген продукт, төлөм жана калдык ушул жерде жүргүзүлөт.',
     'outletAdd': 'Дүкөн кошуу',
     'outletNew': 'Жаңы дүкөн',
     'outletEdit': 'Дүкөндү түзөтүү',
@@ -5534,7 +6858,8 @@ class S {
     'outletDeliverTitle': 'Продукт берүү',
     'outletReturnTitle': 'Продукт кайтаруу',
     'outletPayTitle': 'Төлөм кабыл алуу',
-    'outletItemsHint': 'Өлчөмүн киргизиңиз — баа продукттан алынат, керек болсо өзгөртүңүз',
+    'outletItemsHint':
+        'Өлчөмүн киргизиңиз — баа продукттан алынат, керек болсо өзгөртүңүз',
     'outletPaidNowLabel': 'Азыр накталай төлөндү',
     'outletPaidNowHint': '0 — карызга',
     'outletTotalLabel': 'Жалпы',
@@ -5545,11 +6870,13 @@ class S {
     'outletValidationAmount': 'Сумманы киргизиңиз',
     'outletPaidExceeds': 'Накталай сумма жалпыдан ашпасын',
     'cashSettingTrackOutlets': 'Дүкөндөр менен эсеп',
-    'cashSettingTrackOutletsDesc': 'Карызга берилген продукт — кассадан чыгым, дүкөн төлөмү — кириш',
+    'cashSettingTrackOutletsDesc':
+        'Карызга берилген продукт — кассадан чыгым, дүкөн төлөмү — кириш',
     'dashboardOutletCredit': 'Дүкөн карызы',
     'outletEdgeHint': 'Бөлүмдөр',
     'recipeEditTitle': 'Эсепти түзөтүү',
-    'recipeEditHint': 'Чийки зат кошуңуз же өлчөмүн өзгөртүңүз — өздүк наркы кайра эсептелет',
+    'recipeEditHint':
+        'Чийки зат кошуңуз же өлчөмүн өзгөртүңүз — өздүк наркы кайра эсептелет',
     'recipeUpdateSuccess': 'Эсеп жаңыланды',
     'recipeEditPreviewTitle': 'Жаңы эсеп',
     'recipeStepMode': 'Эсеп түрү',
@@ -5561,7 +6888,8 @@ class S {
     'recipeSetPickTitle': 'Сизге кайсы партия ыңгайлуу?',
     'recipeCustomUnitAdd': 'Өзүм',
     'recipeCustomUnitTitle': 'Өз партия бирдигиңиз',
-    'recipeCustomUnitSubtitle': 'Стикер тандап, ат бериңиз — сизге гана көрүнөт',
+    'recipeCustomUnitSubtitle':
+        'Стикер тандап, ат бериңиз — сизге гана көрүнөт',
     'recipeCustomUnitNameHint': 'Мисалы: Табак, Тандыр',
     'recipeCustomUnitSaved': 'Бирдик кошулду',
     'recipeCustomUnitDeleteTitle': 'Бирдикти өчүрүү',
@@ -5569,10 +6897,12 @@ class S {
     'recipeIngredientTapHint': 'Чийки затты басыңыз — тизмеге кошулат',
     'recipeValidationQuantityMissing': 'Ар бир чийки заттын өлчөмүн киргизиңиз',
     'recipeSingleIngredientTitle': 'Бир гана чийки зат',
-    'recipeSingleIngredientBody': 'Адатта продукттун курамында бир нече чийки зат болот. Калгандарын да кошосузбу?',
+    'recipeSingleIngredientBody':
+        'Адатта продукттун курамында бир нече чийки зат болот. Калгандарын да кошосузбу?',
     'recipeSingleIngredientAddMore': 'Дагы кошуу',
     'recipeSingleIngredientSaveAnyway': 'Ушундай сактоо',
-    'recipeSingleUnitMissing': 'Бир даана эсеби үчүн «Даана» бирдиги табылган жок',
+    'recipeSingleUnitMissing':
+        'Бир даана эсеби үчүн «Даана» бирдиги табылган жок',
     'recipeSelectProductTitle': 'Кайсы өнүм үчүн?',
     'recipeSelectProductSubtitle':
         'Бир түрдү тандаңыз — ар бир түр үчүн бир рецепт.',
@@ -5702,6 +7032,9 @@ class S {
     'returnValidationPrice': 'Бааны туура киргизиңиз',
     'returnSuccess': 'Кайтаруу катталды',
     'returnPieceSuffix': 'дана',
+    'returnTotalLabel': 'Кайтаруу суммасы',
+    'returnAddReason': 'Себеп кошуу',
+    'entryChange': 'Өзгөртүү',
     'productCategoriesTitle': 'Өнүм түрлөрү',
     'productCategoriesEmptyTitle': 'Азырынча өнүм түрлөрү жок',
     'productCategoriesEmptySubtitle':
@@ -5763,6 +7096,9 @@ class S {
     'enabled': 'Күйгүзүлгөн',
     'disabled': 'Өчүрүлгөн',
     'language': 'Тил',
+    'verifiedAccount': 'Ырасталган аккаунт',
+    'verifiedAccountDesc':
+        'Аккаунтуңуз ырасталган. TAQSEEM-дин бардык мүмкүнчүлүктөрү сиз үчүн ачык.',
     'aboutApp': 'Тиркеме жөнүндө',
     'aboutAppDescription':
         'TAQSEEM — чакан жана орто өндүрүш бизнестеринин өздүк наркын, пайдасын жана чыгымдарын так эсептөө тиркемеси.',
@@ -6067,13 +7403,208 @@ class S {
   };
 
   static const _tr = {
+    'inventorySave': 'Kaydet',
+    'inventoryAuto': 'Otomatik',
+    'ratingYourPlace': 'Sıranız',
+    'ratingLeaderNow': 'Liderdesiniz! Yerinizi koruyun',
+    'ratingToNext': '{place}. sıraya çıkmak için {n} puan daha',
+    'ratingWouldBe': 'Hesabınız doğrulansa şu an {place}. sırada olurdunuz',
+    'ratingNotListedShort':
+        'Sıralamada yalnızca doğrulanmış işletmeler görünür. Puanlarınız birikiyor.',
+    'ratingLeaders': 'Liderler',
+    'ratingBusinessesCount': '{n} işletme',
+    'ratingPlaceLabel': 'Sıra',
+    'ratingPointsLabel': 'Puan',
+    'ratingPreviewTitle': 'Sıralamada böyle görünürsünüz',
+    'ratingExtraInfo': 'Ek bilgiler',
+    'ratingPhoneMissingTitle': 'Telefon numarası bağlı değil',
+    'ratingPhoneMissingBody':
+        'Telefon numarasıyla değil, e-posta ile kayıt oldunuz. Numaranın sıralamada görünmesi için profilinize telefon numaranızı ekleyin.',
+    'ratingPhoneLink': 'Numara ekle',
+    'linkPhoneAction': 'Bağla',
+    'linkPhoneTitle': 'Telefon numarası ekle',
+    'linkPhoneNewTitle': 'Telefon numaranız',
+    'linkPhoneSubtitle':
+        'Numaranıza doğrulama kodu gönderilir. Sonra bu numarayla da giriş yapabilirsiniz.',
+    'linkPhoneSuccess': 'Telefon numarası bağlandı.',
+    'imagePick': 'Fotoğraf seç',
+    'imageChange': 'Fotoğrafı değiştir',
+    'imageRemove': 'Fotoğrafı kaldır',
+    'ratingTitle': 'Sıralama',
+    'ratingPoints': 'puan',
+    'ratingMyRank': '{total} işletme içinde {rank}. sıra',
+    'ratingPlace': '{rank}. sıra',
+    'ratingHistory': 'Puan geçmişi',
+    'ratingRules': 'Sıralama kuralları',
+    'ratingSettings': 'Sıralama ayarları',
+    'ratingEmpty': 'Sıralamada henüz işletme yok',
+    'ratingYou': 'siz',
+    'ratingReasonProduction': 'Üretim yapılan gün için',
+    'ratingReasonSetup': 'Ayarları eksiksiz yaptığı için',
+    'ratingReasonOther': 'Bonus puan',
+    'ratingAwardTitle': 'Puan eklendi!',
+    'ratingAwardTotal': 'Toplam: {n} puan',
+    'ratingAwardOk': 'Harika!',
+    'ratingRulesIntro': 'Puan nasıl toplanır?',
+    'ratingRuleProductionTitle': 'Her gün üretim',
+    'ratingRuleProductionDesc':
+        'Üretim kaydı girilen her gün için — günde bir kez.',
+    'ratingRuleSetupTitle': 'Ayarları tamamlama',
+    'ratingRuleSetupDesc': 'Ürün, hammadde ve tarif eklediğinizde — bir kez.',
+    'ratingRulesNoteTitle': 'Önemli',
+    'ratingRulesNote3': 'Puanlar eşitse, daha önce katılan işletme üstte olur.',
+    'ratingRulesNote4': '1., 2. ve 3. sıralar ayrıca vurgulanır.',
+    'ratingSettingsAuto':
+        'İşletme adı, fotoğrafı ve puanı sıralamada otomatik görünür. Aşağıdan başka neyin görüneceğini seçin.',
+    'ratingBusinessPhoto': 'İşletme fotoğrafı',
+    'ratingShowPhone': 'Telefon numarası görünsün',
+    'ratingShowProducts': 'Ürünler görünsün',
+    'ratingShowProductsHint':
+        'Ürün çeşitleri fotoğraflarıyla görünür. Fotoğrafları Ayarlar → Ürünler bölümünden ekleyin.',
+    'ratingShowLocation': 'Konum görünsün',
+    'ratingLocationDetect': 'Belirle',
+    'ratingLocationUpdate': 'Güncelle',
+    'ratingLocationNone': 'Konum henüz belirlenmedi',
+    'ratingSettingsSaved': 'Ayarlar kaydedildi',
+    'ratingCall': 'Ara',
+    'ratingOpenMap': 'Haritada',
+    'ratingProducts': 'Ürünler',
+    'ratingNoExtraInfo': 'İşletme ek bilgi paylaşmadı.',
+    'ratingHistoryEmpty': 'Henüz puan yok',
+    'ratingNotListedTitle': 'Henüz sıralamada değilsiniz',
+    'ratingNotListedBody':
+        'Sıralamada yalnızca doğrulanmış işletmeler görünür. Puanlarınız yine de birikir — hesabınız doğrulanınca hemen yerinizi alırsınız.',
+    'ratingEmptyHint': 'Doğrulanmış işletmeler burada görünür.',
+    'ratingReasonVerified': 'Hesap doğrulandığı için',
+    'ratingRuleVerifiedTitle': 'Doğrulanmış hesap',
+    'ratingRuleVerifiedDesc': 'Hesabınız doğrulandığında — her dönem için.',
+    'ratingRulesNote1': 'Sıralamada yalnızca doğrulanmış işletmeler görünür.',
+    'ratingRulesNote2':
+        'Puanlar tüm işletmelerde birikir — doğrulandıktan sonra topladığınız puanlarla sıralamaya girersiniz.',
+    'ratingTotalPoints': 'Toplam puan',
+    'inventoryTitle': 'Hammadde deposu',
+    'inventoryTotalValue': 'Depo değeri',
+    'inventoryLowCount': '{n} tanesi azaldı',
+    'inventoryEmptyTitle': 'Depo henüz boş',
+    'inventoryEmptySubtitle':
+        'Hammadde aldığınızda giriş yapın — stok ve fiyat otomatik hesaplanır',
+    'inventoryRestock': 'Giriş',
+    'inventoryRestockTitle': 'Hammadde girişi',
+    'inventoryHistory': 'Giriş geçmişi',
+    'inventoryLow': 'Az kaldı',
+    'inventoryOut': 'Bitti',
+    'inventoryDaysLeft': '~{n} gün yeter',
+    'inventoryStock': 'Stok',
+    'inventoryUnitPrice': 'Birim fiyatı',
+    'inventoryValue': 'Değeri',
+    'inventoryCount': 'Sayım',
+    'inventoryCountHint': 'Depoda gerçekte ne kadar var?',
+    'inventoryCountSaved': 'Stok güncellendi',
+    'inventoryMinStock': 'Uyarı eşiği',
+    'inventoryMinStockAuto': 'Otomatik — 2 günden az yeterse',
+    'inventoryNewIngredient': 'Yeni hammadde',
+    'inventoryQuantity': 'Miktar',
+    'inventoryTotalAmount': 'Toplam tutar',
+    'inventoryCashNote': 'Tutar kasaya gider olarak yazılır',
+    'inventoryRestockSaved': 'Giriş kaydedildi',
+    'inventorySearchHint': 'Hammadde veya not',
+    'inventoryTypeAll': 'Tümü',
+    'inventoryTypeConsumption': 'Tüketim',
+    'inventoryHistoryEmpty': 'Hiçbir şey bulunamadı',
+    'inventoryDeleteTitle': 'Giriş silinsin mi?',
+    'inventoryDeleteBody': 'Depo stoku ve kasa gideri de geri alınır.',
+    'inventoryLowBanner': 'Azaldı: {names}',
+    'inventoryRemaining': 'Stok: {v}',
+    'inventoryDate': 'Tarih',
+    'inventoryToday': 'Bugün',
+    'inventoryPickIngredient': 'Hammadde seçin',
+    'inventoryValidation': 'Miktar ve tutarı girin',
+    'recipeKindPickTitle': 'Ne oluşturalım?',
+    'recipeKindSingleTitle': 'Tek ürün',
+    'recipeKindSingleSubtitle': '1 partiden tek ürün çıkar',
+    'recipeKindMixTitle': 'Karma parti',
+    'recipeKindMixSubtitle': '1 partiden birkaç farklı ürün çıkar',
+    'recipeSectionSingle': 'Ürün tarifleri',
+    'recipeSectionMix': 'Karma partiler',
+    'mixCreateTitle': 'Karma parti',
+    'mixEditTitle': 'Karma partiyi düzenle',
+    'mixProductsTitle': 'Hangi ürünler çıkıyor?',
+    'mixProductsHint': 'En az 2. Kendi tarifi olan ürünler de eklenebilir.',
+    'mixUnitTitle': 'Parti birimi',
+    'mixCopyFrom': 'Tariften al:',
+    'mixCopyConfirmTitle': 'Hammadde değiştirilsin mi?',
+    'mixCopyConfirmAction': 'Değiştir',
+    'mixValidationProducts': 'En az 2 ürün ekleyin',
+    'mixNameLabel': 'Adı',
+    'mixNameHint': 'Örn: Normal hamur',
+    'mixUnitCostTitle': '1 adet maliyeti (satış değerine göre)',
+    'recipeOutputsAddCount': 'Ekle ({n})',
+    'mixCopyConfirmBody': 'Mevcut liste «{name}» hammaddesiyle değiştirilecek.',
+    'mixBatchCost': '1 {unit} maliyeti',
+    'productionOutRecipeLabel': 'Ne hazırlandı?',
+    'productionOutNoRecipes':
+        'Henüz hesaplama yok. Önce «Hesaplama» bölümünde tarif oluşturun.',
+    'productionOutItemsTitle': 'Ne çıktı?',
+    'productionOutItemsHint':
+        'Olağan dağılıma göre dolduruldu. Bugün farklıysa adedi değiştirin.',
+    'productionOutItemsReset': 'Olağana dön',
+    'productionSettingsTitle': 'Üretim ayarları',
+    'productionSettingWithoutRecipe': 'Tarifsiz ürünler',
+    'productionSettingWithoutRecipeDesc':
+        'Tarifi olmayan ürünü de üretime kaydet — yalnızca adet girilir',
+    'productionOutQtyTitle': 'Kaç adet çıktı?',
+    'productionOutEnableWithoutRecipe': 'Tarifsiz girişi aç',
+    'productionOutItemsEmpty': 'En az bir ürünün adedini girin',
+    'productionOutTotalPieces': 'Toplam çıkan',
+    'productionOutSaveChanges': 'Değişiklikleri kaydet',
+    'productionEditTitle': 'Üretimi düzenle',
+    'productionDetailProducts': 'Ürünlere göre',
+    'recipeOutputsAdd': 'Başka ürün ekle',
+    'recipeOutputsAddHint': 'Bir partiden birkaç farklı ürün çıkıyorsa',
+    'recipeOutputsMultiHint':
+        'Bu olağan dağılımdır, üretim girerken değiştirilebilir. Maliyet ürünlere satış değerine göre bölünür.',
+    'recipeOutputsPickTitle': 'Başka hangi ürün çıkıyor?',
+    'recipeOutputsPickEmpty':
+        'Eklenecek boş ürün yok. Önce «Ürünler» bölümünde yeni ürün oluşturun.',
+    'shopAddressLoading': "Adres belirleniyor…",
+    // Biznes yaratish — nom va joylashuv.
+    'shopNameQuestion': "İşletmenizin adı ne?",
+    'shopOptional': "isteğe bağlı",
+    'shopMyLocation': "Konumum",
+    'shopPickOnMap': "Haritadan",
+    'shopConfirmLocation': "Bu konumu seç",
+    'shopMoveMapHint': "Haritayı kaydırın — işaret tam yeri göstersin",
+    'shopLocationChange': "Değiştir",
+    // Kirish oqimi va tanishtiruv (phone-first auth).
+    'authPhoneTitle': "Telefon numaranız",
+    'authPasswordTitle': "Şifrenizi girin",
+    'authLoginWithCode': "Şifrenizi mi unuttunuz? SMS koduyla giriş yapın",
+    'authCodeTitle': "SMS kodunu girin",
+    'authCodeSentTo': "{phone} numarasına 4 haneli kod gönderildi",
+    'authChangeNumber': "Numarayı değiştir",
+    'authSetPasswordSubtitle':
+        "Bir dahaki sefere hızlı giriş için şifre belirleyin. Bunu daha sonra da yapabilirsiniz.",
+    'authRepeatPassword': "Şifreyi tekrarlayın",
+    'authPasswordsMismatch': "Şifreler eşleşmiyor",
+    'authSave': "Kaydet",
+    'authLater': "Daha sonra",
+    'ob1a': "Fırın, börekçi, kebapçı ve diğerleri",
+    'ob1b': "Birden fazla işletme tek uygulamada",
+    'ob1c': "Çalışanlarla birlikte çalışma",
+    'ob2a': "Tarifle maliyet — otomatik",
+    'ob2b': "Her ürünün net kârı",
+    'ob2c': "Hammadde tüketimi takibi",
+    'ob3a': "Günlük üretim ve satış",
+    'ob3b': "Kasa: gelir ve gider",
+    'ob3c': "Sipariş ve mağaza kontrolü",
     'changePasswordTitle': "Şifre değiştir",
     'changePasswordMenuDesc': "Giriş şifresini güncelle",
     'setPasswordTitle': "Şifre belirle",
-    'setPasswordHint': "Giriş yaptınız. Şimdi yeni bir şifre belirleyin — bir dahaki sefere onunla girersiniz.",
+    'setPasswordHint':
+        "Giriş yaptınız. Şimdi yeni bir şifre belirleyin — bir dahaki sefere onunla girersiniz.",
     'currentPasswordHint': "Mevcut şifre",
     'passwordChangedSuccess': "Şifre değiştirildi",
-    'passwordMinHint': "En az 6 karakter",
+    'passwordMinHint': "En az 8 karakter",
     'statsChartTitle': "Son 30 gün",
     'statsIncome': "Gelir",
     'statsExpense': "Gider",
@@ -6081,10 +7612,12 @@ class S {
     'statsTotalsTitle': "Toplam",
     'statsIngredientCost': "Hammadde",
     'statsExternalExpenses': "Diğer giderler",
-    'statsEmptyDesc': "Üretim ve gider girildikten sonra burada grafik görünecek",
+    'statsEmptyDesc':
+        "Üretim ve gider girildikten sonra burada grafik görünecek",
     'statsTrueCostTitle': "Ürünün gerçek maliyeti",
     'statsTrueCostInfoTitle': "Gerçek maliyet nedir?",
-    'statsTrueCostInfoBody': "Hesaplama sayfasındaki maliyet yalnızca hammaddeden hesaplanır. Ancak ürün kira, yakıt, maaş gibi diğer giderleri de üstlenir.\n\nGerçek maliyet — hammaddenin üzerine bu giderlerin ürüne düşen payının eklenmiş hâlidir.\n\nDağıtım gelir payına göre: daha çok para getiren ürün daha çok gider üstlenir. Örneğin diğer giderler 300 000 som ise ve samsa toplam gelirin 2/3'ünü sağladıysa, ona 200 000 som düşer.\n\nSatış fiyatını bu tutarın üzerinde tutun — aksi hâlde ürün zarar ettirir.",
+    'statsTrueCostInfoBody':
+        "Hesaplama sayfasındaki maliyet yalnızca hammaddeden hesaplanır. Ancak ürün kira, yakıt, maaş gibi diğer giderleri de üstlenir.\n\nGerçek maliyet — hammaddenin üzerine bu giderlerin ürüne düşen payının eklenmiş hâlidir.\n\nDağıtım gelir payına göre: daha çok para getiren ürün daha çok gider üstlenir. Örneğin diğer giderler 300 000 som ise ve samsa toplam gelirin 2/3'ünü sağladıysa, ona 200 000 som düşer.\n\nSatış fiyatını bu tutarın üzerinde tutun — aksi hâlde ürün zarar ettirir.",
     'notificationsTitle': "Bildirimler",
     'notificationsMenuDesc': "Mesajlar ve hatırlatmalar",
     'notificationsEmptyTitle': "Bildirim yok",
@@ -6095,7 +7628,8 @@ class S {
     'notificationsSettings': "Bildirim ayarları",
     'notifPrefAll': "Tüm bildirimler",
     'notifPrefAllDesc': "Günlük dilek ve sipariş hatırlatmalarını yönetir",
-    'notifPrefsNote': "Kapatılırsa günlük dilek ve sipariş hatırlatmaları gelmez. Çalışan ekleme ve sistem mesajları önemlidir — onlar yine de iletilir.",
+    'notifPrefsNote':
+        "Kapatılırsa günlük dilek ve sipariş hatırlatmaları gelmez. Çalışan ekleme ve sistem mesajları önemlidir — onlar yine de iletilir.",
     'ordersNewTitle': 'Yeni sipariş',
     'ordersEditTitle': 'Siparişi düzenle',
     'ordersDetailTitle': 'Sipariş',
@@ -6192,7 +7726,8 @@ class S {
     'featureNotEnabledTitle': 'Bölüm etkin değil',
     'featureNotEnabledDesc': 'Bu bölüm hesabınızda henüz etkin değil.',
     'telegramLinkPromptTitle': 'Telegram\'ı bağlayın',
-    'telegramLinkPromptDesc': 'Önemli mesajları zamanında almanız ve gerektiğinde sizinle iletişime geçebilmemiz için Telegram hesabınızı bağlayın.',
+    'telegramLinkPromptDesc':
+        'Önemli mesajları zamanında almanız ve gerektiğinde sizinle iletişime geçebilmemiz için Telegram hesabınızı bağlayın.',
     'telegramLinkPromptAction': 'Bağla',
     'noPermissionDesc': 'Bu bölüme erişim izniniz yok',
     'quantityLabel': 'Miktar',
@@ -6287,15 +7822,19 @@ class S {
     'changePhoneNotice': 'Kod doğrulanana kadar eski numaranız değişmez.',
     'changePhoneSuccess': 'Telefon numarası değiştirildi.',
     'updateAvailableTitle': 'Güncelleme var',
-    'updateAvailableMessage': 'Uygulamanın yeni sürümü çıktı. Şimdi güncellensin mi?',
-    'updateAvailableMessageVersion': 'Uygulamanın yeni sürümü çıktı — {version}. Şimdi güncellensin mi?',
+    'updateAvailableMessage':
+        'Uygulamanın yeni sürümü çıktı. Şimdi güncellensin mi?',
+    'updateAvailableMessageVersion':
+        'Uygulamanın yeni sürümü çıktı — {version}. Şimdi güncellensin mi?',
     'updateNow': 'Güncelle',
     'updateLater': 'Daha sonra',
     'forgotPasswordPhoneTitle': 'Telefon numaranız',
-    'forgotPasswordPhoneSubtitle': 'Kayıtlı numaranızı girin — SMS ile kod göndereceğiz.',
+    'forgotPasswordPhoneSubtitle':
+        'Kayıtlı numaranızı girin — SMS ile kod göndereceğiz.',
     'forgotPasswordCodeTitle': 'Doğrulama kodu',
     'forgotPasswordNewTitle': 'Yeni şifre',
-    'forgotPasswordNewSubtitle': 'En az 6 karakterden oluşan yeni bir şifre belirleyin.',
+    'forgotPasswordNewSubtitle':
+        'En az 8 karakterden oluşan yeni bir şifre belirleyin.',
     'forgotPasswordSendCode': 'Kod gönder',
     'forgotPasswordSave': 'Kaydet ve gir',
     'newPasswordHint': 'Yeni şifre',
@@ -6310,24 +7849,29 @@ class S {
     'cashCategoryRename': 'Yeniden adlandır',
     'cashCategoryDeleteTitle': 'Kategori silinsin mi?',
     'cashCategoryInUse': 'Bu kategori kayıtlarda kullanılıyor',
-    'cashCreateIncomeSubtitle': 'Türü seçin, tutarı girin — hızlı ve anlaşılır.',
+    'cashCreateIncomeSubtitle':
+        'Türü seçin, tutarı girin — hızlı ve anlaşılır.',
     'cashNetResult': 'Net sonuç',
     'cashProfit': 'Kâr',
     'cashLoss': 'Zarar',
     'cashIncome': 'Gelir',
     'cashExpense': 'Gider',
     'cashSettingsTitle': 'Kasa ayarları',
-    'cashSettingsSubtitle': 'Ana sayfadaki işlemler kasaya aktarılsın mı — siz seçin.',
+    'cashSettingsSubtitle':
+        'Ana sayfadaki işlemler kasaya aktarılsın mı — siz seçin.',
     'cashSettingTrackProduction': 'Ürün çıkışı kasaya işlensin',
-    'cashSettingTrackProductionDesc': 'Günlük hasılat gelir, hammadde bedeli gider olarak yazılır',
+    'cashSettingTrackProductionDesc':
+        'Günlük hasılat gelir, hammadde bedeli gider olarak yazılır',
     'cashSettingTrackReturns': 'İadeler kasaya işlensin',
-    'cashSettingTrackReturnsDesc': 'İade edilen ürün tutarı gider olarak yazılır',
+    'cashSettingTrackReturnsDesc':
+        'İade edilen ürün tutarı gider olarak yazılır',
     'cashAutoEntryHint': 'Bu kayıt ana sayfadan alındı — oradan düzenleyin',
     'cashCreateIncomeTitle': 'Gelir ekle',
     'cashCreateExpenseTitle': 'Gider ekle',
     'cashDescriptionHint': 'İsteğe bağlı açıklama',
     'cashEmptyTitle': 'Bu dönemde hareket yok',
-    'cashEmptyMessage': 'Gelir veya gider ekleyin — dönem sonucu burada görünür',
+    'cashEmptyMessage':
+        'Gelir veya gider ekleyin — dönem sonucu burada görünür',
     'cashDeleteTitle': 'Kayıt silinsin mi?',
     'cashDeleteMessage': 'Bu işlem geri alınamaz.',
     'cashNet': 'Net sonuç',
@@ -6469,7 +8013,8 @@ class S {
     'sectionsDrawerTitle': 'Bölümler',
     'outletsBlockSubtitle': 'Kim ne aldı, ne ödedi',
     'outletsEmptyTitle': 'Henüz bayi yok',
-    'outletsEmptySubtitle': 'Ürün dağıttığınız bayileri ekleyin — teslimatlar, ödemeler ve bakiye burada tutulur.',
+    'outletsEmptySubtitle':
+        'Ürün dağıttığınız bayileri ekleyin — teslimatlar, ödemeler ve bakiye burada tutulur.',
     'outletAdd': 'Bayi ekle',
     'outletNew': 'Yeni bayi',
     'outletEdit': 'Bayiyi düzenle',
@@ -6505,7 +8050,8 @@ class S {
     'outletDeliverTitle': 'Ürün teslim et',
     'outletReturnTitle': 'Ürün iadesi',
     'outletPayTitle': 'Ödeme al',
-    'outletItemsHint': 'Miktarı girin — fiyat üründen alınır, gerekirse değiştirin',
+    'outletItemsHint':
+        'Miktarı girin — fiyat üründen alınır, gerekirse değiştirin',
     'outletPaidNowLabel': 'Şimdi nakit ödendi',
     'outletPaidNowHint': '0 — veresiye',
     'outletTotalLabel': 'Toplam',
@@ -6516,11 +8062,13 @@ class S {
     'outletValidationAmount': 'Tutarı girin',
     'outletPaidExceeds': 'Nakit tutar toplamı aşamaz',
     'cashSettingTrackOutlets': 'Bayi hesapları',
-    'cashSettingTrackOutletsDesc': 'Veresiye ürün — kasadan gider, bayi ödemesi — gelir olarak yazılır',
+    'cashSettingTrackOutletsDesc':
+        'Veresiye ürün — kasadan gider, bayi ödemesi — gelir olarak yazılır',
     'dashboardOutletCredit': 'Bayi veresiyesi',
     'outletEdgeHint': 'Bölümler',
     'recipeEditTitle': 'Hesabı düzenle',
-    'recipeEditHint': 'Hammadde ekleyin veya miktarı değiştirin — maliyet yeniden hesaplanır',
+    'recipeEditHint':
+        'Hammadde ekleyin veya miktarı değiştirin — maliyet yeniden hesaplanır',
     'recipeUpdateSuccess': 'Hesap güncellendi',
     'recipeEditPreviewTitle': 'Yeni hesap',
     'recipeStepMode': 'Hesap türü',
@@ -6532,7 +8080,8 @@ class S {
     'recipeSetPickTitle': 'Hangi parti size uygun?',
     'recipeCustomUnitAdd': 'Kendim',
     'recipeCustomUnitTitle': 'Kendi parti biriminiz',
-    'recipeCustomUnitSubtitle': 'Bir çıkartma seçip ad verin — yalnızca siz görürsünüz',
+    'recipeCustomUnitSubtitle':
+        'Bir çıkartma seçip ad verin — yalnızca siz görürsünüz',
     'recipeCustomUnitNameHint': 'Örneğin: Tepsi, Tandır',
     'recipeCustomUnitSaved': 'Birim eklendi',
     'recipeCustomUnitDeleteTitle': 'Birimi sil',
@@ -6540,7 +8089,8 @@ class S {
     'recipeIngredientTapHint': 'Hammaddeye dokunun — listeye eklenir',
     'recipeValidationQuantityMissing': 'Her hammadde için miktar girin',
     'recipeSingleIngredientTitle': 'Yalnızca 1 hammadde',
-    'recipeSingleIngredientBody': 'Genellikle bir üründe birden fazla hammadde bulunur. Diğerlerini de ekleyelim mi?',
+    'recipeSingleIngredientBody':
+        'Genellikle bir üründe birden fazla hammadde bulunur. Diğerlerini de ekleyelim mi?',
     'recipeSingleIngredientAddMore': 'Daha ekle',
     'recipeSingleIngredientSaveAnyway': 'Böyle kaydet',
     'recipeSingleUnitMissing': 'Tek parça hesabı için «Adet» birimi bulunamadı',
@@ -6669,6 +8219,9 @@ class S {
     'returnValidationPrice': 'Geçerli bir fiyat girin',
     'returnSuccess': 'İade kaydedildi',
     'returnPieceSuffix': 'adet',
+    'returnTotalLabel': 'İade tutarı',
+    'returnAddReason': 'Neden ekle',
+    'entryChange': 'Değiştir',
     'productCategoriesTitle': 'Ürün türleri',
     'productCategoriesEmptyTitle': 'Henüz ürün türü yok',
     'productCategoriesEmptySubtitle':
@@ -6730,6 +8283,9 @@ class S {
     'enabled': 'Açık',
     'disabled': 'Kapalı',
     'language': 'Dil',
+    'verifiedAccount': 'Doğrulanmış hesap',
+    'verifiedAccountDesc':
+        'Hesabınız doğrulandı. TAQSEEM\'in tüm özellikleri sizin için açık.',
     'aboutApp': 'Uygulama hakkında',
     'aboutAppDescription':
         'TAQSEEM — küçük ve orta ölçekli üretim işletmeleri için maliyet, kâr ve giderleri doğru hesaplama uygulaması.',

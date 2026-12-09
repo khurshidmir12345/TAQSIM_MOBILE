@@ -35,8 +35,10 @@ class DevicesScreen extends ConsumerWidget {
             context.pop();
           },
         ),
-        title: Text(s.devicesTitle,
-            style: const TextStyle(fontWeight: FontWeight.w700)),
+        title: Text(
+          s.devicesTitle,
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
         centerTitle: true,
       ),
       body: devicesAsync.when(
@@ -72,7 +74,10 @@ class DevicesScreen extends ConsumerWidget {
   }
 
   Future<void> _confirmRevoke(
-      BuildContext context, WidgetRef ref, DeviceModel device) async {
+    BuildContext context,
+    WidgetRef ref,
+    DeviceModel device,
+  ) async {
     final s = S.of(context);
     final cs = Theme.of(context).colorScheme;
 
@@ -106,8 +111,11 @@ class DevicesScreen extends ConsumerWidget {
                   color: AppColors.error.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: const Icon(Icons.logout_rounded,
-                    color: AppColors.error, size: 26),
+                child: const Icon(
+                  Icons.logout_rounded,
+                  color: AppColors.error,
+                  size: 26,
+                ),
               ),
               const SizedBox(height: 16),
               Text(
@@ -144,11 +152,14 @@ class DevicesScreen extends ConsumerWidget {
                           borderRadius: BorderRadius.circular(14),
                         ),
                         alignment: Alignment.center,
-                        child: Text(s.cancel,
-                            style: TextStyle(
-                                color: cs.onSurface,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600)),
+                        child: Text(
+                          s.cancel,
+                          style: TextStyle(
+                            color: cs.onSurface,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -163,11 +174,14 @@ class DevicesScreen extends ConsumerWidget {
                           borderRadius: BorderRadius.circular(14),
                         ),
                         alignment: Alignment.center,
-                        child: Text(s.deviceRevoke,
-                            style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600)),
+                        child: Text(
+                          s.deviceRevoke,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -196,18 +210,22 @@ class DevicesScreen extends ConsumerWidget {
       }
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(
-          behavior: SnackBarBehavior.floating,
-          content: Text(s.deviceRevokedMsg),
-        ));
+        ..showSnackBar(
+          SnackBar(
+            behavior: SnackBarBehavior.floating,
+            content: Text(s.deviceRevokedMsg),
+          ),
+        );
     } else {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: AppColors.error,
-          content: Text(s.deviceRevokeFailed),
-        ));
+        ..showSnackBar(
+          SnackBar(
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: AppColors.error,
+            content: Text(s.deviceRevokeFailed),
+          ),
+        );
     }
   }
 }
@@ -285,7 +303,9 @@ class _DeviceCard extends StatelessWidget {
                       const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 2),
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.success.withValues(alpha: 0.14),
                           borderRadius: BorderRadius.circular(8),

@@ -75,10 +75,7 @@ ProviderContainer _pickerContainer(Dio dio) {
   );
 }
 
-Widget _orderFormHarness({
-  required Widget child,
-  required Dio dio,
-}) {
+Widget _orderFormHarness({required Widget child, required Dio dio}) {
   return ProviderScope(
     overrides: [
       shopProvider.overrideWith(_TestShopNotifier.new),
@@ -99,11 +96,7 @@ CustomerOrderModel _sampleEditOrder() {
     'total_amount': '1000.00',
     'paid_amount': '0.00',
     'remaining_amount': '1000.00',
-    'customer': {
-      'id': 'c1',
-      'shop_id': 's1',
-      'name': 'Ali',
-    },
+    'customer': {'id': 'c1', 'shop_id': 's1', 'name': 'Ali'},
     'items': [
       {
         'id': 'i1',
@@ -196,10 +189,7 @@ void main() {
               paginatedCalls++;
             }
           }),
-          child: OrderForm(
-            order: _sampleEditOrder(),
-            onSubmit: (_) async {},
-          ),
+          child: OrderForm(order: _sampleEditOrder(), onSubmit: (_) async {}),
         ),
       );
 

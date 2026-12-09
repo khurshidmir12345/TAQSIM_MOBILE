@@ -98,18 +98,13 @@ class PolicyLinksHint extends ConsumerWidget {
     } catch (_) {}
 
     try {
-      final launched = await launchUrl(
-        uri,
-      );
+      final launched = await launchUrl(uri);
       if (launched) return;
     } catch (_) {}
 
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(url),
-          duration: const Duration(seconds: 3),
-        ),
+        SnackBar(content: Text(url), duration: const Duration(seconds: 3)),
       );
     }
   }

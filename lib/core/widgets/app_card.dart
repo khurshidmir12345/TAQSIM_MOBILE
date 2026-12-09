@@ -21,7 +21,8 @@ class AppCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final effectiveColor = color ?? (isDark ? AppColors.darkSurface : AppColors.surface);
+    final effectiveColor =
+        color ?? (isDark ? AppColors.darkSurface : AppColors.surface);
     final effectiveRadius = borderRadius ?? AppSpacing.borderRadius;
 
     return Material(

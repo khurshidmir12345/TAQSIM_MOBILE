@@ -58,6 +58,14 @@ class BreadCategoryNotifier extends Notifier<BreadCategoryListState> {
 
   SetupRepository get _repo => ref.read(setupRepositoryProvider);
 
+  Future<void> _syncImage(
+    String shopId,
+    String kind,
+    String id,
+    String? imagePath,
+    bool removeImage,
+  ) => _syncImageWith(_repo, shopId, kind, id, imagePath, removeImage);
+
   Future<void> load() async {
     state = state.copyWith(isLoading: true);
     try {
@@ -73,14 +81,22 @@ class BreadCategoryNotifier extends Notifier<BreadCategoryListState> {
     required double sellingPrice,
     required String currencyId,
     required String measurementUnitId,
+    String? imagePath,
   }) async {
     try {
-      await _repo.createBreadCategory(
+      final created = await _repo.createBreadCategory(
         _shopId(ref),
         name: name,
         sellingPrice: sellingPrice,
         currencyId: currencyId,
         measurementUnitId: measurementUnitId,
+      );
+      await _syncImage(
+        _shopId(ref),
+        'bread-categories',
+        created.id,
+        imagePath,
+        false,
       );
       await load();
       return true;
@@ -99,6 +115,8 @@ class BreadCategoryNotifier extends Notifier<BreadCategoryListState> {
     required double sellingPrice,
     required String currencyId,
     required String measurementUnitId,
+    String? imagePath,
+    bool removeImage = false,
   }) async {
     try {
       await _repo.updateBreadCategory(
@@ -108,6 +126,13 @@ class BreadCategoryNotifier extends Notifier<BreadCategoryListState> {
         sellingPrice: sellingPrice,
         currencyId: currencyId,
         measurementUnitId: measurementUnitId,
+      );
+      await _syncImage(
+        _shopId(ref),
+        'bread-categories',
+        id,
+        imagePath,
+        removeImage,
       );
       await load();
       return true;
@@ -131,6 +156,25 @@ class BreadCategoryNotifier extends Notifier<BreadCategoryListState> {
       return false;
     }
   }
+}
+
+/// Formadagi rasm o'zgarishini serverga yuboradi. Rasm xatosi asosiy saqlashni
+/// bekor qilmaydi — mahsulot saqlangan, rasmni keyin qayta yuklash mumkin.
+Future<void> _syncImageWith(
+  SetupRepository repo,
+  String shopId,
+  String kind,
+  String id,
+  String? imagePath,
+  bool removeImage,
+) async {
+  try {
+    if (imagePath != null) {
+      await repo.uploadImage(shopId, kind, id, imagePath);
+    } else if (removeImage) {
+      await repo.deleteImage(shopId, kind, id);
+    }
+  } catch (_) {}
 }
 
 final breadCategoryProvider =
@@ -178,6 +222,14 @@ class IngredientNotifier extends Notifier<IngredientListState> {
 
   SetupRepository get _repo => ref.read(setupRepositoryProvider);
 
+  Future<void> _syncImage(
+    String shopId,
+    String kind,
+    String id,
+    String? imagePath,
+    bool removeImage,
+  ) => _syncImageWith(_repo, shopId, kind, id, imagePath, removeImage);
+
   Future<void> load() async {
     state = state.copyWith(isLoading: true);
     try {
@@ -194,15 +246,23 @@ class IngredientNotifier extends Notifier<IngredientListState> {
     required double pricePerUnit,
     required String currencyId,
     bool isFlour = false,
+    String? imagePath,
   }) async {
     try {
-      await _repo.createIngredient(
+      final created = await _repo.createIngredient(
         _shopId(ref),
         name: name,
         measurementUnitId: measurementUnitId,
         pricePerUnit: pricePerUnit,
         currencyId: currencyId,
         isFlour: isFlour,
+      );
+      await _syncImage(
+        _shopId(ref),
+        'ingredients',
+        created.id,
+        imagePath,
+        false,
       );
       await load();
       return true;
@@ -218,6 +278,8 @@ class IngredientNotifier extends Notifier<IngredientListState> {
     required String measurementUnitId,
     required double pricePerUnit,
     required String currencyId,
+    String? imagePath,
+    bool removeImage = false,
   }) async {
     try {
       await _repo.updateIngredient(
@@ -228,6 +290,7 @@ class IngredientNotifier extends Notifier<IngredientListState> {
         pricePerUnit: pricePerUnit,
         currencyId: currencyId,
       );
+      await _syncImage(_shopId(ref), 'ingredients', id, imagePath, removeImage);
       await load();
       return true;
     } catch (e) {
@@ -304,25 +367,32 @@ class RecipeNotifier extends Notifier<RecipeListState> {
   }
 
   Future<bool> create({
-    required String breadCategoryId,
+    String? breadCategoryId,
+    String kind = RecipeModel.kindSingle,
     required String measurementUnitId,
     required String name,
     required int outputQuantity,
     required List<Map<String, dynamic>> ingredients,
+    List<Map<String, dynamic>>? outputs,
   }) async {
     try {
       await _repo.createRecipe(
         _shopId(ref),
         breadCategoryId: breadCategoryId,
+        kind: kind,
         measurementUnitId: measurementUnitId,
         name: name,
         outputQuantity: outputQuantity,
         ingredients: ingredients,
+        outputs: outputs,
       );
       await load();
       return true;
     } catch (e) {
-      state = state.copyWith(error: e.toString());
+      // Ekranda server xabari (masalan, validatsiya) ko'rsatilsin.
+      state = state.copyWith(
+        error: e is ApiException ? e.message : e.toString(),
+      );
       return false;
     }
   }
@@ -331,6 +401,9 @@ class RecipeNotifier extends Notifier<RecipeListState> {
     required String id,
     required int outputQuantity,
     required List<Map<String, dynamic>> ingredients,
+    List<Map<String, dynamic>>? outputs,
+    String? name,
+    String? measurementUnitId,
   }) async {
     try {
       await _repo.updateRecipe(
@@ -338,11 +411,17 @@ class RecipeNotifier extends Notifier<RecipeListState> {
         id,
         outputQuantity: outputQuantity,
         ingredients: ingredients,
+        outputs: outputs,
+        name: name,
+        measurementUnitId: measurementUnitId,
       );
       await load();
       return true;
     } catch (e) {
-      state = state.copyWith(error: e.toString());
+      // Ekranda server xabari (masalan, validatsiya) ko'rsatilsin.
+      state = state.copyWith(
+        error: e is ApiException ? e.message : e.toString(),
+      );
       return false;
     }
   }

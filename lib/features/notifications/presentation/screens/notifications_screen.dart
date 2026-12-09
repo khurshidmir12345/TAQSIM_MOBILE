@@ -82,9 +82,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
                 if (!context.mounted) return;
 
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(s.notificationsAllRead)),
-                );
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(SnackBar(content: Text(s.notificationsAllRead)));
               },
             ),
           IconButton(
@@ -145,8 +145,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
                 return _NotificationCard(
                   item: item,
-                  onTap: () =>
-                      ref.read(notificationsProvider.notifier).markRead(item.id),
+                  onTap: () => ref
+                      .read(notificationsProvider.notifier)
+                      .markRead(item.id),
                   onDelete: () async {
                     await ref
                         .read(notificationsProvider.notifier)
@@ -194,8 +195,11 @@ class _NotificationCard extends StatelessWidget {
           color: AppColors.error.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(AppSpacing.borderRadiusLg),
         ),
-        child: const Icon(Icons.delete_outline_rounded,
-            color: AppColors.error, size: 22),
+        child: const Icon(
+          Icons.delete_outline_rounded,
+          color: AppColors.error,
+          size: 22,
+        ),
       ),
       onDismissed: (_) => onDelete(),
       child: Material(
@@ -231,8 +235,9 @@ class _NotificationCard extends StatelessWidget {
                       Text(
                         item.title,
                         style: TextStyle(
-                          fontWeight:
-                              unread ? FontWeight.w800 : FontWeight.w600,
+                          fontWeight: unread
+                              ? FontWeight.w800
+                              : FontWeight.w600,
                           fontSize: 15,
                         ),
                       ),
@@ -248,9 +253,10 @@ class _NotificationCard extends StatelessWidget {
                       if (item.createdAt != null) ...[
                         const SizedBox(height: 8),
                         Text(
-                          DateFormat('d MMM, HH:mm',
-                                  Localizations.localeOf(context).languageCode)
-                              .format(item.createdAt!),
+                          DateFormat(
+                            'd MMM, HH:mm',
+                            Localizations.localeOf(context).languageCode,
+                          ).format(item.createdAt!),
                           style: TextStyle(
                             fontSize: 11.5,
                             color: cs.onSurface.withValues(alpha: 0.45),

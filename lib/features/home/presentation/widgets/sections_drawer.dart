@@ -2,10 +2,12 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/l10n/translations.dart';
+import '../../../auth/domain/providers/auth_provider.dart';
 
 /// Bo'limlar qatlami: fon xiralashadi, o'ng chetda ikonkali tugmalar va
 /// yonida oq yorliq suzib chiqadi. Bo'sh joyga bosilsa yopiladi.
@@ -33,14 +35,24 @@ class _Section {
     required this.icon,
     required this.label,
     required this.route,
+    this.permission,
   });
 
   final IconData icon;
   final String Function(S s) label;
   final String route;
+
+  /// Ko'rinishi uchun kerakli ruxsat (null — hammaga).
+  final String? permission;
 }
 
 const List<_Section> _sections = [
+  _Section(
+    icon: Icons.inventory_2_rounded,
+    label: _inventoryLabel,
+    route: '/inventory',
+    permission: 'manage_recipes',
+  ),
   _Section(
     icon: Icons.storefront_rounded,
     label: _outletsLabel,
@@ -49,13 +61,19 @@ const List<_Section> _sections = [
 ];
 
 String _outletsLabel(S s) => s.outletsTitle;
+String _inventoryLabel(S s) => s.inventoryTitle;
 
-class _SectionsOverlay extends StatelessWidget {
+class _SectionsOverlay extends ConsumerWidget {
   const _SectionsOverlay();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final s = S.of(context);
+    final perms = ref.watch(currentPermissionsProvider);
+    final sections = [
+      for (final x in _sections)
+        if (x.permission == null || perms.contains(x.permission)) x,
+    ];
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Material(
@@ -85,19 +103,19 @@ class _SectionsOverlay extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    for (var i = 0; i < _sections.length; i++)
+                    for (var i = 0; i < sections.length; i++)
                       Padding(
                         padding: EdgeInsets.only(
-                          bottom: i == _sections.length - 1 ? 0 : 14,
+                          bottom: i == sections.length - 1 ? 0 : 14,
                         ),
                         child: _SectionButton(
                           index: i,
-                          icon: _sections[i].icon,
-                          label: _sections[i].label(s),
+                          icon: sections[i].icon,
+                          label: sections[i].label(s),
                           onTap: () {
                             HapticFeedback.lightImpact();
                             Navigator.of(context).pop();
-                            context.push(_sections[i].route);
+                            context.push(sections[i].route);
                           },
                         ),
                       ),

@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 
 /// Terminologiya — biznes turiga qarab UI labellarini o'zgartiradi.
 class BusinessTerminology {
-  final String rawMaterial;      // 'Un' | 'Go\'sht' | 'Xom ashyo'
-  final String rawMaterialUnit;  // 'qop' | 'kg' | 'litr'
-  final String batchLabel;       // 'Qoplar' | 'Partiyalar'
-  final String batchUnit;        // 'qop' | 'partiya'
-  final String productLabel;     // 'Mahsulot' | 'Taom'
-  final String productUnit;      // 'dona' | 'porsiya'
-  final String productionVerb;   // 'yopildi' | 'tayyorlandi'
-  final String recipeLabel;      // 'Retsept' | 'Tarkib'
-  final String categoryLabel;    // 'Non turi' | 'Taom turi'
+  final String rawMaterial; // 'Un' | 'Go\'sht' | 'Xom ashyo'
+  final String rawMaterialUnit; // 'qop' | 'kg' | 'litr'
+  final String batchLabel; // 'Qoplar' | 'Partiyalar'
+  final String batchUnit; // 'qop' | 'partiya'
+  final String productLabel; // 'Mahsulot' | 'Taom'
+  final String productUnit; // 'dona' | 'porsiya'
+  final String productionVerb; // 'yopildi' | 'tayyorlandi'
+  final String recipeLabel; // 'Retsept' | 'Tarkib'
+  final String categoryLabel; // 'Non turi' | 'Taom turi'
   final String ingredientsLabel; // 'Ingredientlar' | 'Tarkiblar'
 
   const BusinessTerminology({
@@ -28,29 +28,29 @@ class BusinessTerminology {
 
   factory BusinessTerminology.fromJson(Map<String, dynamic> json) {
     return BusinessTerminology(
-      rawMaterial:      json['rawMaterial']      as String? ?? 'Xom ashyo',
-      rawMaterialUnit:  json['rawMaterialUnit']  as String? ?? 'dona',
-      batchLabel:       json['batchLabel']       as String? ?? 'Partiyalar',
-      batchUnit:        json['batchUnit']        as String? ?? 'partiya',
-      productLabel:     json['productLabel']     as String? ?? 'Mahsulot',
-      productUnit:      json['productUnit']      as String? ?? 'dona',
-      productionVerb:   json['productionVerb']   as String? ?? 'tayyorlandi',
-      recipeLabel:      json['recipeLabel']      as String? ?? 'Retsept',
-      categoryLabel:    json['categoryLabel']    as String? ?? 'Mahsulot turi',
+      rawMaterial: json['rawMaterial'] as String? ?? 'Xom ashyo',
+      rawMaterialUnit: json['rawMaterialUnit'] as String? ?? 'dona',
+      batchLabel: json['batchLabel'] as String? ?? 'Partiyalar',
+      batchUnit: json['batchUnit'] as String? ?? 'partiya',
+      productLabel: json['productLabel'] as String? ?? 'Mahsulot',
+      productUnit: json['productUnit'] as String? ?? 'dona',
+      productionVerb: json['productionVerb'] as String? ?? 'tayyorlandi',
+      recipeLabel: json['recipeLabel'] as String? ?? 'Retsept',
+      categoryLabel: json['categoryLabel'] as String? ?? 'Mahsulot turi',
       ingredientsLabel: json['ingredientsLabel'] as String? ?? 'Ingredientlar',
     );
   }
 
   static const defaultTerminology = BusinessTerminology(
-    rawMaterial:      'Xom ashyo',
-    rawMaterialUnit:  'dona',
-    batchLabel:       'Partiyalar',
-    batchUnit:        'partiya',
-    productLabel:     'Mahsulot',
-    productUnit:      'dona',
-    productionVerb:   'tayyorlandi',
-    recipeLabel:      'Retsept',
-    categoryLabel:    'Mahsulot turi',
+    rawMaterial: 'Xom ashyo',
+    rawMaterialUnit: 'dona',
+    batchLabel: 'Partiyalar',
+    batchUnit: 'partiya',
+    productLabel: 'Mahsulot',
+    productUnit: 'dona',
+    productionVerb: 'tayyorlandi',
+    recipeLabel: 'Retsept',
+    categoryLabel: 'Mahsulot turi',
     ingredientsLabel: 'Ingredientlar',
   );
 }
@@ -91,13 +91,13 @@ class BusinessTypeModel {
     );
 
     return BusinessTypeModel(
-      id:         json['id'] as String,
-      key:        json['key'] as String,
-      icon:       json['icon'] as String? ?? '🏭',
-      color:      _parseColor(json['color'] as String? ?? '#546E7A'),
-      sortOrder:  json['sort_order'] as int? ?? 0,
-      name:       json['name'] as String? ?? json['key'] as String,
-      names:      parsedNames,
+      id: json['id'] as String,
+      key: json['key'] as String,
+      icon: json['icon'] as String? ?? '🏭',
+      color: _parseColor(json['color'] as String? ?? '#546E7A'),
+      sortOrder: json['sort_order'] as int? ?? 0,
+      name: json['name'] as String? ?? json['key'] as String,
+      names: parsedNames,
       terminology: parsedTerminology,
     );
   }

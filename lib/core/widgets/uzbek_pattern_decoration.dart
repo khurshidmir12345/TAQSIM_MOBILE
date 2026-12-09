@@ -5,10 +5,7 @@ class UzbekPatternPainter extends CustomPainter {
   final Color color;
   final double opacity;
 
-  UzbekPatternPainter({
-    this.color = Colors.white,
-    this.opacity = 0.08,
-  });
+  UzbekPatternPainter({this.color = Colors.white, this.opacity = 0.08});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -25,7 +22,13 @@ class UzbekPatternPainter extends CustomPainter {
 
     for (double x = -spacing / 2; x < size.width + spacing; x += spacing) {
       for (double y = -spacing / 2; y < size.height + spacing; y += spacing) {
-        _drawIslimiMotif(canvas, Offset(x, y), spacing * 0.35, paint, fillPaint);
+        _drawIslimiMotif(
+          canvas,
+          Offset(x, y),
+          spacing * 0.35,
+          paint,
+          fillPaint,
+        );
       }
     }
 
@@ -38,7 +41,12 @@ class UzbekPatternPainter extends CustomPainter {
   }
 
   void _drawIslimiMotif(
-      Canvas canvas, Offset center, double radius, Paint stroke, Paint fill) {
+    Canvas canvas,
+    Offset center,
+    double radius,
+    Paint stroke,
+    Paint fill,
+  ) {
     final path = Path();
     const points = 8;
     final innerR = radius * 0.4;
@@ -77,13 +85,12 @@ class UzbekPatternPainter extends CustomPainter {
     final topPath = Path();
     topPath.moveTo(0, amplitude);
     for (double x = 0; x < size.width; x += step) {
+      topPath.quadraticBezierTo(x + step / 4, 0, x + step / 2, amplitude);
       topPath.quadraticBezierTo(
-        x + step / 4, 0,
-        x + step / 2, amplitude,
-      );
-      topPath.quadraticBezierTo(
-        x + step * 3 / 4, amplitude * 2,
-        x + step, amplitude,
+        x + step * 3 / 4,
+        amplitude * 2,
+        x + step,
+        amplitude,
       );
     }
     canvas.drawPath(topPath, paint);
@@ -92,12 +99,16 @@ class UzbekPatternPainter extends CustomPainter {
     bottomPath.moveTo(0, size.height - amplitude);
     for (double x = 0; x < size.width; x += step) {
       bottomPath.quadraticBezierTo(
-        x + step / 4, size.height,
-        x + step / 2, size.height - amplitude,
+        x + step / 4,
+        size.height,
+        x + step / 2,
+        size.height - amplitude,
       );
       bottomPath.quadraticBezierTo(
-        x + step * 3 / 4, size.height - amplitude * 2,
-        x + step, size.height - amplitude,
+        x + step * 3 / 4,
+        size.height - amplitude * 2,
+        x + step,
+        size.height - amplitude,
       );
     }
     canvas.drawPath(bottomPath, paint);

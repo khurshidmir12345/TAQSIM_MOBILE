@@ -4,6 +4,7 @@ class ExpenseModel {
   final String id;
   final String shopId;
   final String category;
+
   /// API: tizim kaliti yoki maxsus kategoriya UUID; ko‘rsatish uchun.
   final String? categoryLabel;
   final String? description;

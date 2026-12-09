@@ -26,18 +26,21 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   @override
   void initState() {
     super.initState();
-    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.light,
-    ));
+    SystemChrome.setSystemUIOverlayStyle(
+      const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+      ),
+    );
     _animCtl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1400),
     );
     _fadeAnim = CurvedAnimation(parent: _animCtl, curve: Curves.easeOut);
-    _scaleAnim = Tween<double>(begin: 0.70, end: 1.0).animate(
-      CurvedAnimation(parent: _animCtl, curve: Curves.easeOutBack),
-    );
+    _scaleAnim = Tween<double>(
+      begin: 0.70,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _animCtl, curve: Curves.easeOutBack));
     _slideAnim = Tween<double>(begin: 30, end: 0).animate(
       CurvedAnimation(
         parent: _animCtl,
@@ -60,8 +63,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     // SharedPreferences ham fail bo'lishi mumkin — try/catch bilan o'rab olamiz.
     bool onboardingDone = false;
     try {
-      final prefs = await SharedPreferences.getInstance()
-          .timeout(const Duration(seconds: 3));
+      final prefs = await SharedPreferences.getInstance().timeout(
+        const Duration(seconds: 3),
+      );
       onboardingDone = prefs.getBool('onboarding_completed') ?? false;
     } catch (_) {
       onboardingDone = false;
@@ -93,7 +97,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
       } catch (_) {}
       if (!mounted) return;
       final shops = ref.read(shopProvider).shops;
-      context.go(shops.isEmpty ? '/shop-select' : '/shell');
+      context.go(shops.isEmpty ? '/shop-create' : '/shell');
     } else {
       context.go('/login');
     }
@@ -136,10 +140,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    TaqsimSplashLogo(
-                      size: 140,
-                      scaleAnim: _scaleAnim,
-                    ),
+                    TaqsimSplashLogo(size: 140, scaleAnim: _scaleAnim),
                     const SizedBox(height: 32),
                     AnimatedBuilder(
                       animation: _slideAnim,
@@ -150,17 +151,14 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                       child: Column(
                         children: [
                           ShaderMask(
-                            shaderCallback: (bounds) =>
-                                const LinearGradient(
+                            shaderCallback: (bounds) => const LinearGradient(
                               colors: [Colors.white, Color(0xFFE8CC6A)],
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                             ).createShader(bounds),
                             child: Text(
                               AppConstants.appName,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .displayLarge
+                              style: Theme.of(context).textTheme.displayLarge
                                   ?.copyWith(
                                     color: Colors.white,
                                     fontWeight: FontWeight.w900,
@@ -172,7 +170,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                           const SizedBox(height: 12),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 20, vertical: 8),
+                              horizontal: 20,
+                              vertical: 8,
+                            ),
                             decoration: BoxDecoration(
                               color: Colors.white.withValues(alpha: 0.10),
                               borderRadius: BorderRadius.circular(24),
@@ -186,18 +186,18 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                                 Icon(
                                   Icons.storefront_rounded,
                                   size: 15,
-                                  color: AppColors.goldLight
-                                      .withValues(alpha: 0.9),
+                                  color: AppColors.goldLight.withValues(
+                                    alpha: 0.9,
+                                  ),
                                 ),
                                 const SizedBox(width: 8),
                                 Text(
                                   'Kichik biznes uchun aqlli tizim',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .bodyMedium
+                                  style: Theme.of(context).textTheme.bodyMedium
                                       ?.copyWith(
-                                        color: Colors.white
-                                            .withValues(alpha: 0.80),
+                                        color: Colors.white.withValues(
+                                          alpha: 0.80,
+                                        ),
                                         letterSpacing: 0.3,
                                       ),
                                 ),

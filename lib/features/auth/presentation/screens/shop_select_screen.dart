@@ -97,8 +97,7 @@ class _ShopSelectScreenState extends ConsumerState<ShopSelectScreen> {
                 decoration: InputDecoration(
                   labelText: s.shopAddressLabel,
                   hintText: s.shopAddressHint,
-                  prefixIcon:
-                      const Icon(Icons.location_on_outlined, size: 20),
+                  prefixIcon: const Icon(Icons.location_on_outlined, size: 20),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),
@@ -109,7 +108,9 @@ class _ShopSelectScreenState extends ConsumerState<ShopSelectScreen> {
                 onPressed: () async {
                   final name = nameCtl.text.trim();
                   if (name.isEmpty) return;
-                  final ok = await ref.read(shopProvider.notifier).updateShop(
+                  final ok = await ref
+                      .read(shopProvider.notifier)
+                      .updateShop(
                         shop.id,
                         name: name,
                         address: addressCtl.text.trim().isNotEmpty
@@ -135,8 +136,11 @@ class _ShopSelectScreenState extends ConsumerState<ShopSelectScreen> {
                   Navigator.pop(ctx);
                   _confirmDelete(shop);
                 },
-                icon: const Icon(Icons.delete_outline_rounded,
-                    color: AppColors.error, size: 20),
+                icon: const Icon(
+                  Icons.delete_outline_rounded,
+                  color: AppColors.error,
+                  size: 20,
+                ),
                 label: Text(
                   s.shopDeleteButton,
                   style: const TextStyle(color: AppColors.error),
@@ -157,9 +161,7 @@ class _ShopSelectScreenState extends ConsumerState<ShopSelectScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: cs.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(s.shopDeleteTitle),
         content: Text(s.shopDeleteMessage(shop.name)),
         actions: [
@@ -170,8 +172,9 @@ class _ShopSelectScreenState extends ConsumerState<ShopSelectScreen> {
           TextButton(
             onPressed: () async {
               Navigator.pop(ctx);
-              final ok =
-                  await ref.read(shopProvider.notifier).deleteShop(shop.id);
+              final ok = await ref
+                  .read(shopProvider.notifier)
+                  .deleteShop(shop.id);
               if (mounted && ok) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
@@ -211,8 +214,7 @@ class _ShopSelectScreenState extends ConsumerState<ShopSelectScreen> {
                   if (canGoBack)
                     IconButton(
                       onPressed: () => context.go('/shell'),
-                      icon: Icon(Icons.arrow_back_rounded,
-                          color: cs.onSurface),
+                      icon: Icon(Icons.arrow_back_rounded, color: cs.onSurface),
                     ),
                   if (canGoBack) const SizedBox(width: 4),
                   Expanded(
@@ -251,9 +253,11 @@ class _ShopSelectScreenState extends ConsumerState<ShopSelectScreen> {
                         color: cs.surfaceContainerHighest,
                         borderRadius: BorderRadius.circular(11),
                       ),
-                      child: Icon(Icons.logout_rounded,
-                          color: cs.onSurface.withValues(alpha: 0.6),
-                          size: 18),
+                      child: Icon(
+                        Icons.logout_rounded,
+                        color: cs.onSurface.withValues(alpha: 0.6),
+                        size: 18,
+                      ),
                     ),
                   ),
                 ],
@@ -264,14 +268,14 @@ class _ShopSelectScreenState extends ConsumerState<ShopSelectScreen> {
               child: shopState.isLoading
                   ? const AppLoading()
                   : shopState.shops.isEmpty
-                      ? _EmptyState(onCreateTap: _openCreate)
-                      : _ShopList(
-                          shops: shopState.shops,
-                          selectedId: shopState.selected?.id,
-                          onSelect: _selectShop,
-                          onEdit: _showEditSheet,
-                          onCreateTap: _openCreate,
-                        ),
+                  ? _EmptyState(onCreateTap: _openCreate)
+                  : _ShopList(
+                      shops: shopState.shops,
+                      selectedId: shopState.selected?.id,
+                      onSelect: _selectShop,
+                      onEdit: _showEditSheet,
+                      onCreateTap: _openCreate,
+                    ),
             ),
           ],
         ),
@@ -377,8 +381,10 @@ class _ShopList extends StatelessWidget {
               onTap: onCreateTap,
               borderRadius: BorderRadius.circular(16),
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 16,
+                ),
                 decoration: BoxDecoration(
                   border: Border.all(
                     color: AppColors.primary.withValues(alpha: 0.25),
@@ -389,8 +395,11 @@ class _ShopList extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.add_rounded,
-                        color: AppColors.primary, size: 20),
+                    const Icon(
+                      Icons.add_rounded,
+                      color: AppColors.primary,
+                      size: 20,
+                    ),
                     const SizedBox(width: 8),
                     Text(
                       s.addBusiness,
@@ -409,7 +418,8 @@ class _ShopList extends StatelessWidget {
 
         final shop = shops[index];
         final isCurrent = shop.id == selectedId;
-        final categoryName = shop.businessType?.displayNameForLocale(
+        final categoryName =
+            shop.businessType?.displayNameForLocale(
               Localizations.localeOf(context),
             ) ??
             shop.customBusinessTypeName;
@@ -477,8 +487,7 @@ class _ShopList extends StatelessWidget {
                             Text(
                               categoryName,
                               style: TextStyle(
-                                color:
-                                    cs.onSurface.withValues(alpha: 0.5),
+                                color: cs.onSurface.withValues(alpha: 0.5),
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -489,17 +498,19 @@ class _ShopList extends StatelessWidget {
                             const SizedBox(height: 2),
                             Row(
                               children: [
-                                Icon(Icons.location_on_outlined,
-                                    size: 12,
-                                    color: cs.onSurface
-                                        .withValues(alpha: 0.35)),
+                                Icon(
+                                  Icons.location_on_outlined,
+                                  size: 12,
+                                  color: cs.onSurface.withValues(alpha: 0.35),
+                                ),
                                 const SizedBox(width: 3),
                                 Expanded(
                                   child: Text(
                                     shop.address!,
                                     style: TextStyle(
-                                      color: cs.onSurface
-                                          .withValues(alpha: 0.4),
+                                      color: cs.onSurface.withValues(
+                                        alpha: 0.4,
+                                      ),
                                       fontSize: 12,
                                     ),
                                     maxLines: 1,

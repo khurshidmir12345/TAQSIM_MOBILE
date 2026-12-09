@@ -16,6 +16,15 @@ class IngredientModel {
   final bool isActive;
   final String? createdAt;
 
+  /// Ombordagi qoldiq (ombor yuritilmasa 0).
+  final double stockQuantity;
+
+  /// Ixtiyoriy ogohlantirish chegarasi; null — avtomatik.
+  final double? minStock;
+
+  /// Yuklangan rasm (bo'lmasa null).
+  final String? imageUrl;
+
   const IngredientModel({
     required this.id,
     required this.shopId,
@@ -30,6 +39,9 @@ class IngredientModel {
     this.sortOrder = 0,
     this.isActive = true,
     this.createdAt,
+    this.stockQuantity = 0,
+    this.minStock,
+    this.imageUrl,
   });
 
   String priceSuffix(String fallback) {
@@ -79,6 +91,9 @@ class IngredientModel {
       sortOrder: (json['sort_order'] as num?)?.toInt() ?? 0,
       isActive: json['is_active'] as bool? ?? true,
       createdAt: json['created_at'] as String?,
+      stockQuantity: (json['stock_quantity'] as num?)?.toDouble() ?? 0,
+      minStock: (json['min_stock'] as num?)?.toDouble(),
+      imageUrl: json['image_url'] as String?,
     );
   }
 

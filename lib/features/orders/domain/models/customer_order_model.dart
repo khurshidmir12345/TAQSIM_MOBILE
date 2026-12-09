@@ -157,7 +157,9 @@ class CustomerOrderModel {
           ? CustomerModel.fromJson(customerJson)
           : null,
       items: itemsJson
-          .map((e) => CustomerOrderItemModel.fromJson(e as Map<String, dynamic>))
+          .map(
+            (e) => CustomerOrderItemModel.fromJson(e as Map<String, dynamic>),
+          )
           .toList(),
       payments: paymentsJson
           .map(

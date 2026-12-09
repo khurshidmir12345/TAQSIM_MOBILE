@@ -21,11 +21,11 @@ class ApiException implements Exception {
   });
 
   factory ApiException.invalidResponse() => ApiException(
-        message: S.apiClientString(
-          ApiLocaleHolder.code,
-          'apiInvalidResponseFormat',
-        ),
-      );
+    message: S.apiClientString(
+      ApiLocaleHolder.code,
+      'apiInvalidResponseFormat',
+    ),
+  );
 
   bool get isAccountBlocked => code == 'account_blocked';
   bool get isPhoneTaken => code == 'phone_taken';

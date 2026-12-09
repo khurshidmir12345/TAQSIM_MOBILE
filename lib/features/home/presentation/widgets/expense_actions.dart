@@ -74,9 +74,7 @@ Future<bool> _confirmAndDelete(
           child: Text(s.cancel),
         ),
         FilledButton(
-          style: FilledButton.styleFrom(
-            backgroundColor: AppColors.error,
-          ),
+          style: FilledButton.styleFrom(backgroundColor: AppColors.error),
           onPressed: () => Navigator.pop(ctx, true),
           child: Text(s.delete),
         ),

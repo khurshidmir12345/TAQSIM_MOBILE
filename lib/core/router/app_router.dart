@@ -3,9 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/auth/domain/providers/auth_provider.dart';
-import '../../features/auth/presentation/screens/forgot_password_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
-import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/auth/presentation/screens/telegram_auth_screen.dart';
 import '../../features/auth/presentation/screens/shop_create_screen.dart';
 import '../../features/auth/presentation/screens/shop_select_screen.dart';
@@ -23,8 +21,16 @@ import '../../features/setup/presentation/screens/bread_categories_screen.dart';
 import '../../features/setup/presentation/screens/ingredients_screen.dart';
 import '../../features/setup/presentation/screens/recipe_create_screen.dart';
 import '../../features/setup/domain/models/recipe_model.dart';
+import '../../features/setup/presentation/screens/mix_recipe_screen.dart';
 import '../../features/setup/presentation/screens/recipe_edit_screen.dart';
 import '../../features/home/presentation/screens/ingredient_usage_screen.dart';
+import '../../features/inventory/presentation/screens/inventory_history_screen.dart';
+import '../../features/inventory/presentation/screens/inventory_purchase_screen.dart';
+import '../../features/inventory/presentation/screens/inventory_screen.dart';
+import '../../features/rating/presentation/screens/rating_history_screen.dart';
+import '../../features/rating/presentation/screens/rating_rules_screen.dart';
+import '../../features/rating/presentation/screens/rating_screen.dart';
+import '../../features/rating/presentation/screens/rating_settings_screen.dart';
 import '../../features/outlets/domain/models/outlet_model.dart';
 import '../../features/outlets/presentation/screens/outlets_screen.dart';
 import '../../features/outlets/presentation/screens/outlet_form_screen.dart';
@@ -62,12 +68,7 @@ const Set<String> _ownerOnlyRoutes = {'/employees'};
 /// Tizimga kirmagan foydalanuvchi ocha oladigan sahifalar.
 /// Bu ro'yxatda bo'lmagan manzil `/login`ga qaytariladi — shuning uchun
 /// parolni tiklash kabi yangi ochiq sahifalar shu yerga qo'shilishi shart.
-const Set<String> _authRoutes = {
-  '/login',
-  '/register',
-  '/telegram-auth',
-  '/forgot-password',
-};
+const Set<String> _authRoutes = {'/login', '/telegram-auth'};
 
 /// Push bildirishnoma bosilganda ilova ichida yo'naltirish uchun kerak
 /// (o'sha paytda BuildContext qo'lda bo'lmaydi).
@@ -98,19 +99,18 @@ final routerProvider = Provider<GoRouter>((ref) {
       }
 
       if (authState.status == AuthStatus.authenticated) {
-        // SMS kodi bilan kirib, parolni hali qo'ymagan bo'lsa — avval shuni
-        // tugatadi. SMS kod qayta so'ralmaydi, u allaqachon tizimda.
-        if (authState.user?.mustSetPassword == true &&
-            location != '/change-password') {
-          return '/change-password';
-        }
+        // Parol ixtiyoriy: kod bilan kirgan odam uni kirish ekranidagi
+        // oxirgi qadamda yoki keyin profildan qo'yadi — majburlanmaydi.
 
         if (isOnSplash || isOnAuth) {
           final shopState = ref.read(shopProvider);
           // Biznes tanlangan bo'lsa — to'g'ri asosiy sahifaga (/shell).
           if (shopState.selected != null) return '/shell';
           // Yuklanib bo'lib, biznes umuman yo'q bo'lsa — biznes tanlash.
-          if (shopState.loadedOnce) return '/shop-select';
+          // Biznesi umuman yo'q (yangi foydalanuvchi) — darhol yaratishga.
+          if (shopState.loadedOnce) {
+            return shopState.shops.isEmpty ? '/shop-create' : '/shop-select';
+          }
           // Hali yuklanmagan — sahifani o'zgartirmaymiz; do'konlar yuklangach
           // (login ekrani yoki splash) aniq navigatsiya qiladi. Bu social
           // login'da "bizneslar" sahifasiga noto'g'ri o'tib ketishning oldini oladi.
@@ -138,10 +138,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
       GoRoute(
-        path: '/register',
-        builder: (context, state) => const RegisterScreen(),
-      ),
-      GoRoute(
         path: '/telegram-auth',
         builder: (context, state) => const TelegramAuthScreen(),
       ),
@@ -154,10 +150,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const ShopCreateScreen(),
       ),
       GoRoute(path: '/shell', builder: (context, state) => const ShellScreen()),
-      GoRoute(
-        path: '/forgot-password',
-        builder: (context, state) => const ForgotPasswordScreen(),
-      ),
       GoRoute(path: '/setup', builder: (context, state) => const SetupScreen()),
       GoRoute(
         path: '/bread-categories',
@@ -183,6 +175,40 @@ final routerProvider = Provider<GoRouter>((ref) {
               DateTime.now(),
         ),
       ),
+      // ── Xomashyo ombori ──
+      GoRoute(
+        path: '/inventory',
+        builder: (context, state) => const InventoryScreen(),
+      ),
+      GoRoute(
+        path: '/inventory/purchase',
+        builder: (context, state) => InventoryPurchaseScreen(
+          ingredientId: state.uri.queryParameters['ingredient'],
+        ),
+      ),
+      GoRoute(
+        path: '/inventory/history',
+        builder: (context, state) => InventoryHistoryScreen(
+          ingredientId: state.uri.queryParameters['ingredient'],
+        ),
+      ),
+      // ── Biznes reytingi ──
+      GoRoute(
+        path: '/rating',
+        builder: (context, state) => const RatingScreen(),
+      ),
+      GoRoute(
+        path: '/rating/settings',
+        builder: (context, state) => const RatingSettingsScreen(),
+      ),
+      GoRoute(
+        path: '/rating/rules',
+        builder: (context, state) => const RatingRulesScreen(),
+      ),
+      GoRoute(
+        path: '/rating/history',
+        builder: (context, state) => const RatingHistoryScreen(),
+      ),
       // ── Do'konlar (tarqatish nuqtalari) ──
       GoRoute(
         path: '/outlets',
@@ -204,18 +230,37 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/recipe-edit',
-        builder: (context, state) =>
-            RecipeEditScreen(recipe: state.extra as RecipeModel),
+        builder: (context, state) {
+          final recipe = state.extra as RecipeModel;
+          return recipe.isMix
+              ? MixRecipeScreen(initial: recipe)
+              : RecipeEditScreen(recipe: recipe);
+        },
+      ),
+      GoRoute(
+        path: '/recipe-mix',
+        // extra: RecipeModel → aralash partiyani tahrirlash.
+        builder: (context, state) => MixRecipeScreen(
+          initial: state.extra is RecipeModel
+              ? state.extra as RecipeModel
+              : null,
+        ),
       ),
       GoRoute(
         path: '/production-create',
-        builder: (context, state) => const ProductionCreateScreen(),
+        // extra: ProductionBatch → mavjud chiqimni tahrirlash.
+        builder: (context, state) => ProductionCreateScreen(
+          initial: state.extra is ProductionBatch
+              ? state.extra as ProductionBatch
+              : null,
+        ),
       ),
       GoRoute(
         path: '/production-detail',
         builder: (context, state) {
-          final extra = state.extra;
-          if (extra is! ProductionModel) {
+          final raw = state.extra;
+          final extra = raw is ProductionModel ? ProductionBatch([raw]) : raw;
+          if (extra is! ProductionBatch) {
             return Scaffold(
               appBar: AppBar(),
               body: Center(
@@ -229,7 +274,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
             );
           }
-          return ProductionDetailScreen(production: extra);
+          return ProductionDetailScreen(batch: extra);
         },
       ),
       GoRoute(

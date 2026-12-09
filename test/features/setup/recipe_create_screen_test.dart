@@ -193,7 +193,7 @@ void main() {
       expect(find.text('Chiqim sonini kiriting'), findsOneWidget);
       expect(find.text('2/3'), findsOneWidget);
 
-      await tester.enterText(find.byType(TextFormField), '50');
+      await tester.enterText(find.byType(TextField).last, '50');
       await tester.tap(find.text('Keyingi'));
       await tester.pumpAndSettle();
       expect(find.text('3/3'), findsOneWidget);

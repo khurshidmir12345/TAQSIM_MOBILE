@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
@@ -36,8 +37,10 @@ class AuthRepository {
 
   Future<SendCodeResult> sendCode(String phone) async {
     try {
-      final response =
-          await apiClient.dio.post('/v1/auth/send-code', data: {'phone': phone});
+      final response = await apiClient.dio.post(
+        '/v1/auth/send-code',
+        data: {'phone': phone},
+      );
       final data = _body(response)['data'] as Map<String, dynamic>;
       return SendCodeResult(
         phoneExists: data['phone_exists'] as bool? ?? false,
@@ -49,68 +52,33 @@ class AuthRepository {
     }
   }
 
-  Future<({UserModel user, String token})> register({
-    required String name,
-    required String phone,
-    required String code,
-    required String password,
-  }) async {
+  /// Kirishning 1-qadami: raqam bazada bormi va paroli bormi.
+  /// Shunga qarab ilova parol yoki SMS kod so'raydi.
+  Future<({bool exists, bool hasPassword})> checkPhone(String phone) async {
     try {
-      final response = await apiClient.dio.post('/v1/auth/register', data: {
-        'name': name,
-        'phone': phone,
-        'code': code,
-        'password': password,
-        'password_confirmation': password,
-      });
-
+      final response = await apiClient.dio.post(
+        '/v1/auth/check-phone',
+        data: {'phone': phone},
+      );
       final data = _body(response)['data'] as Map<String, dynamic>;
-      final user = UserModel.fromJson(data['user'] as Map<String, dynamic>);
-      final token = data['token'] as String;
-
-      await _saveToken(token);
-      apiClient.setToken(token);
-
-      return (user: user, token: token);
+      return (
+        exists: data['exists'] as bool? ?? false,
+        hasPassword: data['has_password'] as bool? ?? false,
+      );
     } on DioException catch (e) {
       throw ApiException.fromDioException(e);
     }
   }
 
-  Future<({UserModel user, String token})> login({
-    required String phone,
-    required String password,
-  }) async {
-    try {
-      final response = await apiClient.dio.post('/v1/auth/login', data: {
-        'phone': phone,
-        'password': password,
-      });
-
-      final data = _body(response)['data'] as Map<String, dynamic>;
-      final user = UserModel.fromJson(data['user'] as Map<String, dynamic>);
-      final token = data['token'] as String;
-
-      await _saveToken(token);
-      apiClient.setToken(token);
-
-      return (user: user, token: token);
-    } on DioException catch (e) {
-      throw ApiException.fromDioException(e);
-    }
-  }
-
-  /// SMS kodi bilan kirish — parolni unutganlar uchun.
-  ///
-  /// Parol shu yerda so'ralmaydi: kod tasdiqlanishi bilan foydalanuvchi
-  /// tizimga kiradi, parolni keyin ilova ichida shoshilmasdan qo'yadi.
-  Future<({UserModel user, String token})> loginWithCode({
+  /// SMS kodini tasdiqlab darhol kiradi: foydalanuvchi bo'lmasa server
+  /// uni yaratadi ([isNew]). Parol ixtiyoriy — keyin [changePassword].
+  Future<({UserModel user, String token, bool isNew})> verifyCode({
     required String phone,
     required String code,
   }) async {
     try {
       final response = await apiClient.dio.post(
-        '/v1/auth/login-with-code',
+        '/v1/auth/verify-code',
         data: {'phone': phone, 'code': code},
       );
 
@@ -121,28 +89,24 @@ class AuthRepository {
       await _saveToken(token);
       apiClient.setToken(token);
 
-      return (user: user, token: token);
+      return (
+        user: user,
+        token: token,
+        isNew: data['is_new'] as bool? ?? false,
+      );
     } on DioException catch (e) {
       throw ApiException.fromDioException(e);
     }
   }
 
-  /// Parolni tiklash: SMS kodi tasdiqlanadi va yangi parol o'rnatiladi.
-  /// Server darhol token qaytaradi — foydalanuvchi qayta login qilmaydi.
-  Future<({UserModel user, String token})> resetPassword({
+  Future<({UserModel user, String token})> login({
     required String phone,
-    required String code,
     required String password,
   }) async {
     try {
       final response = await apiClient.dio.post(
-        '/v1/auth/reset-password',
-        data: {
-          'phone': phone,
-          'code': code,
-          'password': password,
-          'password_confirmation': password,
-        },
+        '/v1/auth/login',
+        data: {'phone': phone, 'password': password},
       );
 
       final data = _body(response)['data'] as Map<String, dynamic>;
@@ -166,11 +130,14 @@ class AuthRepository {
     String? email,
   }) async {
     try {
-      final response = await apiClient.dio.post('/v1/auth/apple', data: {
-        'identity_token': identityToken,
-        if (name != null && name.isNotEmpty) 'name': name,
-        if (email != null && email.isNotEmpty) 'email': email,
-      });
+      final response = await apiClient.dio.post(
+        '/v1/auth/apple',
+        data: {
+          'identity_token': identityToken,
+          if (name != null && name.isNotEmpty) 'name': name,
+          if (email != null && email.isNotEmpty) 'email': email,
+        },
+      );
 
       final data = _body(response)['data'] as Map<String, dynamic>;
       final user = UserModel.fromJson(data['user'] as Map<String, dynamic>);
@@ -193,11 +160,14 @@ class AuthRepository {
     String? email,
   }) async {
     try {
-      final response = await apiClient.dio.post('/v1/auth/google', data: {
-        'id_token': idToken,
-        if (name != null && name.isNotEmpty) 'name': name,
-        if (email != null && email.isNotEmpty) 'email': email,
-      });
+      final response = await apiClient.dio.post(
+        '/v1/auth/google',
+        data: {
+          'id_token': idToken,
+          if (name != null && name.isNotEmpty) 'name': name,
+          if (email != null && email.isNotEmpty) 'email': email,
+        },
+      );
 
       final data = _body(response)['data'] as Map<String, dynamic>;
       final user = UserModel.fromJson(data['user'] as Map<String, dynamic>);
@@ -228,11 +198,10 @@ class AuthRepository {
     String? locale,
   }) async {
     try {
-      final response = await apiClient.dio.put('/v1/auth/profile', data: {
-        'name': ?name,
-        'email': ?email,
-        'locale': ?locale,
-      });
+      final response = await apiClient.dio.put(
+        '/v1/auth/profile',
+        data: {'name': ?name, 'email': ?email, 'locale': ?locale},
+      );
       final data = _body(response)['data'] as Map<String, dynamic>;
       return UserModel.fromJson(data['user'] as Map<String, dynamic>);
     } on DioException catch (e) {
@@ -276,11 +245,14 @@ class AuthRepository {
     required String newPassword,
   }) async {
     try {
-      final response = await apiClient.dio.put('/v1/auth/password', data: {
-        'current_password': ?currentPassword,
-        'password': newPassword,
-        'password_confirmation': newPassword,
-      });
+      final response = await apiClient.dio.put(
+        '/v1/auth/password',
+        data: {
+          'current_password': ?currentPassword,
+          'password': newPassword,
+          'password_confirmation': newPassword,
+        },
+      );
       final data = _body(response)['data'] as Map<String, dynamic>;
       final token = data['token'] as String;
       await _saveToken(token);
@@ -311,10 +283,10 @@ class AuthRepository {
     required String code,
   }) async {
     try {
-      final response = await apiClient.dio.post('/v1/auth/phone', data: {
-        'phone': phone,
-        'code': code,
-      });
+      final response = await apiClient.dio.post(
+        '/v1/auth/phone',
+        data: {'phone': phone, 'code': code},
+      );
       final data = _body(response)['data'] as Map<String, dynamic>;
       return UserModel.fromJson(data['user'] as Map<String, dynamic>);
     } on DioException catch (e) {
@@ -332,12 +304,28 @@ class AuthRepository {
     apiClient.clearToken();
   }
 
+  /// Chiqish darhol: token qurilmadan o'chadi, server esa fonda xabardor
+  /// qilinadi. Ilgari server javobi kutilardi (15 soniyagacha) va sekin
+  /// tarmoqda "Chiqish" tugmasi osilib qolgandek tuyulardi.
   Future<void> logout() async {
-    try {
-      await apiClient.dio.post('/v1/auth/logout');
-    } catch (_) {}
+    final auth = apiClient.dio.options.headers['Authorization'];
     await _clearToken();
     apiClient.clearToken();
+
+    if (auth != null) {
+      unawaited(
+        apiClient.dio
+            .post(
+              '/v1/auth/logout',
+              options: Options(
+                headers: {'Authorization': auth},
+                sendTimeout: const Duration(seconds: 5),
+                receiveTimeout: const Duration(seconds: 5),
+              ),
+            )
+            .then<void>((_) {}, onError: (_) {}),
+      );
+    }
   }
 
   Future<void> clearLocalSession() async {
@@ -346,10 +334,9 @@ class AuthRepository {
   }
 
   Future<({String sessionToken, String botUsername, int expiresIn})>
-      createTelegramSession() async {
+  createTelegramSession() async {
     try {
-      final response =
-          await apiClient.dio.post('/v1/auth/telegram/session');
+      final response = await apiClient.dio.post('/v1/auth/telegram/session');
       final data = _body(response)['data'] as Map<String, dynamic>;
       return (
         sessionToken: data['session_token'] as String,
@@ -362,10 +349,11 @@ class AuthRepository {
   }
 
   Future<({String status, String? token, UserModel? user})>
-      checkTelegramSession(String sessionToken) async {
+  checkTelegramSession(String sessionToken) async {
     try {
-      final response = await apiClient.dio
-          .get('/v1/auth/telegram/check/$sessionToken');
+      final response = await apiClient.dio.get(
+        '/v1/auth/telegram/check/$sessionToken',
+      );
       final data = _body(response)['data'] as Map<String, dynamic>;
 
       final status = data['status'] as String? ?? 'pending';
@@ -390,10 +378,11 @@ class AuthRepository {
   /// Mavjud foydalanuvchiga Telegramni bog'lash uchun sessiya yaratadi.
   /// Auth token avtomatik yuboriladi (foydalanuvchi tizimga kirgan bo'ladi).
   Future<({String sessionToken, String botUsername, int expiresIn})>
-      createTelegramConnectSession() async {
+  createTelegramConnectSession() async {
     try {
-      final response =
-          await apiClient.dio.post('/v1/auth/telegram/connect-session');
+      final response = await apiClient.dio.post(
+        '/v1/auth/telegram/connect-session',
+      );
       final data = _body(response)['data'] as Map<String, dynamic>;
       return (
         sessionToken: data['session_token'] as String,
@@ -408,10 +397,12 @@ class AuthRepository {
   /// Connect sessiyasi holatini tekshiradi.
   /// status: pending | completed | failed. Tugagach yangilangan user qaytadi.
   Future<({String status, UserModel? user})> checkTelegramConnectStatus(
-      String sessionToken) async {
+    String sessionToken,
+  ) async {
     try {
-      final response = await apiClient.dio
-          .get('/v1/auth/telegram/connect-status/$sessionToken');
+      final response = await apiClient.dio.get(
+        '/v1/auth/telegram/connect-status/$sessionToken',
+      );
       final data = _body(response)['data'] as Map<String, dynamic>;
 
       final status = data['status'] as String? ?? 'pending';

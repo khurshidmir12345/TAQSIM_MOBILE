@@ -19,9 +19,12 @@ class UserModel {
   /// ularda parol o'rnatishda "eski parol" so'ralmaydi.
   final bool hasPassword;
 
-  /// SMS kodi bilan kirgan, lekin parolni hali qo'ymagan. Shu turgan ekan
-  /// ilova har kirganda parol o'rnatish ekranini ko'rsatadi.
+  /// SMS kodi bilan kirgan, lekin parolni hali qo'ymagan. Parol ixtiyoriy —
+  /// ilova majburlamaydi; bu belgi turganda yangi parol eski parolsiz qo'yiladi.
   final bool mustSetPassword;
+
+  /// Profildagi "Tasdiqlangan hisob" belgisi — serverda hal qilinadi.
+  final bool isVerified;
 
   const UserModel({
     required this.id,
@@ -39,6 +42,7 @@ class UserModel {
     this.createdAt,
     this.hasPassword = true,
     this.mustSetPassword = false,
+    this.isVerified = false,
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
@@ -60,6 +64,7 @@ class UserModel {
       // hisoblanadi, ya'ni avvalgi xatti-harakat saqlanadi.
       hasPassword: json['has_password'] as bool? ?? true,
       mustSetPassword: json['must_set_password'] as bool? ?? false,
+      isVerified: json['is_verified'] as bool? ?? false,
     );
   }
 
@@ -78,6 +83,7 @@ class UserModel {
       'avatar_url': avatarUrl,
       'locale': locale,
       'created_at': createdAt,
+      'is_verified': isVerified,
     };
   }
 
@@ -108,6 +114,7 @@ class UserModel {
       avatarUrl: avatarUrl ?? this.avatarUrl,
       locale: locale,
       createdAt: createdAt,
+      isVerified: isVerified,
     );
   }
 }

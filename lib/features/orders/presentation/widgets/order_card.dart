@@ -68,9 +68,7 @@ class OrderCard extends StatelessWidget {
         },
         child: Ink(
           decoration: BoxDecoration(
-            border: Border.all(
-              color: cs.outlineVariant.withValues(alpha: 0.5),
-            ),
+            border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
             borderRadius: BorderRadius.circular(16),
           ),
           padding: const EdgeInsets.all(12),
@@ -131,9 +129,7 @@ class OrderCard extends StatelessWidget {
                           ],
                           _MoneyStat(
                             label: s.ordersTotalLabel,
-                            value: formatMoney(
-                              parseAmount(order.totalAmount),
-                            ),
+                            value: formatMoney(parseAmount(order.totalAmount)),
                             color: cs.onSurface,
                           ),
                           _StatDot(color: cs.onSurface),

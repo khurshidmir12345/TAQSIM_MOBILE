@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/l10n/translations.dart';
 import '../../../../core/utils/responsive.dart';
+import '../../../app_update/domain/app_update_provider.dart';
 
 /// Dedicated About screen replacing the earlier modal sheet.
 ///
@@ -17,10 +19,8 @@ import '../../../../core/utils/responsive.dart';
 ///   each opening the corresponding deep link / URL.
 /// - Legal links (Privacy Policy, Terms of Service).
 /// - "Made in Uzbekistan" footer.
-class AboutAppScreen extends StatelessWidget {
+class AboutAppScreen extends ConsumerWidget {
   const AboutAppScreen({super.key});
-
-  static const _appVersion = '1.0.0';
 
   static const _tgChannel = 'taqseem_rasmiy';
   static const _instagram = 'taqseem.uz';
@@ -30,10 +30,12 @@ class AboutAppScreen extends StatelessWidget {
   static const _termsUrl = 'https://www.taqseem.uz/terms';
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
     final s = S.of(context);
     final pad = Responsive.horizontalPadding(context);
+    // Versiya serverdan keladi — yuklanguncha ko'rsatilmaydi.
+    final appVersion = ref.watch(appVersionLabelProvider).value ?? '';
 
     return Scaffold(
       appBar: AppBar(
@@ -55,10 +57,7 @@ class AboutAppScreen extends StatelessWidget {
       body: ListView(
         padding: EdgeInsets.fromLTRB(pad, 8, pad, 32),
         children: [
-          _HeroBlock(
-            version: _appVersion,
-            tagline: s.aboutTagline,
-          ),
+          _HeroBlock(version: appVersion, tagline: s.aboutTagline),
           const SizedBox(height: 24),
           _SectionTitle(text: s.aboutWhyTitle),
           const SizedBox(height: 8),
@@ -84,8 +83,7 @@ class AboutAppScreen extends StatelessWidget {
                 brand: const Color(0xFFE4405F),
                 label: s.aboutInstagram,
                 value: '@$_instagram',
-                onTap: () =>
-                    _openUrl('https://instagram.com/$_instagram'),
+                onTap: () => _openUrl('https://instagram.com/$_instagram'),
               ),
               _ContactItem(
                 icon: Icons.support_agent_rounded,
@@ -123,16 +121,17 @@ class AboutAppScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          Center(
-            child: Text(
-              '${s.version} $_appVersion',
-              style: TextStyle(
-                color: cs.onSurface.withValues(alpha: 0.28),
-                fontSize: 11,
-                fontWeight: FontWeight.w500,
+          if (appVersion.isNotEmpty)
+            Center(
+              child: Text(
+                '${s.version} $appVersion',
+                style: TextStyle(
+                  color: cs.onSurface.withValues(alpha: 0.28),
+                  fontSize: 11,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
-          ),
         ],
       ),
     );
@@ -194,8 +193,11 @@ class _HeroBlock extends StatelessWidget {
                 ),
               ],
             ),
-            child: const Icon(Icons.calculate_rounded,
-                color: Colors.white, size: 36),
+            child: const Icon(
+              Icons.calculate_rounded,
+              color: Colors.white,
+              size: 36,
+            ),
           ),
           const SizedBox(height: 14),
           Text(
@@ -219,23 +221,23 @@ class _HeroBlock extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          Container(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(999),
-            ),
-            child: Text(
-              'v$version',
-              style: const TextStyle(
-                color: AppColors.primary,
-                fontSize: 11.5,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.3,
+          if (version.isNotEmpty)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: AppColors.primary.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text(
+                'v$version',
+                style: const TextStyle(
+                  color: AppColors.primary,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.3,
+                ),
               ),
             ),
-          ),
         ],
       ),
     );
@@ -306,45 +308,53 @@ class _FeaturesGrid extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final features = <_Feature>[
       _Feature(
-          icon: Icons.factory_rounded,
-          color: AppColors.primary,
-          title: s.featProductionTitle,
-          desc: s.featProductionDesc),
+        icon: Icons.factory_rounded,
+        color: AppColors.primary,
+        title: s.featProductionTitle,
+        desc: s.featProductionDesc,
+      ),
       _Feature(
-          icon: Icons.receipt_long_rounded,
-          color: AppColors.warning,
-          title: s.featExpensesTitle,
-          desc: s.featExpensesDesc),
+        icon: Icons.receipt_long_rounded,
+        color: AppColors.warning,
+        title: s.featExpensesTitle,
+        desc: s.featExpensesDesc,
+      ),
       _Feature(
-          icon: Icons.undo_rounded,
-          color: AppColors.error,
-          title: s.featReturnsTitle,
-          desc: s.featReturnsDesc),
+        icon: Icons.undo_rounded,
+        color: AppColors.error,
+        title: s.featReturnsTitle,
+        desc: s.featReturnsDesc,
+      ),
       _Feature(
-          icon: Icons.bar_chart_rounded,
-          color: AppColors.info,
-          title: s.featReportsTitle,
-          desc: s.featReportsDesc),
+        icon: Icons.bar_chart_rounded,
+        color: AppColors.info,
+        title: s.featReportsTitle,
+        desc: s.featReportsDesc,
+      ),
       _Feature(
-          icon: Icons.storefront_rounded,
-          color: AppColors.primary,
-          title: s.featMultiShopTitle,
-          desc: s.featMultiShopDesc),
+        icon: Icons.storefront_rounded,
+        color: AppColors.primary,
+        title: s.featMultiShopTitle,
+        desc: s.featMultiShopDesc,
+      ),
       _Feature(
-          icon: Icons.menu_book_rounded,
-          color: AppColors.success,
-          title: s.featRecipesTitle,
-          desc: s.featRecipesDesc),
+        icon: Icons.menu_book_rounded,
+        color: AppColors.success,
+        title: s.featRecipesTitle,
+        desc: s.featRecipesDesc,
+      ),
       _Feature(
-          icon: Icons.language_rounded,
-          color: AppColors.info,
-          title: s.featMultiLangTitle,
-          desc: s.featMultiLangDesc),
+        icon: Icons.language_rounded,
+        color: AppColors.info,
+        title: s.featMultiLangTitle,
+        desc: s.featMultiLangDesc,
+      ),
       _Feature(
-          icon: Icons.dark_mode_rounded,
-          color: cs.onSurface.withValues(alpha: 0.6),
-          title: s.featDarkModeTitle,
-          desc: s.featDarkModeDesc),
+        icon: Icons.dark_mode_rounded,
+        color: cs.onSurface.withValues(alpha: 0.6),
+        title: s.featDarkModeTitle,
+        desc: s.featDarkModeDesc,
+      ),
     ];
 
     return Container(
@@ -505,8 +515,7 @@ class _ContactRow extends StatelessWidget {
         },
         borderRadius: BorderRadius.circular(18),
         child: Padding(
-          padding:
-              const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(
             children: [
               Container(
@@ -577,35 +586,34 @@ class _LegalRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     Widget pill(String label, VoidCallback onTap) => Expanded(
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: () {
-                HapticFeedback.selectionClick();
-                onTap();
-              },
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onTap();
+          },
+          borderRadius: BorderRadius.circular(14),
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: cs.onSurface.withValues(alpha: 0.04),
               borderRadius: BorderRadius.circular(14),
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: cs.onSurface.withValues(alpha: 0.04),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                      color: cs.outline.withValues(alpha: 0.4)),
-                ),
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    color: cs.onSurface.withValues(alpha: 0.7),
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+              border: Border.all(color: cs.outline.withValues(alpha: 0.4)),
+            ),
+            child: Text(
+              label,
+              style: TextStyle(
+                color: cs.onSurface.withValues(alpha: 0.7),
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
-        );
+        ),
+      ),
+    );
 
     return Row(
       children: [
